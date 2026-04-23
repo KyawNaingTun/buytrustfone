@@ -1,0 +1,47 @@
+import express from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import { env } from './config/env'
+import { errorMiddleware } from './middleware/error.middleware'
+import { rateLimitMiddleware } from './middleware/rate-limit.middleware'
+import { aiAgentRouter } from './features/ai-agent/ai-agent.router'
+import { safeTradingRouter } from './features/safe-trading/safe-trading.router'
+import { chatRouter } from './features/chat/chat.router'
+import { searchRouter } from './features/search/search.router'
+import { syncRouter } from './features/sync/sync.router'
+import { paymentsRouter } from './features/payments/payments.router'
+import { authRouter } from './features/auth/auth.router'
+
+export function createApp() {
+  const app = express()
+
+  app.use(helmet())
+  app.use(
+    cors({
+      origin: env.ALLOWED_ORIGINS.split(','),
+      credentials: true,
+    }),
+  )
+
+  // Stripe webhooks need the raw body — register before express.json()
+  app.use('/api/payments/webhook', express.raw({ type: 'application/json' }))
+  app.use(express.json())
+
+  app.use(rateLimitMiddleware)
+
+  app.get('/health', (_req, res) => {
+    res.json({ status: 'ok' })
+  })
+
+  app.use('/api/auth', authRouter)
+  app.use('/api/ai-agent', aiAgentRouter)
+  app.use('/api/safe-trading', safeTradingRouter)
+  app.use('/api/chat', chatRouter)
+  app.use('/api/search', searchRouter)
+  app.use('/api/sync', syncRouter)
+  app.use('/api/payments', paymentsRouter)
+
+  app.use(errorMiddleware)
+
+  return app
+}
