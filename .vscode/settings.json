@@ -1,5 +1,6 @@
 {
 	"cSpell.words": [
 		"Supabase"
-	]
+	],
+	"dart.flutterSdkPath": "./mobile_app/.fvm/versions/3.41.0",
 }

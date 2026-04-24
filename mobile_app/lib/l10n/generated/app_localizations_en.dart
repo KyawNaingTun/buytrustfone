@@ -1,0 +1,607 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Trustfone';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageMyanmar => 'Myanmar';
+
+  @override
+  String get changeLanguage => 'Language';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get or => 'or';
+
+  @override
+  String get authSignIn => 'Sign In';
+
+  @override
+  String get authSignUp => 'Sign Up';
+
+  @override
+  String get authCreateAccount => 'Create Account';
+
+  @override
+  String get authResetPassword => 'Reset Password';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authName => 'Name';
+
+  @override
+  String get authEmailRequired => 'Email required';
+
+  @override
+  String get authPasswordRequired => 'Password required';
+
+  @override
+  String get authNameRequired => 'Name required';
+
+  @override
+  String get authPasswordMinLength => 'Minimum 8 characters';
+
+  @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get authContinueWithFacebook => 'Continue with Facebook';
+
+  @override
+  String get authNoAccountPrompt => 'Don\'t have an account?';
+
+  @override
+  String get authHasAccountPrompt => 'Already have an account?';
+
+  @override
+  String get authCheckEmailToConfirm =>
+      'Check your email to confirm your account.';
+
+  @override
+  String get authResetInstructions =>
+      'Enter your email and we will send you a link to reset your password.';
+
+  @override
+  String get authSendResetLink => 'Send Reset Link';
+
+  @override
+  String get authBackToSignIn => 'Back to Sign In';
+
+  @override
+  String get authResetLinkSent =>
+      'Password reset email sent. Check your inbox.';
+
+  @override
+  String get feedTitle => 'Marketplace';
+
+  @override
+  String get feedSell => 'Sell';
+
+  @override
+  String get feedMyListingsTooltip => 'My listings';
+
+  @override
+  String get feedEmpty => 'No devices listed yet.';
+
+  @override
+  String get deviceDetailTitle => 'Device';
+
+  @override
+  String get deviceDescription => 'Description';
+
+  @override
+  String get deviceNoDescription => 'No description provided.';
+
+  @override
+  String get deviceSpecifications => 'Specifications';
+
+  @override
+  String get deviceNoSpecs => 'No specifications provided.';
+
+  @override
+  String get deviceFeatures => 'Features';
+
+  @override
+  String get deviceWarrantyAndCertificate => 'Warranty & Certificate';
+
+  @override
+  String get deviceWarranty => 'Warranty';
+
+  @override
+  String get deviceStoreWarranty => 'Store warranty';
+
+  @override
+  String get deviceCertificate => 'Certificate';
+
+  @override
+  String get deviceCertificateAvailable => 'Available';
+
+  @override
+  String get deviceCertificateNone => 'None';
+
+  @override
+  String get deviceContactSeller => 'Contact Seller';
+
+  @override
+  String get deviceOwnListing => 'This is your own listing.';
+
+  @override
+  String deviceListedOn(String date) {
+    return 'Listed $date';
+  }
+
+  @override
+  String deviceStoreWarrantyMonths(int months) {
+    return '$months months';
+  }
+
+  @override
+  String get warrantyNone => 'None';
+
+  @override
+  String get warranty1Month => '1 month';
+
+  @override
+  String get warranty3Months => '3 months';
+
+  @override
+  String get warranty6Months => '6 months';
+
+  @override
+  String get warranty12Months => '12 months';
+
+  @override
+  String get specRam => 'RAM';
+
+  @override
+  String get specStorage => 'Storage';
+
+  @override
+  String get specProcessor => 'Processor';
+
+  @override
+  String get specDisplay => 'Display';
+
+  @override
+  String get specCamera => 'Camera';
+
+  @override
+  String get specBattery => 'Battery';
+
+  @override
+  String get specRamHint => 'e.g. 8GB';
+
+  @override
+  String get specStorageHint => 'e.g. 256GB';
+
+  @override
+  String get specProcessorHint => 'e.g. Snapdragon 8 Gen 2';
+
+  @override
+  String get specDisplayHint => 'e.g. 6.7\" AMOLED 120Hz';
+
+  @override
+  String get specCameraHint => 'e.g. 108MP + 12MP';
+
+  @override
+  String get specBatteryHint => 'e.g. 5000mAh';
+
+  @override
+  String get createTitle => 'List a device';
+
+  @override
+  String get createStepBasics => 'Basics';
+
+  @override
+  String get createStepSpecs => 'Specifications';
+
+  @override
+  String get createStepPricing => 'Pricing & Warranty';
+
+  @override
+  String get createStepImages => 'Images';
+
+  @override
+  String get createFieldTitle => 'Title *';
+
+  @override
+  String get createFieldBrand => 'Brand';
+
+  @override
+  String get createFieldModel => 'Model';
+
+  @override
+  String get createFieldYear => 'Year';
+
+  @override
+  String get createFieldCategory => 'Category';
+
+  @override
+  String get createFieldCondition => 'Condition';
+
+  @override
+  String get createFieldDescription => 'Description';
+
+  @override
+  String get createFieldPrice => 'Price *';
+
+  @override
+  String get createFieldWarranty => 'Warranty';
+
+  @override
+  String get createFieldStoreWarrantyMonths => 'Store warranty (months)';
+
+  @override
+  String get createHasCertificate => 'Has certificate / receipt';
+
+  @override
+  String get createImagesHint =>
+      'Add up to 10 images. The first image is shown as the cover.';
+
+  @override
+  String get createImageCover => 'Cover';
+
+  @override
+  String get createPickCamera => 'Camera';
+
+  @override
+  String get createPickGallery => 'Gallery';
+
+  @override
+  String get createValidationTitleRequired => 'Title is required';
+
+  @override
+  String get createValidationYearInvalid => 'Enter a valid year';
+
+  @override
+  String get createValidationPriceRequired => 'Price is required';
+
+  @override
+  String get createValidationPriceInvalid => 'Enter a valid price';
+
+  @override
+  String get createValidationNumberInvalid => 'Enter a valid number';
+
+  @override
+  String get createValidationImageRequired => 'Please add at least one image.';
+
+  @override
+  String get createSignInRequired => 'You need to sign in to create a listing.';
+
+  @override
+  String get createSubmitted => 'Listing submitted for review.';
+
+  @override
+  String get myDevicesTitle => 'My listings';
+
+  @override
+  String get myDevicesNewListing => 'New listing';
+
+  @override
+  String get myDevicesEmpty => 'You have no listings yet.';
+
+  @override
+  String get myDevicesListDevice => 'List a device';
+
+  @override
+  String get myDevicesSignInPrompt => 'Sign in to view your listings.';
+
+  @override
+  String get myDevicesMarkSold => 'Mark as sold';
+
+  @override
+  String get myDevicesEdit => 'Edit listing';
+
+  @override
+  String get editTitle => 'Edit listing';
+
+  @override
+  String get editSave => 'Save changes';
+
+  @override
+  String get editSaved => 'Listing updated.';
+
+  @override
+  String get myDevicesDeleteTitle => 'Delete listing?';
+
+  @override
+  String get myDevicesDeleteConfirm => 'This cannot be undone.';
+
+  @override
+  String get myDevicesSectionActive => 'Active';
+
+  @override
+  String get myDevicesSectionPending => 'Pending review';
+
+  @override
+  String get myDevicesSectionSold => 'Sold';
+
+  @override
+  String get myDevicesSectionRejected => 'Rejected';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusSold => 'Sold';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get chatTitle => 'Chat';
+
+  @override
+  String get chatSafeTradingActive => 'Safe Trading Active';
+
+  @override
+  String get chatMessageHint => 'Type a message…';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatEmpty => 'No messages yet. Say hi!';
+
+  @override
+  String get chatYou => 'You';
+
+  @override
+  String get chatRoleBuyer => 'BUYER';
+
+  @override
+  String get chatRoleSeller => 'SELLER';
+
+  @override
+  String get chatRoleAdmin => 'ADMIN';
+
+  @override
+  String get chatContactInfoBlocked =>
+      'Sharing contact information is not allowed in chat.';
+
+  @override
+  String get chatMessageEmpty => 'Message cannot be empty.';
+
+  @override
+  String get chatRequestSafeTrading => 'Request Safe Trading';
+
+  @override
+  String get chatRequestSafeTradingSubtitle =>
+      'Have an admin oversee payment and delivery.';
+
+  @override
+  String get chatRequestSafeTradingConfirmTitle => 'Request Safe Trading?';
+
+  @override
+  String get chatRequestSafeTradingConfirmBody =>
+      'An admin will join this chat to help verify payment and delivery. Continue?';
+
+  @override
+  String get chatRequestSafeTradingConfirmAction => 'Request';
+
+  @override
+  String get chatRequestSafeTradingSuccess =>
+      'Safe trading request sent. An admin will review it shortly.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileCity => 'City';
+
+  @override
+  String get profileState => 'State / Region';
+
+  @override
+  String get profileCountry => 'Country';
+
+  @override
+  String get profilePhone => 'Phone';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileSaved => 'Profile updated.';
+
+  @override
+  String get profileAvatarUpdate => 'Change photo';
+
+  @override
+  String get profileUploadingAvatar => 'Uploading photo…';
+
+  @override
+  String get profileNotSignedIn => 'Not signed in.';
+
+  @override
+  String get profileLogout => 'Log out';
+
+  @override
+  String get profileLogoutConfirmTitle => 'Log out?';
+
+  @override
+  String get profileLogoutConfirmMessage =>
+      'You will be returned to the sign-in screen.';
+
+  @override
+  String get profileLogoutFailed => 'Could not log out. Please try again.';
+
+  @override
+  String get ratingsTitle => 'Ratings';
+
+  @override
+  String get ratingsEmpty => 'No ratings yet.';
+
+  @override
+  String ratingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '$count review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ratingsMoreCount(int count) {
+    return '+ $count more';
+  }
+
+  @override
+  String get ratingsCommentLabel => 'Comment';
+
+  @override
+  String get ratingsCommentHint => 'Tell others how the trade went…';
+
+  @override
+  String get ratingsSubmit => 'Submit rating';
+
+  @override
+  String get ratingsSubmitted => 'Thanks for your rating!';
+
+  @override
+  String get ratingsValidationScoreRequired =>
+      'Please tap a star to choose a rating.';
+
+  @override
+  String get postTradeRatingTitle => 'Rate your trade';
+
+  @override
+  String get postTradeRatingPrompt => 'How was your experience?';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchHint => 'Search phones, tablets…';
+
+  @override
+  String get searchFilters => 'Filters';
+
+  @override
+  String get searchFilterMinPrice => 'Min price';
+
+  @override
+  String get searchFilterMaxPrice => 'Max price';
+
+  @override
+  String get searchFilterPriceInvalid => 'Min price cannot exceed max price.';
+
+  @override
+  String get searchSortLabel => 'Sort by';
+
+  @override
+  String get searchSortNewest => 'Newest';
+
+  @override
+  String get searchSortPriceAsc => 'Price: low to high';
+
+  @override
+  String get searchSortPriceDesc => 'Price: high to low';
+
+  @override
+  String get searchSortRelevance => 'Relevance';
+
+  @override
+  String get searchApply => 'Apply';
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
+  String get searchEmpty => 'No results match your filters.';
+
+  @override
+  String get searchPrompt => 'Start typing or apply filters to search.';
+
+  @override
+  String searchActiveFilters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filters',
+      one: '$count filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navBrowse => 'Browse';
+
+  @override
+  String get navChat => 'Chat';
+
+  @override
+  String get navSaved => 'Saved';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get chatListTitle => 'Messages';
+
+  @override
+  String get chatListEmpty => 'You have no conversations yet.';
+
+  @override
+  String get chatListUnknownUser => 'Unknown';
+
+  @override
+  String get chatListNoMessagesYet => 'No messages yet.';
+
+  @override
+  String get savedTitle => 'Saved';
+
+  @override
+  String get savedEmpty => 'No saved items yet.';
+
+  @override
+  String get savedEmptyHint =>
+      'Tap the heart on a listing to save it for later.';
+}

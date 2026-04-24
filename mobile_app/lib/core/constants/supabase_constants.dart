@@ -1,0 +1,24 @@
+class SupabaseTables {
+  const SupabaseTables._();
+
+  static const users = 'users';
+  static const devices = 'devices';
+  static const deviceImages = 'device_images';
+  static const deviceSpecs = 'device_specs';
+  static const messages = 'messages';
+  static const conversations = 'conversations';
+  static const ratings = 'ratings';
+  static const brands = 'brands';
+  static const categories = 'categories';
+  static const conditions = 'conditions';
+  static const safeTradingRequests = 'safe_trading_requests';
+  static const conversationParticipants = 'conversation_participants';
+}
+
+class SupabaseBuckets {
+  const SupabaseBuckets._();
+
+  static const deviceImages = 'device-images';
+  static const avatars = 'avatars';
+  static const certificates = 'certificates';
+}

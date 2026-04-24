@@ -1,0 +1,15 @@
+export const Routes = {
+  login: '/login',
+  dashboard: '/dashboard',
+  devices: '/devices',
+  device: (id: string) => `/devices/${id}`,
+  users: '/users',
+  user: (id: string) => `/users/${id}`,
+  brands: '/brands',
+  categories: '/categories',
+  conditions: '/conditions',
+  safeTrading: '/safe-trading',
+  safeTradingRequest: (id: string) => `/safe-trading/${id}`,
+  ratings: '/ratings',
+  settings: '/settings',
+} as const

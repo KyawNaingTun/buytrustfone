@@ -1,0 +1,1275 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_my.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('my'),
+    Locale('my', 'MM'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trustfone'**
+  String get appTitle;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageMyanmar.
+  ///
+  /// In en, this message translates to:
+  /// **'Myanmar'**
+  String get languageMyanmar;
+
+  /// No description provided for @changeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get changeLanguage;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @or.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get or;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authSignIn;
+
+  /// No description provided for @authSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get authSignUp;
+
+  /// No description provided for @authCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get authCreateAccount;
+
+  /// No description provided for @authResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get authResetPassword;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmail;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// No description provided for @authName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get authName;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email required'**
+  String get authEmailRequired;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password required'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name required'**
+  String get authNameRequired;
+
+  /// No description provided for @authPasswordMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum 8 characters'**
+  String get authPasswordMinLength;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authContinueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authContinueWithGoogle;
+
+  /// No description provided for @authContinueWithFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Facebook'**
+  String get authContinueWithFacebook;
+
+  /// No description provided for @authNoAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get authNoAccountPrompt;
+
+  /// No description provided for @authHasAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authHasAccountPrompt;
+
+  /// No description provided for @authCheckEmailToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email to confirm your account.'**
+  String get authCheckEmailToConfirm;
+
+  /// No description provided for @authResetInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we will send you a link to reset your password.'**
+  String get authResetInstructions;
+
+  /// No description provided for @authSendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Link'**
+  String get authSendResetLink;
+
+  /// No description provided for @authBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Sign In'**
+  String get authBackToSignIn;
+
+  /// No description provided for @authResetLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset email sent. Check your inbox.'**
+  String get authResetLinkSent;
+
+  /// No description provided for @feedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace'**
+  String get feedTitle;
+
+  /// No description provided for @feedSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get feedSell;
+
+  /// No description provided for @feedMyListingsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'My listings'**
+  String get feedMyListingsTooltip;
+
+  /// No description provided for @feedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices listed yet.'**
+  String get feedEmpty;
+
+  /// No description provided for @deviceDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get deviceDetailTitle;
+
+  /// No description provided for @deviceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get deviceDescription;
+
+  /// No description provided for @deviceNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No description provided.'**
+  String get deviceNoDescription;
+
+  /// No description provided for @deviceSpecifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get deviceSpecifications;
+
+  /// No description provided for @deviceNoSpecs.
+  ///
+  /// In en, this message translates to:
+  /// **'No specifications provided.'**
+  String get deviceNoSpecs;
+
+  /// No description provided for @deviceFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get deviceFeatures;
+
+  /// No description provided for @deviceWarrantyAndCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty & Certificate'**
+  String get deviceWarrantyAndCertificate;
+
+  /// No description provided for @deviceWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get deviceWarranty;
+
+  /// No description provided for @deviceStoreWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Store warranty'**
+  String get deviceStoreWarranty;
+
+  /// No description provided for @deviceCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get deviceCertificate;
+
+  /// No description provided for @deviceCertificateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get deviceCertificateAvailable;
+
+  /// No description provided for @deviceCertificateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get deviceCertificateNone;
+
+  /// No description provided for @deviceContactSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Seller'**
+  String get deviceContactSeller;
+
+  /// No description provided for @deviceOwnListing.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own listing.'**
+  String get deviceOwnListing;
+
+  /// No description provided for @deviceListedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed {date}'**
+  String deviceListedOn(String date);
+
+  /// No description provided for @deviceStoreWarrantyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{months} months'**
+  String deviceStoreWarrantyMonths(int months);
+
+  /// No description provided for @warrantyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get warrantyNone;
+
+  /// No description provided for @warranty1Month.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get warranty1Month;
+
+  /// No description provided for @warranty3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get warranty3Months;
+
+  /// No description provided for @warranty6Months.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get warranty6Months;
+
+  /// No description provided for @warranty12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'12 months'**
+  String get warranty12Months;
+
+  /// No description provided for @specRam.
+  ///
+  /// In en, this message translates to:
+  /// **'RAM'**
+  String get specRam;
+
+  /// No description provided for @specStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get specStorage;
+
+  /// No description provided for @specProcessor.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor'**
+  String get specProcessor;
+
+  /// No description provided for @specDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get specDisplay;
+
+  /// No description provided for @specCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get specCamera;
+
+  /// No description provided for @specBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get specBattery;
+
+  /// No description provided for @specRamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 8GB'**
+  String get specRamHint;
+
+  /// No description provided for @specStorageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 256GB'**
+  String get specStorageHint;
+
+  /// No description provided for @specProcessorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Snapdragon 8 Gen 2'**
+  String get specProcessorHint;
+
+  /// No description provided for @specDisplayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 6.7\" AMOLED 120Hz'**
+  String get specDisplayHint;
+
+  /// No description provided for @specCameraHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 108MP + 12MP'**
+  String get specCameraHint;
+
+  /// No description provided for @specBatteryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5000mAh'**
+  String get specBatteryHint;
+
+  /// No description provided for @createTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'List a device'**
+  String get createTitle;
+
+  /// No description provided for @createStepBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get createStepBasics;
+
+  /// No description provided for @createStepSpecs.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get createStepSpecs;
+
+  /// No description provided for @createStepPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing & Warranty'**
+  String get createStepPricing;
+
+  /// No description provided for @createStepImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get createStepImages;
+
+  /// No description provided for @createFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title *'**
+  String get createFieldTitle;
+
+  /// No description provided for @createFieldBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get createFieldBrand;
+
+  /// No description provided for @createFieldModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get createFieldModel;
+
+  /// No description provided for @createFieldYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get createFieldYear;
+
+  /// No description provided for @createFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get createFieldCategory;
+
+  /// No description provided for @createFieldCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get createFieldCondition;
+
+  /// No description provided for @createFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get createFieldDescription;
+
+  /// No description provided for @createFieldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price *'**
+  String get createFieldPrice;
+
+  /// No description provided for @createFieldWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get createFieldWarranty;
+
+  /// No description provided for @createFieldStoreWarrantyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Store warranty (months)'**
+  String get createFieldStoreWarrantyMonths;
+
+  /// No description provided for @createHasCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Has certificate / receipt'**
+  String get createHasCertificate;
+
+  /// No description provided for @createImagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to 10 images. The first image is shown as the cover.'**
+  String get createImagesHint;
+
+  /// No description provided for @createImageCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get createImageCover;
+
+  /// No description provided for @createPickCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get createPickCamera;
+
+  /// No description provided for @createPickGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get createPickGallery;
+
+  /// No description provided for @createValidationTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get createValidationTitleRequired;
+
+  /// No description provided for @createValidationYearInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid year'**
+  String get createValidationYearInvalid;
+
+  /// No description provided for @createValidationPriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Price is required'**
+  String get createValidationPriceRequired;
+
+  /// No description provided for @createValidationPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid price'**
+  String get createValidationPriceInvalid;
+
+  /// No description provided for @createValidationNumberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get createValidationNumberInvalid;
+
+  /// No description provided for @createValidationImageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add at least one image.'**
+  String get createValidationImageRequired;
+
+  /// No description provided for @createSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to sign in to create a listing.'**
+  String get createSignInRequired;
+
+  /// No description provided for @createSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing submitted for review.'**
+  String get createSubmitted;
+
+  /// No description provided for @myDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My listings'**
+  String get myDevicesTitle;
+
+  /// No description provided for @myDevicesNewListing.
+  ///
+  /// In en, this message translates to:
+  /// **'New listing'**
+  String get myDevicesNewListing;
+
+  /// No description provided for @myDevicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no listings yet.'**
+  String get myDevicesEmpty;
+
+  /// No description provided for @myDevicesListDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'List a device'**
+  String get myDevicesListDevice;
+
+  /// No description provided for @myDevicesSignInPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view your listings.'**
+  String get myDevicesSignInPrompt;
+
+  /// No description provided for @myDevicesMarkSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as sold'**
+  String get myDevicesMarkSold;
+
+  /// No description provided for @myDevicesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit listing'**
+  String get myDevicesEdit;
+
+  /// No description provided for @editTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit listing'**
+  String get editTitle;
+
+  /// No description provided for @editSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get editSave;
+
+  /// No description provided for @editSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing updated.'**
+  String get editSaved;
+
+  /// No description provided for @myDevicesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete listing?'**
+  String get myDevicesDeleteTitle;
+
+  /// No description provided for @myDevicesDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get myDevicesDeleteConfirm;
+
+  /// No description provided for @myDevicesSectionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get myDevicesSectionActive;
+
+  /// No description provided for @myDevicesSectionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get myDevicesSectionPending;
+
+  /// No description provided for @myDevicesSectionSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get myDevicesSectionSold;
+
+  /// No description provided for @myDevicesSectionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get myDevicesSectionRejected;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusActive;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statusPending;
+
+  /// No description provided for @statusSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get statusSold;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusRejected;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatTitle;
+
+  /// No description provided for @chatSafeTradingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Trading Active'**
+  String get chatSafeTradingActive;
+
+  /// No description provided for @chatMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message…'**
+  String get chatMessageHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hi!'**
+  String get chatEmpty;
+
+  /// No description provided for @chatYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatYou;
+
+  /// No description provided for @chatRoleBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'BUYER'**
+  String get chatRoleBuyer;
+
+  /// No description provided for @chatRoleSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'SELLER'**
+  String get chatRoleSeller;
+
+  /// No description provided for @chatRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'ADMIN'**
+  String get chatRoleAdmin;
+
+  /// No description provided for @chatContactInfoBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing contact information is not allowed in chat.'**
+  String get chatContactInfoBlocked;
+
+  /// No description provided for @chatMessageEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Message cannot be empty.'**
+  String get chatMessageEmpty;
+
+  /// No description provided for @chatRequestSafeTrading.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Safe Trading'**
+  String get chatRequestSafeTrading;
+
+  /// No description provided for @chatRequestSafeTradingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an admin oversee payment and delivery.'**
+  String get chatRequestSafeTradingSubtitle;
+
+  /// No description provided for @chatRequestSafeTradingConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Safe Trading?'**
+  String get chatRequestSafeTradingConfirmTitle;
+
+  /// No description provided for @chatRequestSafeTradingConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin will join this chat to help verify payment and delivery. Continue?'**
+  String get chatRequestSafeTradingConfirmBody;
+
+  /// No description provided for @chatRequestSafeTradingConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get chatRequestSafeTradingConfirmAction;
+
+  /// No description provided for @chatRequestSafeTradingSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe trading request sent. An admin will review it shortly.'**
+  String get chatRequestSafeTradingSuccess;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get profileCity;
+
+  /// No description provided for @profileState.
+  ///
+  /// In en, this message translates to:
+  /// **'State / Region'**
+  String get profileState;
+
+  /// No description provided for @profileCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get profileCountry;
+
+  /// No description provided for @profilePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get profilePhone;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated.'**
+  String get profileSaved;
+
+  /// No description provided for @profileAvatarUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profileAvatarUpdate;
+
+  /// No description provided for @profileUploadingAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo…'**
+  String get profileUploadingAvatar;
+
+  /// No description provided for @profileNotSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in.'**
+  String get profileNotSignedIn;
+
+  /// No description provided for @profileLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get profileLogout;
+
+  /// No description provided for @profileLogoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get profileLogoutConfirmTitle;
+
+  /// No description provided for @profileLogoutConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be returned to the sign-in screen.'**
+  String get profileLogoutConfirmMessage;
+
+  /// No description provided for @profileLogoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not log out. Please try again.'**
+  String get profileLogoutFailed;
+
+  /// No description provided for @ratingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get ratingsTitle;
+
+  /// No description provided for @ratingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet.'**
+  String get ratingsEmpty;
+
+  /// No description provided for @ratingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} review} other{{count} reviews}}'**
+  String ratingsCount(int count);
+
+  /// No description provided for @ratingsMoreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more'**
+  String ratingsMoreCount(int count);
+
+  /// No description provided for @ratingsCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get ratingsCommentLabel;
+
+  /// No description provided for @ratingsCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell others how the trade went…'**
+  String get ratingsCommentHint;
+
+  /// No description provided for @ratingsSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit rating'**
+  String get ratingsSubmit;
+
+  /// No description provided for @ratingsSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your rating!'**
+  String get ratingsSubmitted;
+
+  /// No description provided for @ratingsValidationScoreRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please tap a star to choose a rating.'**
+  String get ratingsValidationScoreRequired;
+
+  /// No description provided for @postTradeRatingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your trade'**
+  String get postTradeRatingTitle;
+
+  /// No description provided for @postTradeRatingPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your experience?'**
+  String get postTradeRatingPrompt;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search phones, tablets…'**
+  String get searchHint;
+
+  /// No description provided for @searchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get searchFilters;
+
+  /// No description provided for @searchFilterMinPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Min price'**
+  String get searchFilterMinPrice;
+
+  /// No description provided for @searchFilterMaxPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Max price'**
+  String get searchFilterMaxPrice;
+
+  /// No description provided for @searchFilterPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Min price cannot exceed max price.'**
+  String get searchFilterPriceInvalid;
+
+  /// No description provided for @searchSortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get searchSortLabel;
+
+  /// No description provided for @searchSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get searchSortNewest;
+
+  /// No description provided for @searchSortPriceAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get searchSortPriceAsc;
+
+  /// No description provided for @searchSortPriceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get searchSortPriceDesc;
+
+  /// No description provided for @searchSortRelevance.
+  ///
+  /// In en, this message translates to:
+  /// **'Relevance'**
+  String get searchSortRelevance;
+
+  /// No description provided for @searchApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get searchApply;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClear;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No results match your filters.'**
+  String get searchEmpty;
+
+  /// No description provided for @searchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing or apply filters to search.'**
+  String get searchPrompt;
+
+  /// No description provided for @searchActiveFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} filter} other{{count} filters}}'**
+  String searchActiveFilters(int count);
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get navBrowse;
+
+  /// No description provided for @navChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get navChat;
+
+  /// No description provided for @navSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get navSaved;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @chatListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get chatListTitle;
+
+  /// No description provided for @chatListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no conversations yet.'**
+  String get chatListEmpty;
+
+  /// No description provided for @chatListUnknownUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get chatListUnknownUser;
+
+  /// No description provided for @chatListNoMessagesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet.'**
+  String get chatListNoMessagesYet;
+
+  /// No description provided for @savedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedTitle;
+
+  /// No description provided for @savedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved items yet.'**
+  String get savedEmpty;
+
+  /// No description provided for @savedEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on a listing to save it for later.'**
+  String get savedEmptyHint;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'my'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'my':
+      {
+        switch (locale.countryCode) {
+          case 'MM':
+            return AppLocalizationsMyMm();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'my':
+      return AppLocalizationsMy();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

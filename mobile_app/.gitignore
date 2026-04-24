@@ -1,3 +1,8 @@
 
 # FVM Version Cache
 .fvm/
+env.json
+build/
+.dart_tool/
+ios/Pods/
+android/.gradle/
