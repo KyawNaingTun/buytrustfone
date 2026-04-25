@@ -27,11 +27,11 @@ export function createApp() {
   app.use('/api/payments/webhook', express.raw({ type: 'application/json' }))
   app.use(express.json())
 
-  app.use(rateLimitMiddleware)
-
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' })
   })
+
+  app.use(rateLimitMiddleware)
 
   app.use('/api/auth', authRouter)
   app.use('/api/ai-agent', aiAgentRouter)
