@@ -111,6 +111,77 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password reset email sent. Check your inbox.';
 
   @override
+  String get authPhoneNumber => 'Phone number';
+
+  @override
+  String get authPhoneRequired => 'Phone number required';
+
+  @override
+  String get authPhoneInvalid =>
+      'Enter a valid phone number with country code (e.g. +959123456789)';
+
+  @override
+  String get authSendOtp => 'Send Code';
+
+  @override
+  String get authOtpCode => 'Verification code';
+
+  @override
+  String get authOtpRequired => 'Verification code required';
+
+  @override
+  String get authOtpInvalid => 'Enter the 6-digit code';
+
+  @override
+  String get authVerify => 'Verify';
+
+  @override
+  String get authVerifyAndSignIn => 'Verify and Sign In';
+
+  @override
+  String get authVerifyAndCreate => 'Verify and Create Account';
+
+  @override
+  String get authResendOtp => 'Resend code';
+
+  @override
+  String authResendOtpIn(int seconds) {
+    return 'Resend code in ${seconds}s';
+  }
+
+  @override
+  String get authChangePhone => 'Change phone number';
+
+  @override
+  String authOtpSentTo(String phone) {
+    return 'We sent a 6-digit code to $phone';
+  }
+
+  @override
+  String get authPhoneSignInTitle => 'Sign in with your phone';
+
+  @override
+  String get authPhoneSignUpTitle => 'Create your account';
+
+  @override
+  String get authMoreOptions => 'More sign-in options';
+
+  @override
+  String get authUseEmailInstead => 'Use email instead';
+
+  @override
+  String get authUsePhoneInstead => 'Use phone instead';
+
+  @override
+  String get authContinueWithEmail => 'Continue with Email';
+
+  @override
+  String get authEmailSignInTitle => 'Sign in with email';
+
+  @override
+  String get authEmailSignUpTitle => 'Create account with email';
+
+  @override
   String get feedTitle => 'Marketplace';
 
   @override

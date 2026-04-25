@@ -111,6 +111,77 @@ class AppLocalizationsMy extends AppLocalizations {
       'စကားဝှက် ပြန်လည်သတ်မှတ်မည့် အီးမေးလ် ပေးပို့ပြီးပါပြီ။';
 
   @override
+  String get authPhoneNumber => 'ဖုန်းနံပါတ်';
+
+  @override
+  String get authPhoneRequired => 'ဖုန်းနံပါတ်လိုအပ်သည်';
+
+  @override
+  String get authPhoneInvalid =>
+      'နိုင်ငံကုဒ်ပါသော မှန်ကန်သည့် ဖုန်းနံပါတ်ထည့်ပါ (ဥပမာ +959123456789)';
+
+  @override
+  String get authSendOtp => 'ကုဒ်ပေးပို့ရန်';
+
+  @override
+  String get authOtpCode => 'အတည်ပြုကုဒ်';
+
+  @override
+  String get authOtpRequired => 'အတည်ပြုကုဒ် လိုအပ်သည်';
+
+  @override
+  String get authOtpInvalid => 'ကုဒ် ၆ လုံးထည့်ပါ';
+
+  @override
+  String get authVerify => 'အတည်ပြုရန်';
+
+  @override
+  String get authVerifyAndSignIn => 'အတည်ပြုပြီး ဝင်ရောက်ရန်';
+
+  @override
+  String get authVerifyAndCreate => 'အတည်ပြုပြီး အကောင့်ဖွင့်ရန်';
+
+  @override
+  String get authResendOtp => 'ကုဒ်ပြန်ပို့ရန်';
+
+  @override
+  String authResendOtpIn(int seconds) {
+    return 'ကုဒ်ပြန်ပို့ရန် $seconds စက္ကန့်';
+  }
+
+  @override
+  String get authChangePhone => 'ဖုန်းနံပါတ် ပြောင်းရန်';
+
+  @override
+  String authOtpSentTo(String phone) {
+    return '$phone သို့ ၆ လုံးကုဒ် ပေးပို့ပြီးပါပြီ';
+  }
+
+  @override
+  String get authPhoneSignInTitle => 'ဖုန်းနံပါတ်ဖြင့် ဝင်ရောက်ရန်';
+
+  @override
+  String get authPhoneSignUpTitle => 'အကောင့်ဖွင့်ရန်';
+
+  @override
+  String get authMoreOptions => 'နောက်ထပ် ဝင်ရောက်နည်းများ';
+
+  @override
+  String get authUseEmailInstead => 'အီးမေးလ်ဖြင့်အစား';
+
+  @override
+  String get authUsePhoneInstead => 'ဖုန်းနံပါတ်ဖြင့်အစား';
+
+  @override
+  String get authContinueWithEmail => 'အီးမေးလ်ဖြင့် ဆက်လက်ရန်';
+
+  @override
+  String get authEmailSignInTitle => 'အီးမေးလ်ဖြင့် ဝင်ရောက်ရန်';
+
+  @override
+  String get authEmailSignUpTitle => 'အီးမေးလ်ဖြင့် အကောင့်ဖွင့်ရန်';
+
+  @override
   String get feedTitle => 'ဈေးကွက်';
 
   @override
@@ -714,6 +785,77 @@ class AppLocalizationsMyMm extends AppLocalizationsMy {
   @override
   String get authResetLinkSent =>
       'စကားဝှက် ပြန်လည်သတ်မှတ်မည့် အီးမေးလ် ပေးပို့ပြီးပါပြီ။';
+
+  @override
+  String get authPhoneNumber => 'ဖုန်းနံပါတ်';
+
+  @override
+  String get authPhoneRequired => 'ဖုန်းနံပါတ်လိုအပ်သည်';
+
+  @override
+  String get authPhoneInvalid =>
+      'နိုင်ငံကုဒ်ပါသော မှန်ကန်သည့် ဖုန်းနံပါတ်ထည့်ပါ (ဥပမာ +959123456789)';
+
+  @override
+  String get authSendOtp => 'ကုဒ်ပေးပို့ရန်';
+
+  @override
+  String get authOtpCode => 'အတည်ပြုကုဒ်';
+
+  @override
+  String get authOtpRequired => 'အတည်ပြုကုဒ် လိုအပ်သည်';
+
+  @override
+  String get authOtpInvalid => 'ကုဒ် ၆ လုံးထည့်ပါ';
+
+  @override
+  String get authVerify => 'အတည်ပြုရန်';
+
+  @override
+  String get authVerifyAndSignIn => 'အတည်ပြုပြီး ဝင်ရောက်ရန်';
+
+  @override
+  String get authVerifyAndCreate => 'အတည်ပြုပြီး အကောင့်ဖွင့်ရန်';
+
+  @override
+  String get authResendOtp => 'ကုဒ်ပြန်ပို့ရန်';
+
+  @override
+  String authResendOtpIn(int seconds) {
+    return 'ကုဒ်ပြန်ပို့ရန် $seconds စက္ကန့်';
+  }
+
+  @override
+  String get authChangePhone => 'ဖုန်းနံပါတ် ပြောင်းရန်';
+
+  @override
+  String authOtpSentTo(String phone) {
+    return '$phone သို့ ၆ လုံးကုဒ် ပေးပို့ပြီးပါပြီ';
+  }
+
+  @override
+  String get authPhoneSignInTitle => 'ဖုန်းနံပါတ်ဖြင့် ဝင်ရောက်ရန်';
+
+  @override
+  String get authPhoneSignUpTitle => 'အကောင့်ဖွင့်ရန်';
+
+  @override
+  String get authMoreOptions => 'နောက်ထပ် ဝင်ရောက်နည်းများ';
+
+  @override
+  String get authUseEmailInstead => 'အီးမေးလ်ဖြင့်အစား';
+
+  @override
+  String get authUsePhoneInstead => 'ဖုန်းနံပါတ်ဖြင့်အစား';
+
+  @override
+  String get authContinueWithEmail => 'အီးမေးလ်ဖြင့် ဆက်လက်ရန်';
+
+  @override
+  String get authEmailSignInTitle => 'အီးမေးလ်ဖြင့် ဝင်ရောက်ရန်';
+
+  @override
+  String get authEmailSignUpTitle => 'အီးမေးလ်ဖြင့် အကောင့်ဖွင့်ရန်';
 
   @override
   String get feedTitle => 'ဈေးကွက်';

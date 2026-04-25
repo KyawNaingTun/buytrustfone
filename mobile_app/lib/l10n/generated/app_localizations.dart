@@ -297,6 +297,138 @@ abstract class AppLocalizations {
   /// **'Password reset email sent. Check your inbox.'**
   String get authResetLinkSent;
 
+  /// No description provided for @authPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get authPhoneNumber;
+
+  /// No description provided for @authPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number required'**
+  String get authPhoneRequired;
+
+  /// No description provided for @authPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number with country code (e.g. +959123456789)'**
+  String get authPhoneInvalid;
+
+  /// No description provided for @authSendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Code'**
+  String get authSendOtp;
+
+  /// No description provided for @authOtpCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get authOtpCode;
+
+  /// No description provided for @authOtpRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code required'**
+  String get authOtpRequired;
+
+  /// No description provided for @authOtpInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get authOtpInvalid;
+
+  /// No description provided for @authVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get authVerify;
+
+  /// No description provided for @authVerifyAndSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify and Sign In'**
+  String get authVerifyAndSignIn;
+
+  /// No description provided for @authVerifyAndCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify and Create Account'**
+  String get authVerifyAndCreate;
+
+  /// No description provided for @authResendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get authResendOtp;
+
+  /// No description provided for @authResendOtpIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {seconds}s'**
+  String authResendOtpIn(int seconds);
+
+  /// No description provided for @authChangePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Change phone number'**
+  String get authChangePhone;
+
+  /// No description provided for @authOtpSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {phone}'**
+  String authOtpSentTo(String phone);
+
+  /// No description provided for @authPhoneSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your phone'**
+  String get authPhoneSignInTitle;
+
+  /// No description provided for @authPhoneSignUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get authPhoneSignUpTitle;
+
+  /// No description provided for @authMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More sign-in options'**
+  String get authMoreOptions;
+
+  /// No description provided for @authUseEmailInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use email instead'**
+  String get authUseEmailInstead;
+
+  /// No description provided for @authUsePhoneInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use phone instead'**
+  String get authUsePhoneInstead;
+
+  /// No description provided for @authContinueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Email'**
+  String get authContinueWithEmail;
+
+  /// No description provided for @authEmailSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get authEmailSignInTitle;
+
+  /// No description provided for @authEmailSignUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account with email'**
+  String get authEmailSignUpTitle;
+
   /// No description provided for @feedTitle.
   ///
   /// In en, this message translates to:

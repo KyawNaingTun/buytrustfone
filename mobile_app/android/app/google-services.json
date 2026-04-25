@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "315854824192",
+    "project_id": "mobile-marketplace-c1a8f",
+    "storage_bucket": "mobile-marketplace-c1a8f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:315854824192:android:0686a7f7dfc23b75aa09e5",
+        "android_client_info": {
+          "package_name": "com.trustfone.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC703BbxYIisrhPuTJvPDbALpdEWSYsFB8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

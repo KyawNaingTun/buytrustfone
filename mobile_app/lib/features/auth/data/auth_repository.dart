@@ -107,9 +107,12 @@ class AuthRepository {
     }
   }
 
-  Future<void> sendPhoneOtp(String phone) async {
+  Future<void> sendPhoneOtp(String phone, {String? name}) async {
     try {
-      await _client.auth.signInWithOtp(phone: phone);
+      await _client.auth.signInWithOtp(
+        phone: phone,
+        data: (name != null && name.isNotEmpty) ? {'name': name} : null,
+      );
     } on AuthException catch (e) {
       throw AppException(e.message);
     }
@@ -118,14 +121,26 @@ class AuthRepository {
   Future<AuthResponse> verifyPhoneOtp({
     required String phone,
     required String token,
+    String? name,
   }) async {
     try {
-      return await _client.auth.verifyOTP(
+      final response = await _client.auth.verifyOTP(
         phone: phone,
         token: token,
         type: OtpType.sms,
       );
+      final userId = response.user?.id;
+      if (userId != null) {
+        final profile = <String, dynamic>{'id': userId, 'phone': phone};
+        if (name != null && name.isNotEmpty) {
+          profile['name'] = name;
+        }
+        await _client.from(SupabaseTables.users).upsert(profile);
+      }
+      return response;
     } on AuthException catch (e) {
+      throw AppException(e.message);
+    } on PostgrestException catch (e) {
       throw AppException(e.message);
     }
   }
