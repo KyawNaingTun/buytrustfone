@@ -5,7 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="d3fc0e66-b6f8-4b98-9af9-3d6cc047553d" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../admin_app/src/app/(dashboard)/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../admin_app/src/app/(dashboard)/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/devices/presentation/screens/device_detail_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/devices/presentation/screens/device_detail_screen.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

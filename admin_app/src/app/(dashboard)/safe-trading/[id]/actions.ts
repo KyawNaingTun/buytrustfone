@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { Tables } from '@/lib/constants/tables'
 import { Routes } from '@/lib/constants/routes'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { MessageRow } from '@/types/safe-trading.types'
 
 async function requireAdmin(): Promise<{
   supabase: SupabaseClient
@@ -165,7 +166,7 @@ export async function markDisputed(requestId: string) {
 export async function sendGroupChatMessage(params: {
   conversationId: string
   content: string
-}) {
+}): Promise<MessageRow> {
   const trimmed = params.content.trim()
   if (!trimmed) throw new Error('Message cannot be empty')
 
@@ -178,8 +179,11 @@ export async function sendGroupChatMessage(params: {
       sender_id: adminId,
       content: trimmed,
     })
-    .select('id')
+    .select('id, conversation_id, sender_id, content, created_at, is_flagged')
+    .single<MessageRow>()
 
   if (error) throw new Error(error.message)
-  if (!data || data.length === 0) throw new Error(rlsHint('Insert'))
+  if (!data) throw new Error(rlsHint('Insert'))
+
+  return data
 }

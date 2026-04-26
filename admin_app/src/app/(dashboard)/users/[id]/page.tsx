@@ -29,6 +29,7 @@ import {
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { Tables } from '@/lib/constants/tables'
 import { Routes } from '@/lib/constants/routes'
+import { pickName } from '@/lib/i18n/pick-translation'
 import {
   DEVICE_STATUSES,
   type DeviceStatus,
@@ -53,7 +54,10 @@ type UserDeviceRow = {
   price: number
   status: DeviceStatus
   created_at: string
-  brand: { name: string } | null
+  brand: {
+    slug: string
+    brand_translations: { lang_code: string; name: string }[] | null
+  } | null
   device_images: { url: string; is_primary: boolean }[] | null
 }
 
@@ -76,7 +80,7 @@ const USER_DEVICES_SELECT = `
   price,
   status,
   created_at,
-  brand:brands(name),
+  brand:brands(slug, brand_translations(lang_code, name)),
   device_images(url, is_primary)
 `
 
@@ -295,7 +299,12 @@ export default async function UserDetailPage({
                           </Link>
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {device.brand?.name ?? '—'}
+                          {device.brand
+                            ? pickName(
+                                device.brand.brand_translations,
+                                device.brand.slug,
+                              )
+                            : '—'}
                         </TableCell>
                         <TableCell>{formatCurrency(device.price)}</TableCell>
                         <TableCell>

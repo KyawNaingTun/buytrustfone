@@ -108,7 +108,7 @@ class _FilterPanelState extends ConsumerState<FilterPanel> {
           ? null
           : _processorController.text.trim(),
       sortBy: _sortBy,
-      pageSize: widget.initial.pageSize,
+      limit: widget.initial.limit,
     );
     Navigator.of(context).pop(applied);
   }

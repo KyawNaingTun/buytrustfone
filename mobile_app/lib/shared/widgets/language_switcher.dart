@@ -24,7 +24,7 @@ class LanguageSwitcher extends ConsumerWidget {
           child: Text(l10n.languageEnglish),
         ),
         CheckedPopupMenuItem(
-          value: const Locale('my', 'MM'),
+          value: const Locale('my'),
           checked: current?.languageCode == 'my',
           child: Text(l10n.languageMyanmar),
         ),

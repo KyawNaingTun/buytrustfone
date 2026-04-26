@@ -109,6 +109,7 @@ Map<String, dynamic> _$DeviceImageModelToJson(DeviceImageModel instance) =>
 
 BrandModel _$BrandModelFromJson(Map<String, dynamic> json) => BrandModel(
   id: json['id'] as String,
+  slug: json['slug'] as String,
   name: json['name'] as String,
   logoUrl: json['logo_url'] as String?,
 );
@@ -116,18 +117,39 @@ BrandModel _$BrandModelFromJson(Map<String, dynamic> json) => BrandModel(
 Map<String, dynamic> _$BrandModelToJson(BrandModel instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'slug': instance.slug,
       'name': instance.name,
       'logo_url': instance.logoUrl,
     };
 
 CategoryModel _$CategoryModelFromJson(Map<String, dynamic> json) =>
-    CategoryModel(id: json['id'] as String, name: json['name'] as String);
+    CategoryModel(
+      id: json['id'] as String,
+      slug: json['slug'] as String,
+      name: json['name'] as String,
+    );
 
 Map<String, dynamic> _$CategoryModelToJson(CategoryModel instance) =>
-    <String, dynamic>{'id': instance.id, 'name': instance.name};
+    <String, dynamic>{
+      'id': instance.id,
+      'slug': instance.slug,
+      'name': instance.name,
+    };
 
 ConditionModel _$ConditionModelFromJson(Map<String, dynamic> json) =>
-    ConditionModel(id: json['id'] as String, name: json['name'] as String);
+    ConditionModel(
+      id: json['id'] as String,
+      slug: json['slug'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String?,
+      sort: (json['sort'] as num?)?.toInt() ?? 0,
+    );
 
 Map<String, dynamic> _$ConditionModelToJson(ConditionModel instance) =>
-    <String, dynamic>{'id': instance.id, 'name': instance.name};
+    <String, dynamic>{
+      'id': instance.id,
+      'slug': instance.slug,
+      'name': instance.name,
+      'description': instance.description,
+      'sort': instance.sort,
+    };

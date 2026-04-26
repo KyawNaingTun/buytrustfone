@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../devices/domain/providers/device_provider.dart';
 import '../../../safe_trading/data/safe_trading_repository.dart';
 import '../../domain/models/conversation_model.dart';
 import '../../domain/models/conversation_participant_model.dart';
@@ -140,7 +141,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.chatTitle),
+        title: _ChatAppBarTitle(
+          conversation: conversation,
+          participants: participants,
+          currentUserId: currentUserId,
+          l10n: l10n,
+        ),
       ),
       body: Column(
         children: [
@@ -212,6 +218,72 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (p.userId == userId) return p;
     }
     return null;
+  }
+}
+
+class _ChatAppBarTitle extends ConsumerWidget {
+  const _ChatAppBarTitle({
+    required this.conversation,
+    required this.participants,
+    required this.currentUserId,
+    required this.l10n,
+  });
+
+  final ConversationModel? conversation;
+  final List<ConversationParticipantModel> participants;
+  final String? currentUserId;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+
+    final otherName = _otherParticipantName();
+    final deviceId = conversation?.deviceId;
+    final deviceTitle = deviceId == null
+        ? null
+        : ref.watch(deviceDetailProvider(deviceId)).maybeWhen(
+              data: (device) => device.title,
+              orElse: () => null,
+            );
+
+    final primary = otherName ?? l10n.chatTitle;
+    final subtitle = deviceTitle;
+
+    if (subtitle == null || subtitle.isEmpty) {
+      return Text(primary);
+    }
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          primary,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text(
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  String? _otherParticipantName() {
+    if (participants.isEmpty || currentUserId == null) return null;
+    final others = participants.where((p) => p.userId != currentUserId).toList();
+    if (others.isEmpty) return null;
+    if (others.length == 1) return others.first.user?.name;
+    return others
+        .map((p) => p.user?.name)
+        .whereType<String>()
+        .join(', ');
   }
 }
 

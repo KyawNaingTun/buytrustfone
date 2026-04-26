@@ -8,6 +8,8 @@ export const Routes = {
   brands: '/brands',
   categories: '/categories',
   conditions: '/conditions',
+  collections: '/collections',
+  collection: (id: string) => `/collections/${id}`,
   safeTrading: '/safe-trading',
   safeTradingRequest: (id: string) => `/safe-trading/${id}`,
   ratings: '/ratings',

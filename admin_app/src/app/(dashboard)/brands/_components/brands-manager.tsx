@@ -40,19 +40,34 @@ import {
   brandSchema,
   type BrandFormValues,
 } from '@/lib/validations/brand.schema'
+import { pickTranslation } from '@/lib/i18n/pick-translation'
 import { createBrand, deleteBrand, updateBrand } from '../actions'
+
+type BrandTranslation = { lang_code: string; name: string }
 
 export type Brand = {
   id: string
-  name: string
+  slug: string
   logo_url: string | null
+  sort: number
   created_at: string
+  brand_translations: BrandTranslation[] | null
 }
 
 type DialogState =
   | { mode: 'create' }
   | { mode: 'edit'; target: Brand }
   | null
+
+function nameFor(brand: Brand, lang: 'en' | 'my'): string {
+  return (
+    brand.brand_translations?.find((t) => t.lang_code === lang)?.name ?? ''
+  )
+}
+
+function displayName(brand: Brand): string {
+  return pickTranslation(brand.brand_translations)?.name ?? brand.slug
+}
 
 export function BrandsManager({ initialData }: { initialData: Brand[] }) {
   const [search, setSearch] = useState('')
@@ -63,7 +78,12 @@ export function BrandsManager({ initialData }: { initialData: Brand[] }) {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return initialData
-    return initialData.filter((b) => b.name.toLowerCase().includes(q))
+    return initialData.filter((b) => {
+      if (b.slug.toLowerCase().includes(q)) return true
+      return (b.brand_translations ?? []).some((t) =>
+        t.name.toLowerCase().includes(q),
+      )
+    })
   }, [initialData, search])
 
   const confirmDelete = () => {
@@ -72,7 +92,7 @@ export function BrandsManager({ initialData }: { initialData: Brand[] }) {
     startDelete(async () => {
       try {
         await deleteBrand(target.id)
-        toast.success(`Deleted “${target.name}”.`)
+        toast.success(`Deleted “${displayName(target)}”.`)
         setDeleteTarget(null)
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Delete failed.')
@@ -100,7 +120,10 @@ export function BrandsManager({ initialData }: { initialData: Brand[] }) {
           <TableHeader>
             <TableRow>
               <TableHead className="w-16">Logo</TableHead>
-              <TableHead>Name</TableHead>
+              <TableHead>Name (EN)</TableHead>
+              <TableHead>Name (MY)</TableHead>
+              <TableHead>Slug</TableHead>
+              <TableHead className="w-20">Sort</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="w-24 text-right">Actions</TableHead>
             </TableRow>
@@ -109,7 +132,7 @@ export function BrandsManager({ initialData }: { initialData: Brand[] }) {
             {filtered.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={4}
+                  colSpan={7}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {initialData.length === 0
@@ -118,49 +141,64 @@ export function BrandsManager({ initialData }: { initialData: Brand[] }) {
                 </TableCell>
               </TableRow>
             ) : (
-              filtered.map((brand) => (
-                <TableRow key={brand.id}>
-                  <TableCell>
-                    <div className="relative size-10 overflow-hidden rounded-md bg-muted">
-                      {brand.logo_url ? (
-                        <Image
-                          src={brand.logo_url}
-                          alt=""
-                          fill
-                          sizes="40px"
-                          className="object-cover"
-                        />
-                      ) : null}
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-medium">{brand.name}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {format(new Date(brand.created_at), 'dd MMM yyyy')}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex gap-1">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() =>
-                          setDialog({ mode: 'edit', target: brand })
-                        }
-                      >
-                        <Pencil className="size-4" />
-                        <span className="sr-only">Edit</span>
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => setDeleteTarget(brand)}
-                      >
-                        <Trash2 className="size-4" />
-                        <span className="sr-only">Delete</span>
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+              filtered.map((brand) => {
+                const en = nameFor(brand, 'en')
+                const my = nameFor(brand, 'my')
+                return (
+                  <TableRow key={brand.id}>
+                    <TableCell>
+                      <div className="relative size-10 overflow-hidden rounded-md bg-muted">
+                        {brand.logo_url ? (
+                          <Image
+                            src={brand.logo_url}
+                            alt=""
+                            fill
+                            sizes="40px"
+                            className="object-cover"
+                          />
+                        ) : null}
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {en || <span className="text-muted-foreground">—</span>}
+                    </TableCell>
+                    <TableCell>
+                      {my || <span className="text-muted-foreground">—</span>}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {brand.slug}
+                    </TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">
+                      {brand.sort}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {format(new Date(brand.created_at), 'dd MMM yyyy')}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() =>
+                            setDialog({ mode: 'edit', target: brand })
+                          }
+                        >
+                          <Pencil className="size-4" />
+                          <span className="sr-only">Edit</span>
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => setDeleteTarget(brand)}
+                        >
+                          <Trash2 className="size-4" />
+                          <span className="sr-only">Delete</span>
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })
             )}
           </TableBody>
         </Table>
@@ -183,8 +221,8 @@ export function BrandsManager({ initialData }: { initialData: Brand[] }) {
             <AlertDialogDescription>
               {deleteTarget ? (
                 <>
-                  &ldquo;{deleteTarget.name}&rdquo; will be removed. If any
-                  devices still reference this brand, the deletion will be
+                  &ldquo;{displayName(deleteTarget)}&rdquo; will be removed. If
+                  any devices still reference this brand, the deletion will be
                   blocked.
                 </>
               ) : null}
@@ -223,8 +261,11 @@ function BrandFormDialog({
   const form = useForm<BrandFormValues>({
     resolver: zodResolver(brandSchema),
     values: {
-      name: target?.name ?? '',
+      slug: target?.slug ?? '',
       logo_url: target?.logo_url ?? '',
+      sort: target?.sort ?? 0,
+      name_en: target ? nameFor(target, 'en') : '',
+      name_my: target ? nameFor(target, 'my') : '',
     },
   })
 
@@ -233,12 +274,18 @@ function BrandFormDialog({
       try {
         if (isEdit && target) {
           await updateBrand(target.id, values)
-          toast.success(`Updated “${values.name}”.`)
+          toast.success(`Updated “${values.name_en}”.`)
         } else {
           await createBrand(values)
-          toast.success(`Created “${values.name}”.`)
+          toast.success(`Created “${values.name_en}”.`)
         }
-        form.reset({ name: '', logo_url: '' })
+        form.reset({
+          slug: '',
+          logo_url: '',
+          sort: 0,
+          name_en: '',
+          name_my: '',
+        })
         onClose()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Save failed.')
@@ -258,25 +305,60 @@ function BrandFormDialog({
           <DialogTitle>{isEdit ? 'Edit brand' : 'Add brand'}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Update the brand details.'
-              : 'Add a new brand that sellers can use for their listings.'}
+              ? 'Update the brand details. Slug is the stable identifier; names per language are translations.'
+              : 'Add a new brand. Slug is the stable identifier; provide the English name and optionally a Burmese name.'}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="brand-name">Name</Label>
+            <Label htmlFor="brand-slug">Slug</Label>
             <Input
-              id="brand-name"
+              id="brand-slug"
               autoFocus
+              placeholder="apple"
               disabled={isPending}
-              {...form.register('name')}
+              {...form.register('slug')}
             />
-            {form.formState.errors.name ? (
+            <p className="text-xs text-muted-foreground">
+              Lowercase letters, numbers, and hyphens only. Used in URLs and as
+              the stable identifier.
+            </p>
+            {form.formState.errors.slug ? (
               <p className="text-sm text-destructive">
-                {form.formState.errors.name.message}
+                {form.formState.errors.slug.message}
               </p>
             ) : null}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="brand-name-en">Name (English)</Label>
+              <Input
+                id="brand-name-en"
+                disabled={isPending}
+                {...form.register('name_en')}
+              />
+              {form.formState.errors.name_en ? (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.name_en.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="brand-name-my">Name (Burmese)</Label>
+              <Input
+                id="brand-name-my"
+                disabled={isPending}
+                {...form.register('name_my')}
+              />
+              {form.formState.errors.name_my ? (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.name_my.message}
+                </p>
+              ) : null}
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -291,6 +373,27 @@ function BrandFormDialog({
             {form.formState.errors.logo_url ? (
               <p className="text-sm text-destructive">
                 {form.formState.errors.logo_url.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="brand-sort">Sort order</Label>
+            <Input
+              id="brand-sort"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              disabled={isPending}
+              {...form.register('sort', { valueAsNumber: true })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Lower numbers appear first. Defaults to 0.
+            </p>
+            {form.formState.errors.sort ? (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.sort.message}
               </p>
             ) : null}
           </div>

@@ -14,9 +14,32 @@ export type DeviceImage = {
   sort_order: number
 }
 
-export type BrandRef = { id: string; name: string; logo_url: string | null }
-export type CategoryRef = { id: string; name: string }
-export type ConditionRef = { id: string; name: string }
+export type BrandTranslation = { lang_code: string; name: string }
+export type CategoryTranslation = { lang_code: string; name: string }
+export type ConditionTranslation = {
+  lang_code: string
+  name: string
+  description: string | null
+}
+
+export type BrandRef = {
+  id: string
+  slug: string
+  logo_url: string | null
+  brand_translations: BrandTranslation[] | null
+}
+export type CategoryRef = {
+  id: string
+  slug: string
+  category_translations: CategoryTranslation[] | null
+}
+export type ConditionRef = {
+  id: string
+  slug: string
+  sort: number
+  condition_translations: ConditionTranslation[] | null
+}
+
 export type SellerRef = {
   id: string
   name: string | null
@@ -24,6 +47,19 @@ export type SellerRef = {
   phone: string | null
   city: string | null
   country: string | null
+}
+
+export type CollectionMembershipTranslation = {
+  lang_code: string
+  name: string
+}
+
+export type CollectionMembership = {
+  collection: {
+    id: string
+    slug: string
+    collection_translations: CollectionMembershipTranslation[] | null
+  } | null
 }
 
 export type DeviceListItem = {
@@ -41,6 +77,7 @@ export type DeviceListItem = {
   condition: ConditionRef | null
   seller: SellerRef | null
   device_images: Pick<DeviceImage, 'url' | 'is_primary'>[] | null
+  collection_devices: CollectionMembership[] | null
 }
 
 export type DeviceDetail = DeviceListItem & {

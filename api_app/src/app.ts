@@ -3,6 +3,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import { env } from './config/env'
 import { errorMiddleware } from './middleware/error.middleware'
+import { langMiddleware } from './middleware/lang.middleware'
 import { rateLimitMiddleware } from './middleware/rate-limit.middleware'
 import { aiAgentRouter } from './features/ai-agent/ai-agent.router'
 import { safeTradingRouter } from './features/safe-trading/safe-trading.router'
@@ -32,6 +33,7 @@ export function createApp() {
   })
 
   app.use(rateLimitMiddleware)
+  app.use(langMiddleware)
 
   app.use('/api/auth', authRouter)
   app.use('/api/ai-agent', aiAgentRouter)

@@ -96,7 +96,6 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('my'),
-    Locale('my', 'MM'),
   ];
 
   /// No description provided for @appTitle.
@@ -492,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceWarrantyAndCertificate.
   ///
   /// In en, this message translates to:
-  /// **'Warranty & Certificate'**
+  /// **'Warranty & Certified'**
   String get deviceWarrantyAndCertificate;
 
   /// No description provided for @deviceWarranty.
@@ -510,7 +509,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceCertificate.
   ///
   /// In en, this message translates to:
-  /// **'Certificate'**
+  /// **'Certified'**
   String get deviceCertificate;
 
   /// No description provided for @deviceCertificateAvailable.
@@ -1358,6 +1357,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the heart on a listing to save it for later.'**
   String get savedEmptyHint;
+
+  /// No description provided for @feedFeaturedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured devices'**
+  String get feedFeaturedTitle;
+
+  /// No description provided for @feedFeaturedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand-picked listings worth a look.'**
+  String get feedFeaturedSubtitle;
+
+  /// No description provided for @feedFeaturedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No featured devices yet.'**
+  String get feedFeaturedEmpty;
+
+  /// No description provided for @feedSaveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get feedSaveTooltip;
+
+  /// No description provided for @feedUnsaveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsave'**
+  String get feedUnsaveTooltip;
+
+  /// No description provided for @feedCertifiedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Certified'**
+  String get feedCertifiedBadge;
+
+  /// No description provided for @feedWarrantyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} warranty'**
+  String feedWarrantyBadge(String duration);
 }
 
 class _AppLocalizationsDelegate
@@ -1378,18 +1419,6 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-  // Lookup logic when language+country codes are specified.
-  switch (locale.languageCode) {
-    case 'my':
-      {
-        switch (locale.countryCode) {
-          case 'MM':
-            return AppLocalizationsMyMm();
-        }
-        break;
-      }
-  }
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':

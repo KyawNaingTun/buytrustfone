@@ -6,12 +6,7 @@ import '../../features/devices/domain/models/device_model.dart';
 import '../../features/devices/domain/providers/device_provider.dart';
 
 class BrandChipsRow extends ConsumerWidget {
-  const BrandChipsRow({
-    super.key,
-    required this.onBrandTap,
-    this.height = 104,
-    this.avatarSize = 64,
-  });
+  const BrandChipsRow({super.key, required this.onBrandTap, this.height = 104, this.avatarSize = 64});
 
   final ValueChanged<BrandModel> onBrandTap;
   final double height;
@@ -23,9 +18,7 @@ class BrandChipsRow extends ConsumerWidget {
     return SizedBox(
       height: height,
       child: async.when(
-        loading: () => _BrandSkeletonRow(
-          avatarSize: avatarSize,
-        ),
+        loading: () => _BrandSkeletonRow(avatarSize: avatarSize),
         error: (_, _) => const SizedBox.shrink(),
         data: (brands) {
           if (brands.isEmpty) return const SizedBox.shrink();
@@ -33,14 +26,10 @@ class BrandChipsRow extends ConsumerWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             itemCount: brands.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 16),
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
               final brand = brands[index];
-              return _BrandChip(
-                brand: brand,
-                avatarSize: avatarSize,
-                onTap: () => onBrandTap(brand),
-              );
+              return _BrandChip(brand: brand, avatarSize: avatarSize, onTap: () => onBrandTap(brand));
             },
           );
         },
@@ -50,11 +39,7 @@ class BrandChipsRow extends ConsumerWidget {
 }
 
 class _BrandChip extends StatelessWidget {
-  const _BrandChip({
-    required this.brand,
-    required this.avatarSize,
-    required this.onTap,
-  });
+  const _BrandChip({required this.brand, required this.avatarSize, required this.onTap});
 
   final BrandModel brand;
   final double avatarSize;
@@ -71,19 +56,9 @@ class _BrandChip extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _BrandAvatar(
-              logoUrl: brand.logoUrl,
-              name: brand.name,
-              size: avatarSize,
-            ),
+            _BrandAvatar(logoUrl: brand.logoUrl, name: brand.name, size: avatarSize),
             const SizedBox(height: 6),
-            Text(
-              brand.name,
-              style: theme.textTheme.labelSmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
+            Text(brand.name, style: theme.textTheme.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -92,11 +67,7 @@ class _BrandChip extends StatelessWidget {
 }
 
 class _BrandAvatar extends StatelessWidget {
-  const _BrandAvatar({
-    required this.logoUrl,
-    required this.name,
-    required this.size,
-  });
+  const _BrandAvatar({required this.logoUrl, required this.name, required this.size});
 
   final String? logoUrl;
   final String name;
@@ -111,40 +82,26 @@ class _BrandAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6, offset: const Offset(0, 2))],
       ),
       clipBehavior: Clip.antiAlias,
       child: logoUrl == null || logoUrl!.isEmpty
           ? Center(
               child: Text(
                 name.isEmpty ? '?' : name[0].toUpperCase(),
-                style: TextStyle(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                  fontSize: size * 0.4,
-                ),
+                style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold, fontSize: size * 0.4),
               ),
             )
           : Padding(
               padding: EdgeInsets.all(size * 0.18),
               child: CachedNetworkImage(
                 imageUrl: logoUrl!,
-                fit: BoxFit.contain,
+                fit: BoxFit.fill,
                 placeholder: (_, _) => const SizedBox.shrink(),
                 errorWidget: (_, _, _) => Center(
                   child: Text(
                     name.isEmpty ? '?' : name[0].toUpperCase(),
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: size * 0.4,
-                    ),
+                    style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold, fontSize: size * 0.4),
                   ),
                 ),
               ),
@@ -173,19 +130,13 @@ class _BrandSkeletonRow extends StatelessWidget {
             Container(
               width: avatarSize,
               height: avatarSize,
-              decoration: const BoxDecoration(
-                color: Colors.black12,
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(color: Colors.black12, shape: BoxShape.circle),
             ),
             const SizedBox(height: 8),
             Container(
               width: avatarSize * 0.7,
               height: 10,
-              decoration: BoxDecoration(
-                color: Colors.black12,
-                borderRadius: BorderRadius.circular(4),
-              ),
+              decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(4)),
             ),
           ],
         ),

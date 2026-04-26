@@ -212,7 +212,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceFeatures => 'Features';
 
   @override
-  String get deviceWarrantyAndCertificate => 'Warranty & Certificate';
+  String get deviceWarrantyAndCertificate => 'Warranty & Certified';
 
   @override
   String get deviceWarranty => 'Warranty';
@@ -221,7 +221,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceStoreWarranty => 'Store warranty';
 
   @override
-  String get deviceCertificate => 'Certificate';
+  String get deviceCertificate => 'Certified';
 
   @override
   String get deviceCertificateAvailable => 'Available';
@@ -675,4 +675,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get savedEmptyHint =>
       'Tap the heart on a listing to save it for later.';
+
+  @override
+  String get feedFeaturedTitle => 'Featured devices';
+
+  @override
+  String get feedFeaturedSubtitle => 'Hand-picked listings worth a look.';
+
+  @override
+  String get feedFeaturedEmpty => 'No featured devices yet.';
+
+  @override
+  String get feedSaveTooltip => 'Save';
+
+  @override
+  String get feedUnsaveTooltip => 'Unsave';
+
+  @override
+  String get feedCertifiedBadge => 'Certified';
+
+  @override
+  String feedWarrantyBadge(String duration) {
+    return '$duration warranty';
+  }
 }

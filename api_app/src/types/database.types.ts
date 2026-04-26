@@ -14,54 +14,297 @@ export type Database = {
   }
   public: {
     Tables: {
+      brand_translations: {
+        Row: {
+          brand_id: string
+          created_at: string | null
+          id: string
+          lang_code: string
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string | null
+          id?: string
+          lang_code: string
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string | null
+          id?: string
+          lang_code?: string
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_translations_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_translations_lang_code_fkey"
+            columns: ["lang_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       brands: {
         Row: {
           created_at: string | null
           id: string
           logo_url: string | null
-          name: string
+          slug: string
+          sort: number
         }
         Insert: {
           created_at?: string | null
           id?: string
           logo_url?: string | null
-          name: string
+          slug: string
+          sort?: number
         }
         Update: {
           created_at?: string | null
           id?: string
           logo_url?: string | null
-          name?: string
+          slug?: string
+          sort?: number
         }
         Relationships: []
       }
       categories: {
         Row: {
           id: string
-          name: string
+          slug: string
+          sort: number
         }
         Insert: {
           id?: string
-          name: string
+          slug: string
+          sort?: number
         }
         Update: {
           id?: string
-          name?: string
+          slug?: string
+          sort?: number
         }
         Relationships: []
+      }
+      category_translations: {
+        Row: {
+          category_id: string
+          created_at: string | null
+          id: string
+          lang_code: string
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          category_id: string
+          created_at?: string | null
+          id?: string
+          lang_code: string
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          category_id?: string
+          created_at?: string | null
+          id?: string
+          lang_code?: string
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_translations_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_translations_lang_code_fkey"
+            columns: ["lang_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      collection_devices: {
+        Row: {
+          collection_id: string
+          created_at: string
+          device_id: string
+          sort: number
+        }
+        Insert: {
+          collection_id: string
+          created_at?: string
+          device_id: string
+          sort?: number
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string
+          device_id?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_devices_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_devices_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      collection_translations: {
+        Row: {
+          collection_id: string
+          created_at: string | null
+          description: string | null
+          id: string
+          lang_code: string
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          collection_id: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          lang_code: string
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          lang_code?: string
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_translations_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_translations_lang_code_fkey"
+            columns: ["lang_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      collections: {
+        Row: {
+          created_at: string | null
+          id: string
+          image_url: string | null
+          slug: string
+          sort: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          image_url?: string | null
+          slug: string
+          sort?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          image_url?: string | null
+          slug?: string
+          sort?: number | null
+        }
+        Relationships: []
+      }
+      condition_translations: {
+        Row: {
+          condition_id: string
+          created_at: string | null
+          description: string | null
+          id: string
+          lang_code: string
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          condition_id: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          lang_code: string
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          condition_id?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          lang_code?: string
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "condition_translations_condition_id_fkey"
+            columns: ["condition_id"]
+            isOneToOne: false
+            referencedRelation: "conditions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "condition_translations_lang_code_fkey"
+            columns: ["lang_code"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       conditions: {
         Row: {
           id: string
-          name: string
+          slug: string
+          sort: number
         }
         Insert: {
           id?: string
-          name: string
+          slug: string
+          sort?: number
         }
         Update: {
           id?: string
-          name?: string
+          slug?: string
+          sort?: number
         }
         Relationships: []
       }
@@ -198,6 +441,7 @@ export type Database = {
           id: string
           model: string | null
           price: number
+          search_vector: unknown
           seller_id: string | null
           specifications: Json | null
           status: string | null
@@ -219,6 +463,7 @@ export type Database = {
           id?: string
           model?: string | null
           price: number
+          search_vector?: unknown
           seller_id?: string | null
           specifications?: Json | null
           status?: string | null
@@ -240,6 +485,7 @@ export type Database = {
           id?: string
           model?: string | null
           price?: number
+          search_vector?: unknown
           seller_id?: string | null
           specifications?: Json | null
           status?: string | null
@@ -279,6 +525,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      languages: {
+        Row: {
+          code: string
+          created_at: string | null
+          is_default: boolean | null
+          name: string
+        }
+        Insert: {
+          code: string
+          created_at?: string | null
+          is_default?: boolean | null
+          name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string | null
+          is_default?: boolean | null
+          name?: string
+        }
+        Relationships: []
       }
       messages: {
         Row: {
@@ -486,7 +753,85 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_brands: {
+        Args: { lang?: string }
+        Returns: {
+          id: string
+          lang_code: string
+          logo_url: string
+          name: string
+          slug: string
+        }[]
+      }
+      get_categories: {
+        Args: { lang?: string }
+        Returns: {
+          id: string
+          lang_code: string
+          name: string
+          slug: string
+        }[]
+      }
+      get_collections: {
+        Args: { lang?: string }
+        Returns: {
+          description: string
+          id: string
+          image_url: string
+          lang_code: string
+          name: string
+          slug: string
+          sort: number
+        }[]
+      }
+      get_conditions: {
+        Args: { lang?: string }
+        Returns: {
+          description: string
+          id: string
+          lang_code: string
+          name: string
+          slug: string
+          sort: number
+        }[]
+      }
+      search_devices: {
+        Args: {
+          p_brand_id?: string
+          p_category_id?: string
+          p_condition_id?: string
+          p_limit?: number
+          p_max_price?: number
+          p_min_price?: number
+          p_page?: number
+          p_processor?: string
+          p_ram?: string
+          p_sort?: string
+          p_status?: string
+          p_storage?: string
+          search_query?: string
+        }
+        Returns: {
+          brand_id: string
+          category_id: string
+          condition_id: string
+          created_at: string
+          features: string[]
+          has_certificate: boolean
+          id: string
+          model: string
+          price: number
+          primary_image_url: string
+          rank: number
+          seller_id: string
+          specifications: Json
+          status: string
+          store_warranty_months: number
+          title: string
+          total_count: number
+          warranty: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

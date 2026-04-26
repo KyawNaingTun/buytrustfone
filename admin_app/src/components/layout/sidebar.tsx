@@ -9,6 +9,7 @@ import {
   Tag,
   FolderTree,
   Gauge,
+  Layers,
   ShieldCheck,
   Star,
   Settings,
@@ -45,6 +46,7 @@ const catalogNav: NavItem[] = [
   { label: 'Brands', href: Routes.brands, icon: Tag },
   { label: 'Categories', href: Routes.categories, icon: FolderTree },
   { label: 'Conditions', href: Routes.conditions, icon: Gauge },
+  { label: 'Collections', href: Routes.collections, icon: Layers },
 ]
 
 const systemNav: NavItem[] = [

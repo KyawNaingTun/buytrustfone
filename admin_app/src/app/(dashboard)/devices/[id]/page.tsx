@@ -15,6 +15,7 @@ import { Separator } from '@/components/ui/separator'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { Tables } from '@/lib/constants/tables'
 import { Routes } from '@/lib/constants/routes'
+import { pickName } from '@/lib/i18n/pick-translation'
 import type { DeviceDetail } from '@/types/device.types'
 import { DeviceStatusBadge } from '../_components/device-status-badge'
 import { DeviceDetailActions } from './_components/device-detail-actions'
@@ -36,9 +37,9 @@ const DETAIL_SELECT = `
   created_at,
   updated_at,
   seller_id,
-  brand:brands(id, name, logo_url),
-  category:categories(id, name),
-  condition:conditions(id, name),
+  brand:brands(id, slug, logo_url, brand_translations(lang_code, name)),
+  category:categories(id, slug, category_translations(lang_code, name)),
+  condition:conditions(id, slug, sort, condition_translations(lang_code, name, description)),
   seller:users!devices_seller_id_fkey(id, name, avatar_url, phone, city, country),
   device_images(id, url, is_primary, sort_order)
 `
@@ -156,7 +157,14 @@ export default async function DeviceDetailPage({
             </CardHeader>
             <CardContent className="space-y-4">
               <DetailRow label="Price" value={formatCurrency(device.price)} />
-              <DetailRow label="Brand" value={device.brand?.name ?? '—'} />
+              <DetailRow
+                label="Brand"
+                value={
+                  device.brand
+                    ? pickName(device.brand.brand_translations, device.brand.slug)
+                    : '—'
+                }
+              />
               <DetailRow label="Model" value={device.model ?? '—'} />
               <DetailRow
                 label="Year"
@@ -164,11 +172,25 @@ export default async function DeviceDetailPage({
               />
               <DetailRow
                 label="Category"
-                value={device.category?.name ?? '—'}
+                value={
+                  device.category
+                    ? pickName(
+                        device.category.category_translations,
+                        device.category.slug,
+                      )
+                    : '—'
+                }
               />
               <DetailRow
                 label="Condition"
-                value={device.condition?.name ?? '—'}
+                value={
+                  device.condition
+                    ? pickName(
+                        device.condition.condition_translations,
+                        device.condition.slug,
+                      )
+                    : '—'
+                }
               />
               <DetailRow
                 label="Warranty"
@@ -183,7 +205,7 @@ export default async function DeviceDetailPage({
                 }
               />
               <DetailRow
-                label="Certificate"
+                label="Certified"
                 value={
                   device.has_certificate
                     ? device.certificate_url

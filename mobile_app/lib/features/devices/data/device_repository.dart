@@ -14,10 +14,15 @@ class DeviceRepository {
   final SupabaseClient _client;
 
   static const _deviceSelect =
-      '*, brand:brands(*), category:categories(*), '
-      'condition:conditions(*), images:device_images(*)';
+      '*, '
+      'brand:brands(*, brand_translations(name, lang_code)), '
+      'category:categories(*, category_translations(name, lang_code)), '
+      'condition:conditions(*, '
+      'condition_translations(name, description, lang_code)), '
+      'images:device_images(*)';
 
   Future<Either<Failure, List<DeviceModel>>> getActiveDevices({
+    required String lang,
     int page = 0,
     int pageSize = 20,
   }) async {
@@ -30,7 +35,7 @@ class DeviceRepository {
           .eq('status', 'active')
           .order('created_at', ascending: false)
           .range(from, to);
-      return Right(rows.map(DeviceModel.fromJson).toList());
+      return Right(rows.map((r) => DeviceModel.fromRow(r, lang)).toList());
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -38,14 +43,17 @@ class DeviceRepository {
     }
   }
 
-  Future<Either<Failure, DeviceModel>> getDeviceById(String id) async {
+  Future<Either<Failure, DeviceModel>> getDeviceById(
+    String id, {
+    required String lang,
+  }) async {
     try {
       final row = await _client
           .from(SupabaseTables.devices)
           .select(_deviceSelect)
           .eq('id', id)
           .single();
-      return Right(DeviceModel.fromJson(row));
+      return Right(DeviceModel.fromRow(row, lang));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -54,15 +62,16 @@ class DeviceRepository {
   }
 
   Future<Either<Failure, List<DeviceModel>>> getDevicesBySeller(
-    String sellerId,
-  ) async {
+    String sellerId, {
+    required String lang,
+  }) async {
     try {
       final rows = await _client
           .from(SupabaseTables.devices)
           .select(_deviceSelect)
           .eq('seller_id', sellerId)
           .order('created_at', ascending: false);
-      return Right(rows.map(DeviceModel.fromJson).toList());
+      return Right(rows.map((r) => DeviceModel.fromRow(r, lang)).toList());
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -74,6 +83,7 @@ class DeviceRepository {
     required String sellerId,
     required String title,
     required double price,
+    required String lang,
     String? brandId,
     String? model,
     int? year,
@@ -109,7 +119,7 @@ class DeviceRepository {
           })
           .select(_deviceSelect)
           .single();
-      return Right(DeviceModel.fromJson(inserted));
+      return Right(DeviceModel.fromRow(inserted, lang));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -121,6 +131,7 @@ class DeviceRepository {
     required String id,
     required String title,
     required double price,
+    required String lang,
     String? brandId,
     String? model,
     int? year,
@@ -153,7 +164,7 @@ class DeviceRepository {
           .eq('id', id)
           .select(_deviceSelect)
           .single();
-      return Right(DeviceModel.fromJson(updated));
+      return Right(DeviceModel.fromRow(updated, lang));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -190,6 +201,7 @@ class DeviceRepository {
   Future<Either<Failure, DeviceModel>> updateDeviceStatus({
     required String id,
     required String status,
+    required String lang,
   }) async {
     try {
       final updated = await _client
@@ -198,7 +210,7 @@ class DeviceRepository {
           .eq('id', id)
           .select(_deviceSelect)
           .single();
-      return Right(DeviceModel.fromJson(updated));
+      return Right(DeviceModel.fromRow(updated, lang));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -217,13 +229,15 @@ class DeviceRepository {
     }
   }
 
-  Future<Either<Failure, List<BrandModel>>> getBrands() async {
+  Future<Either<Failure, List<BrandModel>>> getBrands({
+    required String lang,
+  }) async {
     try {
       final rows = await _client
           .from(SupabaseTables.brands)
-          .select()
-          .order('name');
-      return Right(rows.map(BrandModel.fromJson).toList());
+          .select('*, brand_translations(name, lang_code)')
+          .order('slug', ascending: true);
+      return Right(rows.map((r) => BrandModel.fromRow(r, lang)).toList());
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -231,13 +245,15 @@ class DeviceRepository {
     }
   }
 
-  Future<Either<Failure, List<CategoryModel>>> getCategories() async {
+  Future<Either<Failure, List<CategoryModel>>> getCategories({
+    required String lang,
+  }) async {
     try {
       final rows = await _client
           .from(SupabaseTables.categories)
-          .select()
-          .order('name');
-      return Right(rows.map(CategoryModel.fromJson).toList());
+          .select('*, category_translations(name, lang_code)')
+          .order('slug', ascending: true);
+      return Right(rows.map((r) => CategoryModel.fromRow(r, lang)).toList());
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -245,13 +261,17 @@ class DeviceRepository {
     }
   }
 
-  Future<Either<Failure, List<ConditionModel>>> getConditions() async {
+  Future<Either<Failure, List<ConditionModel>>> getConditions({
+    required String lang,
+  }) async {
     try {
       final rows = await _client
           .from(SupabaseTables.conditions)
-          .select()
-          .order('name');
-      return Right(rows.map(ConditionModel.fromJson).toList());
+          .select(
+            '*, condition_translations(name, description, lang_code)',
+          )
+          .order('sort', ascending: true);
+      return Right(rows.map((r) => ConditionModel.fromRow(r, lang)).toList());
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {

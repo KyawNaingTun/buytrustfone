@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/locale/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/device_card.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
@@ -149,6 +150,7 @@ class _MyDevicesList extends ConsumerWidget {
     String action,
   ) async {
     final repo = ref.read(deviceRepositoryProvider);
+    final lang = ref.read(langProvider);
     final l10n = AppLocalizations.of(context);
     try {
       switch (action) {
@@ -159,6 +161,7 @@ class _MyDevicesList extends ConsumerWidget {
           final result = await repo.updateDeviceStatus(
             id: device.id,
             status: 'sold',
+            lang: lang,
           );
           result.getOrElse(
             (failure) => throw AppException(failure.message),

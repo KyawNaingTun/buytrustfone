@@ -38,18 +38,37 @@ import {
   categorySchema,
   type CategoryFormValues,
 } from '@/lib/validations/category.schema'
+import { pickTranslation } from '@/lib/i18n/pick-translation'
 import {
   createCategory,
   deleteCategory,
   updateCategory,
 } from '../actions'
 
-export type Category = { id: string; name: string }
+type CategoryTranslation = { lang_code: string; name: string }
+
+export type Category = {
+  id: string
+  slug: string
+  sort: number
+  category_translations: CategoryTranslation[] | null
+}
 
 type DialogState =
   | { mode: 'create' }
   | { mode: 'edit'; target: Category }
   | null
+
+function nameFor(category: Category, lang: 'en' | 'my'): string {
+  return (
+    category.category_translations?.find((t) => t.lang_code === lang)?.name ??
+    ''
+  )
+}
+
+function displayName(category: Category): string {
+  return pickTranslation(category.category_translations)?.name ?? category.slug
+}
 
 export function CategoriesManager({
   initialData,
@@ -64,7 +83,12 @@ export function CategoriesManager({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return initialData
-    return initialData.filter((c) => c.name.toLowerCase().includes(q))
+    return initialData.filter((c) => {
+      if (c.slug.toLowerCase().includes(q)) return true
+      return (c.category_translations ?? []).some((t) =>
+        t.name.toLowerCase().includes(q),
+      )
+    })
   }, [initialData, search])
 
   const confirmDelete = () => {
@@ -73,7 +97,7 @@ export function CategoriesManager({
     startDelete(async () => {
       try {
         await deleteCategory(target.id)
-        toast.success(`Deleted “${target.name}”.`)
+        toast.success(`Deleted “${displayName(target)}”.`)
         setDeleteTarget(null)
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Delete failed.')
@@ -100,7 +124,10 @@ export function CategoriesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
+              <TableHead>Name (EN)</TableHead>
+              <TableHead>Name (MY)</TableHead>
+              <TableHead>Slug</TableHead>
+              <TableHead className="w-20">Sort</TableHead>
               <TableHead className="w-24 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -108,7 +135,7 @@ export function CategoriesManager({
             {filtered.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={2}
+                  colSpan={5}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {initialData.length === 0
@@ -117,33 +144,48 @@ export function CategoriesManager({
                 </TableCell>
               </TableRow>
             ) : (
-              filtered.map((category) => (
-                <TableRow key={category.id}>
-                  <TableCell className="font-medium">{category.name}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex gap-1">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() =>
-                          setDialog({ mode: 'edit', target: category })
-                        }
-                      >
-                        <Pencil className="size-4" />
-                        <span className="sr-only">Edit</span>
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => setDeleteTarget(category)}
-                      >
-                        <Trash2 className="size-4" />
-                        <span className="sr-only">Delete</span>
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+              filtered.map((category) => {
+                const en = nameFor(category, 'en')
+                const my = nameFor(category, 'my')
+                return (
+                  <TableRow key={category.id}>
+                    <TableCell className="font-medium">
+                      {en || <span className="text-muted-foreground">—</span>}
+                    </TableCell>
+                    <TableCell>
+                      {my || <span className="text-muted-foreground">—</span>}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {category.slug}
+                    </TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">
+                      {category.sort}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() =>
+                            setDialog({ mode: 'edit', target: category })
+                          }
+                        >
+                          <Pencil className="size-4" />
+                          <span className="sr-only">Edit</span>
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => setDeleteTarget(category)}
+                        >
+                          <Trash2 className="size-4" />
+                          <span className="sr-only">Delete</span>
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })
             )}
           </TableBody>
         </Table>
@@ -163,9 +205,9 @@ export function CategoriesManager({
             <AlertDialogDescription>
               {deleteTarget ? (
                 <>
-                  &ldquo;{deleteTarget.name}&rdquo; will be removed. If any
-                  devices still reference this category, the deletion will be
-                  blocked.
+                  &ldquo;{displayName(deleteTarget)}&rdquo; will be removed. If
+                  any devices still reference this category, the deletion will
+                  be blocked.
                 </>
               ) : null}
             </AlertDialogDescription>
@@ -202,7 +244,12 @@ function CategoryFormDialog({
   const [isPending, startTransition] = useTransition()
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
-    values: { name: target?.name ?? '' },
+    values: {
+      slug: target?.slug ?? '',
+      sort: target?.sort ?? 0,
+      name_en: target ? nameFor(target, 'en') : '',
+      name_my: target ? nameFor(target, 'my') : '',
+    },
   })
 
   const onSubmit = form.handleSubmit((values) => {
@@ -210,12 +257,12 @@ function CategoryFormDialog({
       try {
         if (isEdit && target) {
           await updateCategory(target.id, values)
-          toast.success(`Updated “${values.name}”.`)
+          toast.success(`Updated “${values.name_en}”.`)
         } else {
           await createCategory(values)
-          toast.success(`Created “${values.name}”.`)
+          toast.success(`Created “${values.name_en}”.`)
         }
-        form.reset({ name: '' })
+        form.reset({ slug: '', sort: 0, name_en: '', name_my: '' })
         onClose()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Save failed.')
@@ -237,23 +284,78 @@ function CategoryFormDialog({
           </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Rename this category.'
-              : 'Add a new category that sellers can choose.'}
+              ? 'Update the category. Slug is the stable identifier; names per language are translations.'
+              : 'Add a new category. Slug is the stable identifier; provide the English name and optionally a Burmese name.'}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="category-name">Name</Label>
+            <Label htmlFor="category-slug">Slug</Label>
             <Input
-              id="category-name"
+              id="category-slug"
               autoFocus
+              placeholder="smartphone"
               disabled={isPending}
-              {...form.register('name')}
+              {...form.register('slug')}
             />
-            {form.formState.errors.name ? (
+            <p className="text-xs text-muted-foreground">
+              Lowercase letters, numbers, and hyphens only.
+            </p>
+            {form.formState.errors.slug ? (
               <p className="text-sm text-destructive">
-                {form.formState.errors.name.message}
+                {form.formState.errors.slug.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="category-name-en">Name (English)</Label>
+              <Input
+                id="category-name-en"
+                disabled={isPending}
+                {...form.register('name_en')}
+              />
+              {form.formState.errors.name_en ? (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.name_en.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="category-name-my">Name (Burmese)</Label>
+              <Input
+                id="category-name-my"
+                disabled={isPending}
+                {...form.register('name_my')}
+              />
+              {form.formState.errors.name_my ? (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.name_my.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="category-sort">Sort order</Label>
+            <Input
+              id="category-sort"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              disabled={isPending}
+              {...form.register('sort', { valueAsNumber: true })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Lower numbers appear first. Defaults to 0.
+            </p>
+            {form.formState.errors.sort ? (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.sort.message}
               </p>
             ) : null}
           </div>

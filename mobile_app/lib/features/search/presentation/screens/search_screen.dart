@@ -34,9 +34,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.initState();
     _filter = DeviceFilterModel(brandId: widget.initialBrandId);
     _scrollController.addListener(_onScroll);
-    if (widget.initialBrandId != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _runSearch());
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runSearch());
   }
 
   @override
@@ -63,14 +61,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         brandId: _filter.brandId,
         categoryId: _filter.categoryId,
         conditionId: _filter.conditionId,
+        status: _filter.status,
         minPrice: _filter.minPrice,
         maxPrice: _filter.maxPrice,
         ram: _filter.ram,
         storage: _filter.storage,
         processor: _filter.processor,
         sortBy: _filter.sortBy,
-        page: 0,
-        pageSize: _filter.pageSize,
+        page: 1,
+        limit: _filter.limit,
       );
       _results.clear();
       _hasMore = true;
@@ -95,10 +94,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         setState(() {
           _results.addAll(page.items);
           _loading = false;
-          final next = (_filter.page + 1) * _filter.pageSize;
-          _hasMore = page.items.length == _filter.pageSize &&
-              next < page.total &&
-              page.items.isNotEmpty;
+          _hasMore = page.hasMore && page.items.isNotEmpty;
           _filter = _filter.copyWith(page: _filter.page + 1);
         });
       },

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/locale/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../domain/models/device_model.dart';
@@ -136,6 +137,7 @@ class _CreateDeviceScreenState extends ConsumerState<CreateDeviceScreen> {
     setState(() => _submitting = true);
     try {
       final repo = ref.read(deviceRepositoryProvider);
+      final lang = ref.read(langProvider);
       final specs = DeviceSpecsModel(
         ram: _nullIfEmpty(_ramController.text),
         storage: _nullIfEmpty(_storageController.text),
@@ -149,6 +151,7 @@ class _CreateDeviceScreenState extends ConsumerState<CreateDeviceScreen> {
         sellerId: user.id,
         title: _titleController.text.trim(),
         price: double.parse(_priceController.text.trim()),
+        lang: lang,
         brandId: _brandId,
         model: _nullIfEmpty(_modelController.text),
         year: int.tryParse(_yearController.text.trim()),

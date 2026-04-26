@@ -1,66 +1,98 @@
-import { elasticsearch } from '../../config/elasticsearch'
+import { redis } from '../../config/redis'
+import { createSupabaseAdminClient } from '../../config/supabase'
+import { AppError } from '../../shared/errors/app-error'
 import type { SearchDevicesQuery } from './search.schema'
 
+const CACHE_TTL = 60 * 5 // 5 minutes
+const CACHE_PREFIX = 'search:devices'
+
+interface SearchDeviceRow {
+  id: string
+  title: string
+  model: string | null
+  price: number
+  status: string
+  warranty: string | null
+  store_warranty_months: number | null
+  has_certificate: boolean | null
+  specifications: Record<string, unknown> | null
+  features: string[] | null
+  created_at: string
+  seller_id: string | null
+  brand_id: string | null
+  category_id: string | null
+  condition_id: string | null
+  primary_image_url: string | null
+  rank: number
+  total_count: number | string
+}
+
+interface SearchResultPayload {
+  data: Array<Omit<SearchDeviceRow, 'total_count'>>
+  meta: {
+    total: number
+    page: number
+    limit: number
+    total_pages: number
+  }
+}
+
 export class SearchService {
-  async searchDevices(params: SearchDevicesQuery) {
-    const { q, brand, minPrice, maxPrice, ram, storage, processor, sort, page, limit } =
-      params
-    const from = (page - 1) * limit
+  async searchDevices(params: SearchDevicesQuery): Promise<SearchResultPayload> {
+    const cacheKey = `${CACHE_PREFIX}:${JSON.stringify(params)}`
 
-    const must: object[] = [{ term: { status: 'active' } }]
-    const filter: object[] = []
-
-    if (q) {
-      must.push({
-        multi_match: {
-          query: q,
-          fields: ['title^3', 'description', 'brand', 'model'],
-          fuzziness: 'AUTO',
-        },
-      })
+    const cached = await redis.get(cacheKey).catch(() => null)
+    if (cached) {
+      return JSON.parse(cached) as SearchResultPayload
     }
-    if (brand) filter.push({ term: { 'brand.keyword': brand } })
-    if (minPrice !== undefined || maxPrice !== undefined) {
-      filter.push({
-        range: {
-          price: {
-            ...(minPrice !== undefined ? { gte: minPrice } : {}),
-            ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
-          },
-        },
-      })
-    }
-    if (ram) filter.push({ term: { 'specifications.ram.keyword': ram } })
-    if (storage) filter.push({ term: { 'specifications.storage.keyword': storage } })
-    if (processor) filter.push({ match: { 'specifications.processor': processor } })
 
-    const sortClause: unknown[] =
-      sort === 'price_asc'
-        ? [{ price: 'asc' }]
-        : sort === 'price_desc'
-          ? [{ price: 'desc' }]
-          : sort === 'newest'
-            ? [{ created_at: 'desc' }]
-            : ['_score']
-
-    const result = await elasticsearch.search({
-      index: 'devices',
-      from,
-      size: limit,
-      query: { bool: { must, filter } },
-      sort: sortClause as never,
+    const supabase = createSupabaseAdminClient()
+    const { data, error } = await supabase.rpc('search_devices', {
+      ...(params.q ? { search_query: params.q } : {}),
+      ...(params.brand_id ? { p_brand_id: params.brand_id } : {}),
+      ...(params.category_id ? { p_category_id: params.category_id } : {}),
+      ...(params.condition_id ? { p_condition_id: params.condition_id } : {}),
+      p_status: params.status,
+      ...(params.min_price !== undefined
+        ? { p_min_price: params.min_price }
+        : {}),
+      ...(params.max_price !== undefined
+        ? { p_max_price: params.max_price }
+        : {}),
+      ...(params.ram ? { p_ram: params.ram } : {}),
+      ...(params.storage ? { p_storage: params.storage } : {}),
+      ...(params.processor ? { p_processor: params.processor } : {}),
+      p_sort: params.sort,
+      p_page: params.page,
+      p_limit: params.limit,
     })
 
-    const totalRaw = result.hits.total
-    const total =
-      typeof totalRaw === 'number' ? totalRaw : (totalRaw?.value ?? 0)
+    if (error) throw new AppError(error.message)
 
-    return {
-      hits: result.hits.hits.map((h) => h._source),
-      total,
-      page,
-      limit,
+    const rows = (data ?? []) as SearchDeviceRow[]
+    const total = rows.length > 0 ? Number(rows[0]!.total_count) : 0
+
+    const result: SearchResultPayload = {
+      data: rows.map(({ total_count: _t, ...rest }) => rest),
+      meta: {
+        total,
+        page: params.page,
+        limit: params.limit,
+        total_pages: Math.max(1, Math.ceil(total / params.limit)),
+      },
     }
+
+    await redis
+      .setex(cacheKey, CACHE_TTL, JSON.stringify(result))
+      .catch(() => undefined)
+
+    return result
+  }
+
+  async invalidateDeviceCache(): Promise<void> {
+    const pattern = `${CACHE_PREFIX}:*`
+    const keys = await redis.keys(pattern).catch(() => [] as string[])
+    if (keys.length > 0) await redis.del(...keys).catch(() => undefined)
   }
 }
 

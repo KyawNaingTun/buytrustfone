@@ -7,7 +7,7 @@ const _prefsKey = 'app_locale';
 
 const supportedAppLocales = <Locale>[
   Locale('en'),
-  Locale('my', 'MM'),
+  Locale('my'),
 ];
 
 class LocaleNotifier extends Notifier<Locale?> {
@@ -53,3 +53,7 @@ class LocaleNotifier extends Notifier<Locale?> {
 final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(
   LocaleNotifier.new,
 );
+
+final langProvider = Provider<String>((ref) {
+  return ref.watch(localeProvider)?.languageCode ?? 'en';
+});

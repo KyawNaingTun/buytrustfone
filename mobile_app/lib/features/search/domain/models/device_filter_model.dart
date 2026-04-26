@@ -17,20 +17,22 @@ class DeviceFilterModel {
     this.brandId,
     this.categoryId,
     this.conditionId,
+    this.status = 'active',
     this.minPrice,
     this.maxPrice,
     this.ram,
     this.storage,
     this.processor,
-    this.sortBy = SortBy.newest,
-    this.page = 0,
-    this.pageSize = 20,
+    this.sortBy = SortBy.relevance,
+    this.page = 1,
+    this.limit = 20,
   });
 
   final String? query;
   final String? brandId;
   final String? categoryId;
   final String? conditionId;
+  final String status;
   final double? minPrice;
   final double? maxPrice;
   final String? ram;
@@ -38,7 +40,7 @@ class DeviceFilterModel {
   final String? processor;
   final SortBy sortBy;
   final int page;
-  final int pageSize;
+  final int limit;
 
   DeviceFilterModel copyWith({int? page, SortBy? sortBy}) {
     return DeviceFilterModel(
@@ -46,6 +48,7 @@ class DeviceFilterModel {
       brandId: brandId,
       categoryId: categoryId,
       conditionId: conditionId,
+      status: status,
       minPrice: minPrice,
       maxPrice: maxPrice,
       ram: ram,
@@ -53,10 +56,12 @@ class DeviceFilterModel {
       processor: processor,
       sortBy: sortBy ?? this.sortBy,
       page: page ?? this.page,
-      pageSize: pageSize,
+      limit: limit,
     );
   }
 
+  /// Maps to the keys expected by `GET /api/search/devices`.
+  /// See DEVICE_SEARCH_FTS.md.
   Map<String, dynamic> toQueryParameters() {
     final q = query?.trim();
     final ramV = ram?.trim();
@@ -67,14 +72,15 @@ class DeviceFilterModel {
       if (brandId != null) 'brand_id': brandId,
       if (categoryId != null) 'category_id': categoryId,
       if (conditionId != null) 'condition_id': conditionId,
+      'status': status,
       if (minPrice != null) 'min_price': minPrice,
       if (maxPrice != null) 'max_price': maxPrice,
       if (ramV != null && ramV.isNotEmpty) 'ram': ramV,
       if (storageV != null && storageV.isNotEmpty) 'storage': storageV,
       if (processorV != null && processorV.isNotEmpty) 'processor': processorV,
-      'sort_by': sortBy.apiValue,
+      'sort': sortBy.apiValue,
       'page': page,
-      'page_size': pageSize,
+      'limit': limit,
     };
   }
 
@@ -92,29 +98,76 @@ class DeviceFilterModel {
   }
 }
 
+/// Response shape from `/api/search/devices`:
+/// `{ data: [...], meta: { total, page, limit, total_pages } }`
 class SearchResults {
   const SearchResults({
     required this.items,
     required this.total,
     required this.page,
-    required this.pageSize,
+    required this.limit,
+    required this.totalPages,
   });
 
   final List<DeviceModel> items;
   final int total;
   final int page;
-  final int pageSize;
+  final int limit;
+  final int totalPages;
+
+  bool get hasMore => page < totalPages;
 
   factory SearchResults.fromJson(Map<String, dynamic> json) {
-    final raw = (json['items'] as List?) ?? const [];
+    final raw = (json['data'] as List?) ?? const [];
+    final meta = (json['meta'] as Map?) ?? const {};
     return SearchResults(
       items: raw
           .whereType<Map<String, dynamic>>()
-          .map(DeviceModel.fromJson)
+          .map(_deviceFromSearchHit)
           .toList(),
-      total: (json['total'] as num?)?.toInt() ?? 0,
-      page: (json['page'] as num?)?.toInt() ?? 0,
-      pageSize: (json['page_size'] as num?)?.toInt() ?? 0,
+      total: (meta['total'] as num?)?.toInt() ?? 0,
+      page: (meta['page'] as num?)?.toInt() ?? 1,
+      limit: (meta['limit'] as num?)?.toInt() ?? 0,
+      totalPages: (meta['total_pages'] as num?)?.toInt() ?? 1,
     );
   }
+}
+
+/// The `search_devices` RPC returns a flat row (without nested brand /
+/// category / condition objects) plus a single `primary_image_url`. We adapt
+/// it to a partial [DeviceModel] so the existing UI (DeviceCard, detail
+/// route) can render it. Brand / category / condition names are looked up
+/// via separate providers when needed.
+DeviceModel _deviceFromSearchHit(Map<String, dynamic> hit) {
+  final specs = hit['specifications'];
+  final imageUrl = hit['primary_image_url'] as String?;
+  final features = hit['features'];
+  return DeviceModel(
+    id: hit['id'] as String,
+    sellerId: (hit['seller_id'] as String?) ?? '',
+    title: hit['title'] as String,
+    price: (hit['price'] as num).toDouble(),
+    status: (hit['status'] as String?) ?? 'active',
+    warranty: (hit['warranty'] as String?) ?? 'none',
+    storeWarrantyMonths: (hit['store_warranty_months'] as num?)?.toInt() ?? 0,
+    hasCertificate: (hit['has_certificate'] as bool?) ?? false,
+    createdAt: DateTime.parse(hit['created_at'] as String),
+    updatedAt: DateTime.parse(hit['created_at'] as String),
+    model: hit['model'] as String?,
+    specifications: specs is Map
+        ? DeviceSpecsModel.fromJson(Map<String, dynamic>.from(specs))
+        : null,
+    features: features is List
+        ? features.map((e) => e as String).toList()
+        : const [],
+    images: imageUrl != null
+        ? [
+            DeviceImageModel(
+              id: '${hit['id']}-primary',
+              url: imageUrl,
+              isPrimary: true,
+            ),
+          ]
+        : const [],
+  );
 }

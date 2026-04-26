@@ -10,8 +10,11 @@ export default async function ConditionsPage() {
 
   const { data, error } = await supabase
     .from(Tables.conditions)
-    .select('id, name')
-    .order('name', { ascending: true })
+    .select(
+      'id, slug, sort, condition_translations(lang_code, name, description)',
+    )
+    .order('sort', { ascending: true })
+    .order('slug', { ascending: true })
     .returns<Condition[]>()
 
   if (error) {

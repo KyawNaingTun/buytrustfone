@@ -7,8 +7,11 @@ export default async function BrandsPage() {
 
   const { data, error } = await supabase
     .from(Tables.brands)
-    .select('id, name, logo_url, created_at')
-    .order('name', { ascending: true })
+    .select(
+      'id, slug, logo_url, sort, created_at, brand_translations(lang_code, name)',
+    )
+    .order('sort', { ascending: true })
+    .order('slug', { ascending: true })
     .returns<Brand[]>()
 
   if (error) {

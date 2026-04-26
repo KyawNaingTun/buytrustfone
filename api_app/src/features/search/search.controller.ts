@@ -1,14 +1,11 @@
 import type { Request, Response } from 'express'
 import { searchService } from './search.service'
-import { searchDevicesQuerySchema } from './search.schema'
+import type { SearchDevicesQuery } from './search.schema'
 
 export class SearchController {
   searchDevices = async (req: Request, res: Response) => {
-    const params = searchDevicesQuerySchema.parse(req.query)
+    const params = req.query as unknown as SearchDevicesQuery
     const result = await searchService.searchDevices(params)
-    res.json({
-      data: result.hits,
-      meta: { total: result.total, page: result.page, limit: result.limit },
-    })
+    res.json(result)
   }
 }

@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Table,
   TableBody,
@@ -38,18 +39,49 @@ import {
   conditionSchema,
   type ConditionFormValues,
 } from '@/lib/validations/condition.schema'
+import { pickTranslation } from '@/lib/i18n/pick-translation'
 import {
   createCondition,
   deleteCondition,
   updateCondition,
 } from '../actions'
 
-export type Condition = { id: string; name: string }
+type ConditionTranslation = {
+  lang_code: string
+  name: string
+  description: string | null
+}
+
+export type Condition = {
+  id: string
+  slug: string
+  sort: number
+  condition_translations: ConditionTranslation[] | null
+}
 
 type DialogState =
   | { mode: 'create' }
   | { mode: 'edit'; target: Condition }
   | null
+
+function translationFor(
+  condition: Condition,
+  lang: 'en' | 'my',
+): ConditionTranslation | undefined {
+  return condition.condition_translations?.find((t) => t.lang_code === lang)
+}
+
+function nameFor(condition: Condition, lang: 'en' | 'my'): string {
+  return translationFor(condition, lang)?.name ?? ''
+}
+
+function descriptionFor(condition: Condition, lang: 'en' | 'my'): string {
+  return translationFor(condition, lang)?.description ?? ''
+}
+
+function displayName(condition: Condition): string {
+  return pickTranslation(condition.condition_translations)?.name ?? condition.slug
+}
 
 export function ConditionsManager({
   initialData,
@@ -64,7 +96,12 @@ export function ConditionsManager({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return initialData
-    return initialData.filter((c) => c.name.toLowerCase().includes(q))
+    return initialData.filter((c) => {
+      if (c.slug.toLowerCase().includes(q)) return true
+      return (c.condition_translations ?? []).some((t) =>
+        t.name.toLowerCase().includes(q),
+      )
+    })
   }, [initialData, search])
 
   const confirmDelete = () => {
@@ -73,7 +110,7 @@ export function ConditionsManager({
     startDelete(async () => {
       try {
         await deleteCondition(target.id)
-        toast.success(`Deleted “${target.name}”.`)
+        toast.success(`Deleted “${displayName(target)}”.`)
         setDeleteTarget(null)
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Delete failed.')
@@ -100,7 +137,10 @@ export function ConditionsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
+              <TableHead>Name (EN)</TableHead>
+              <TableHead>Name (MY)</TableHead>
+              <TableHead>Slug</TableHead>
+              <TableHead className="w-20">Sort</TableHead>
               <TableHead className="w-24 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -108,7 +148,7 @@ export function ConditionsManager({
             {filtered.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={2}
+                  colSpan={5}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {initialData.length === 0
@@ -117,35 +157,48 @@ export function ConditionsManager({
                 </TableCell>
               </TableRow>
             ) : (
-              filtered.map((condition) => (
-                <TableRow key={condition.id}>
-                  <TableCell className="font-medium">
-                    {condition.name}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex gap-1">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() =>
-                          setDialog({ mode: 'edit', target: condition })
-                        }
-                      >
-                        <Pencil className="size-4" />
-                        <span className="sr-only">Edit</span>
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => setDeleteTarget(condition)}
-                      >
-                        <Trash2 className="size-4" />
-                        <span className="sr-only">Delete</span>
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+              filtered.map((condition) => {
+                const en = nameFor(condition, 'en')
+                const my = nameFor(condition, 'my')
+                return (
+                  <TableRow key={condition.id}>
+                    <TableCell className="font-medium">
+                      {en || <span className="text-muted-foreground">—</span>}
+                    </TableCell>
+                    <TableCell>
+                      {my || <span className="text-muted-foreground">—</span>}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {condition.slug}
+                    </TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">
+                      {condition.sort}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() =>
+                            setDialog({ mode: 'edit', target: condition })
+                          }
+                        >
+                          <Pencil className="size-4" />
+                          <span className="sr-only">Edit</span>
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => setDeleteTarget(condition)}
+                        >
+                          <Trash2 className="size-4" />
+                          <span className="sr-only">Delete</span>
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })
             )}
           </TableBody>
         </Table>
@@ -165,9 +218,9 @@ export function ConditionsManager({
             <AlertDialogDescription>
               {deleteTarget ? (
                 <>
-                  &ldquo;{deleteTarget.name}&rdquo; will be removed. If any
-                  devices still reference this condition, the deletion will be
-                  blocked.
+                  &ldquo;{displayName(deleteTarget)}&rdquo; will be removed. If
+                  any devices still reference this condition, the deletion will
+                  be blocked.
                 </>
               ) : null}
             </AlertDialogDescription>
@@ -204,7 +257,14 @@ function ConditionFormDialog({
   const [isPending, startTransition] = useTransition()
   const form = useForm<ConditionFormValues>({
     resolver: zodResolver(conditionSchema),
-    values: { name: target?.name ?? '' },
+    values: {
+      slug: target?.slug ?? '',
+      sort: target?.sort ?? 0,
+      name_en: target ? nameFor(target, 'en') : '',
+      name_my: target ? nameFor(target, 'my') : '',
+      description_en: target ? descriptionFor(target, 'en') : '',
+      description_my: target ? descriptionFor(target, 'my') : '',
+    },
   })
 
   const onSubmit = form.handleSubmit((values) => {
@@ -212,12 +272,19 @@ function ConditionFormDialog({
       try {
         if (isEdit && target) {
           await updateCondition(target.id, values)
-          toast.success(`Updated “${values.name}”.`)
+          toast.success(`Updated “${values.name_en}”.`)
         } else {
           await createCondition(values)
-          toast.success(`Created “${values.name}”.`)
+          toast.success(`Created “${values.name_en}”.`)
         }
-        form.reset({ name: '' })
+        form.reset({
+          slug: '',
+          sort: 0,
+          name_en: '',
+          name_my: '',
+          description_en: '',
+          description_my: '',
+        })
         onClose()
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Save failed.')
@@ -232,30 +299,117 @@ function ConditionFormDialog({
         if (!open && !isPending) onClose()
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
             {isEdit ? 'Edit condition' : 'Add condition'}
           </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Rename this condition.'
-              : 'Add a new condition (e.g. “Like New”, “Fair”).'}
+              ? 'Update the condition. Slug is the stable identifier; names and descriptions are translations.'
+              : 'Add a new condition. Slug is the stable identifier; provide the English name (and description) and optionally Burmese translations.'}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="condition-name">Name</Label>
+            <Label htmlFor="condition-slug">Slug</Label>
             <Input
-              id="condition-name"
+              id="condition-slug"
               autoFocus
+              placeholder="like_new"
               disabled={isPending}
-              {...form.register('name')}
+              {...form.register('slug')}
             />
-            {form.formState.errors.name ? (
+            <p className="text-xs text-muted-foreground">
+              Lowercase letters, numbers, and underscores only.
+            </p>
+            {form.formState.errors.slug ? (
               <p className="text-sm text-destructive">
-                {form.formState.errors.name.message}
+                {form.formState.errors.slug.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="condition-name-en">Name (English)</Label>
+              <Input
+                id="condition-name-en"
+                disabled={isPending}
+                {...form.register('name_en')}
+              />
+              {form.formState.errors.name_en ? (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.name_en.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="condition-name-my">Name (Burmese)</Label>
+              <Input
+                id="condition-name-my"
+                disabled={isPending}
+                {...form.register('name_my')}
+              />
+              {form.formState.errors.name_my ? (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.name_my.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="condition-desc-en">Description (English)</Label>
+              <Textarea
+                id="condition-desc-en"
+                rows={3}
+                disabled={isPending}
+                {...form.register('description_en')}
+              />
+              {form.formState.errors.description_en ? (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.description_en.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="condition-desc-my">Description (Burmese)</Label>
+              <Textarea
+                id="condition-desc-my"
+                rows={3}
+                disabled={isPending}
+                {...form.register('description_my')}
+              />
+              {form.formState.errors.description_my ? (
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.description_my.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="condition-sort">Sort order</Label>
+            <Input
+              id="condition-sort"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              disabled={isPending}
+              {...form.register('sort', { valueAsNumber: true })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Lower numbers appear first. Defaults to 0.
+            </p>
+            {form.formState.errors.sort ? (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.sort.message}
               </p>
             ) : null}
           </div>

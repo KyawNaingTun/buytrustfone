@@ -7,7 +7,11 @@ export const Tables = {
   messages: 'messages',
   ratings: 'ratings',
   brands: 'brands',
+  brandTranslations: 'brand_translations',
   categories: 'categories',
+  categoryTranslations: 'category_translations',
   conditions: 'conditions',
+  conditionTranslations: 'condition_translations',
+  languages: 'languages',
   safeTradingRequests: 'safe_trading_requests',
 } as const

@@ -110,7 +110,11 @@ export function GroupChatPanel({
 
     startSending(async () => {
       try {
-        await sendGroupChatMessage({ conversationId, content })
+        const inserted = await sendGroupChatMessage({ conversationId, content })
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === inserted.id)) return prev
+          return [...prev, inserted]
+        })
         setDraft('')
       } catch (err) {
         toast.error(

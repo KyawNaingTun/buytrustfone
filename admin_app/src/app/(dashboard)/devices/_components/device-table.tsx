@@ -19,6 +19,7 @@ import {
 import { format } from 'date-fns'
 import {
   Check,
+  Layers,
   MoreHorizontal,
   RefreshCw,
   Trash2,
@@ -28,6 +29,7 @@ import {
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { pickName } from '@/lib/i18n/pick-translation'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import {
@@ -53,6 +55,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -71,6 +82,13 @@ import {
   deleteDevice,
   rejectDevice,
 } from '../[id]/actions'
+import { addDevicesToCollection } from '../../collections/actions'
+
+export type CollectionOption = {
+  id: string
+  slug: string
+  name: string
+}
 
 type BulkAction = 'approve' | 'reject' | 'delete'
 
@@ -94,7 +112,13 @@ function primaryImageUrl(device: DeviceListItem): string | null {
   return primary?.url ?? device.device_images[0]?.url ?? null
 }
 
-export function DeviceTable({ initialData }: { initialData: DeviceListItem[] }) {
+export function DeviceTable({
+  initialData,
+  availableCollections,
+}: {
+  initialData: DeviceListItem[]
+  availableCollections: CollectionOption[]
+}) {
   const router = useRouter()
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'created_at', desc: true },
@@ -173,7 +197,10 @@ export function DeviceTable({ initialData }: { initialData: DeviceListItem[] }) 
       {
         id: 'brand',
         header: 'Brand',
-        accessorFn: (row) => row.brand?.name ?? '—',
+        accessorFn: (row) =>
+          row.brand
+            ? pickName(row.brand.brand_translations, row.brand.slug)
+            : '—',
       },
       {
         accessorKey: 'price',
@@ -195,6 +222,12 @@ export function DeviceTable({ initialData }: { initialData: DeviceListItem[] }) 
         accessorFn: (row) => row.seller?.name ?? '—',
       },
       {
+        id: 'collections',
+        header: 'Collections',
+        cell: ({ row }) => <CollectionsCell device={row.original} />,
+        enableSorting: false,
+      },
+      {
         accessorKey: 'created_at',
         header: 'Submitted',
         cell: ({ row }) =>
@@ -203,11 +236,16 @@ export function DeviceTable({ initialData }: { initialData: DeviceListItem[] }) 
       {
         id: 'actions',
         header: '',
-        cell: ({ row }) => <RowActions device={row.original} />,
+        cell: ({ row }) => (
+          <RowActions
+            device={row.original}
+            availableCollections={availableCollections}
+          />
+        ),
         enableSorting: false,
       },
     ],
-    [],
+    [availableCollections],
   )
 
   const table = useReactTable({
@@ -223,9 +261,12 @@ export function DeviceTable({ initialData }: { initialData: DeviceListItem[] }) 
       const q = filterValue.toLowerCase()
       if (!q) return true
       const d = row.original
+      const brandName = d.brand
+        ? pickName(d.brand.brand_translations, d.brand.slug).toLowerCase()
+        : ''
       return (
         d.title.toLowerCase().includes(q) ||
-        (d.brand?.name?.toLowerCase().includes(q) ?? false) ||
+        brandName.includes(q) ||
         (d.seller?.name?.toLowerCase().includes(q) ?? false)
       )
     },
@@ -462,6 +503,39 @@ export function DeviceTable({ initialData }: { initialData: DeviceListItem[] }) 
   )
 }
 
+function CollectionsCell({ device }: { device: DeviceListItem }) {
+  const memberships = (device.collection_devices ?? []).flatMap((m) =>
+    m.collection
+      ? [
+          {
+            id: m.collection.id,
+            slug: m.collection.slug,
+            name: pickName(
+              m.collection.collection_translations,
+              m.collection.slug,
+            ),
+          },
+        ]
+      : [],
+  )
+
+  if (memberships.length === 0) {
+    return <span className="text-muted-foreground">—</span>
+  }
+
+  return (
+    <div className="flex flex-wrap gap-1">
+      {memberships.map((c) => (
+        <Link key={c.id} href={Routes.collection(c.id)}>
+          <Badge variant="secondary" className="hover:bg-muted">
+            {c.name}
+          </Badge>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
 function BulkActionButton({
   label,
   icon: Icon,
@@ -489,9 +563,16 @@ function BulkActionButton({
   )
 }
 
-function RowActions({ device }: { device: DeviceListItem }) {
+function RowActions({
+  device,
+  availableCollections,
+}: {
+  device: DeviceListItem
+  availableCollections: CollectionOption[]
+}) {
   const [isPending, startTransition] = useTransition()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false)
 
   const run = (fn: () => Promise<void>, successMsg: string) => {
     startTransition(async () => {
@@ -547,6 +628,16 @@ function RowActions({ device }: { device: DeviceListItem }) {
           ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault()
+              setCollectionPickerOpen(true)
+            }}
+          >
+            <Layers className="size-4" />
+            Add to collection
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
             variant="destructive"
             onSelect={(e) => {
               e.preventDefault()
@@ -557,6 +648,13 @@ function RowActions({ device }: { device: DeviceListItem }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <AddToCollectionDialog
+        open={collectionPickerOpen}
+        onOpenChange={setCollectionPickerOpen}
+        device={device}
+        availableCollections={availableCollections}
+      />
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
@@ -584,5 +682,150 @@ function RowActions({ device }: { device: DeviceListItem }) {
         </AlertDialogContent>
       </AlertDialog>
     </>
+  )
+}
+
+function AddToCollectionDialog({
+  open,
+  onOpenChange,
+  device,
+  availableCollections,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  device: DeviceListItem
+  availableCollections: CollectionOption[]
+}) {
+  const router = useRouter()
+  const memberIds = useMemo(
+    () =>
+      new Set(
+        (device.collection_devices ?? [])
+          .map((m) => m.collection?.id)
+          .filter((id): id is string => typeof id === 'string'),
+      ),
+    [device.collection_devices],
+  )
+
+  const candidates = useMemo(
+    () => availableCollections.filter((c) => !memberIds.has(c.id)),
+    [availableCollections, memberIds],
+  )
+
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [pending, startTransition] = useTransition()
+
+  const toggle = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const submit = () => {
+    if (selected.size === 0) return
+    const ids = Array.from(selected)
+    startTransition(async () => {
+      try {
+        await Promise.all(
+          ids.map((collectionId) =>
+            addDevicesToCollection(collectionId, [device.id]),
+          ),
+        )
+        toast.success(
+          `Added to ${ids.length} collection${ids.length === 1 ? '' : 's'}.`,
+        )
+        setSelected(new Set())
+        onOpenChange(false)
+        router.refresh()
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to add.')
+      }
+    })
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!pending) {
+          onOpenChange(next)
+          if (!next) setSelected(new Set())
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Add to collection</DialogTitle>
+          <DialogDescription>
+            Pick one or more collections for &ldquo;{device.title}&rdquo;.
+            Already-attached collections are hidden.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="max-h-[320px] space-y-1 overflow-auto rounded-md border p-2">
+          {availableCollections.length === 0 ? (
+            <p className="px-2 py-3 text-sm text-muted-foreground">
+              No collections exist yet.{' '}
+              <Link
+                href={Routes.collections}
+                className="underline"
+                onClick={() => onOpenChange(false)}
+              >
+                Create one first
+              </Link>
+              .
+            </p>
+          ) : candidates.length === 0 ? (
+            <p className="px-2 py-3 text-sm text-muted-foreground">
+              This device is already in every collection.
+            </p>
+          ) : (
+            candidates.map((c) => (
+              <label
+                key={c.id}
+                className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 hover:bg-muted"
+              >
+                <Checkbox
+                  checked={selected.has(c.id)}
+                  onCheckedChange={() => toggle(c.id)}
+                />
+                <div className="flex flex-1 items-baseline justify-between">
+                  <span className="text-sm font-medium">{c.name}</span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {c.slug}
+                  </span>
+                </div>
+              </label>
+            ))
+          )}
+        </div>
+
+        <DialogFooter className="flex-row items-center justify-between gap-2 sm:flex-row">
+          <p className="text-sm text-muted-foreground">
+            {selected.size} selected
+          </p>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={pending || selected.size === 0}
+              onClick={submit}
+            >
+              {pending ? 'Adding…' : 'Add'}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

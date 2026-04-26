@@ -73,10 +73,10 @@
   "deviceSpecifications": "Specifications",
   "deviceNoSpecs": "No specifications provided.",
   "deviceFeatures": "Features",
-  "deviceWarrantyAndCertificate": "Warranty & Certificate",
+  "deviceWarrantyAndCertificate": "Warranty & Certified",
   "deviceWarranty": "Warranty",
   "deviceStoreWarranty": "Store warranty",
-  "deviceCertificate": "Certificate",
+  "deviceCertificate": "Certified",
   "deviceCertificateAvailable": "Available",
   "deviceCertificateNone": "None",
   "deviceContactSeller": "Contact Seller",
@@ -254,5 +254,18 @@
 
   "savedTitle": "Saved",
   "savedEmpty": "No saved items yet.",
-  "savedEmptyHint": "Tap the heart on a listing to save it for later."
+  "savedEmptyHint": "Tap the heart on a listing to save it for later.",
+
+  "feedFeaturedTitle": "Featured devices",
+  "feedFeaturedSubtitle": "Hand-picked listings worth a look.",
+  "feedFeaturedEmpty": "No featured devices yet.",
+  "feedSaveTooltip": "Save",
+  "feedUnsaveTooltip": "Unsave",
+  "feedCertifiedBadge": "Certified",
+  "feedWarrantyBadge": "{duration} warranty",
+  "@feedWarrantyBadge": {
+    "placeholders": {
+      "duration": { "type": "String" }
+    }
+  }
 }

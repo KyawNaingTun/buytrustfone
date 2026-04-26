@@ -10,8 +10,9 @@ export default async function CategoriesPage() {
 
   const { data, error } = await supabase
     .from(Tables.categories)
-    .select('id, name')
-    .order('name', { ascending: true })
+    .select('id, slug, sort, category_translations(lang_code, name)')
+    .order('sort', { ascending: true })
+    .order('slug', { ascending: true })
     .returns<Category[]>()
 
   if (error) {

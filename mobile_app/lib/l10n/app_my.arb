@@ -73,10 +73,10 @@
   "deviceSpecifications": "အသေးစိတ်အချက်အလက်များ",
   "deviceNoSpecs": "အသေးစိတ်အချက်အလက် မပါရှိပါ။",
   "deviceFeatures": "အင်္ဂါရပ်များ",
-  "deviceWarrantyAndCertificate": "အာမခံနှင့် လက်မှတ်",
+  "deviceWarrantyAndCertificate": "အာမခံနှင့် အတည်ပြုလက်မှတ်",
   "deviceWarranty": "အာမခံ",
   "deviceStoreWarranty": "ဆိုင်အာမခံ",
-  "deviceCertificate": "လက်မှတ်",
+  "deviceCertificate": "အတည်ပြုလက်မှတ်",
   "deviceCertificateAvailable": "ရှိသည်",
   "deviceCertificateNone": "မရှိပါ",
   "deviceContactSeller": "ရောင်းသူကို ဆက်သွယ်ရန်",
@@ -128,7 +128,7 @@
   "createFieldPrice": "ဈေးနှုန်း *",
   "createFieldWarranty": "အာမခံ",
   "createFieldStoreWarrantyMonths": "ဆိုင်အာမခံ (လ)",
-  "createHasCertificate": "လက်မှတ် / ပြေစာ ရှိသည်",
+  "createHasCertificate": "အတည်ပြုလက်မှတ် / ပြေစာ ရှိသည်",
   "createImagesHint": "ပုံ ၁၀ ပုံအထိ ထည့်နိုင်ပါသည်။ ပထမပုံသည် မျက်နှာဖုံးပုံအဖြစ် ပေါ်မည်။",
   "createImageCover": "မျက်နှာဖုံး",
   "createPickCamera": "ကင်မရာ",
@@ -254,5 +254,18 @@
 
   "savedTitle": "သိမ်းထားသော",
   "savedEmpty": "သိမ်းထားသော ပစ္စည်း မရှိသေးပါ။",
-  "savedEmptyHint": "ဖုန်းစာရင်းရှိ နှလုံးပုံကို နှိပ်၍ သိမ်းဆည်းနိုင်ပါသည်။"
+  "savedEmptyHint": "ဖုန်းစာရင်းရှိ နှလုံးပုံကို နှိပ်၍ သိမ်းဆည်းနိုင်ပါသည်။",
+
+  "feedFeaturedTitle": "ထူးခြားသော ဖုန်းများ",
+  "feedFeaturedSubtitle": "ရွေးချယ်ထားသော ဖုန်းစာရင်းများ။",
+  "feedFeaturedEmpty": "ထူးခြားသော ဖုန်း မရှိသေးပါ။",
+  "feedSaveTooltip": "သိမ်းမည်",
+  "feedUnsaveTooltip": "ဖျက်မည်",
+  "feedCertifiedBadge": "စစ်ဆေးပြီး",
+  "feedWarrantyBadge": "အာမခံ {duration}",
+  "@feedWarrantyBadge": {
+    "placeholders": {
+      "duration": { "type": "String" }
+    }
+  }
 }

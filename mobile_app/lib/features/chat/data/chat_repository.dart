@@ -41,11 +41,12 @@ class ChatRepository {
           'content': trimmed,
         },
       );
-      final data = response.data;
-      if (data == null) {
+      final body = response.data;
+      final payload = body?['data'];
+      if (payload is! Map<String, dynamic>) {
         return const Left(NetworkFailure('Empty response from server.'));
       }
-      return Right(MessageModel.fromJson(data));
+      return Right(MessageModel.fromJson(payload));
     } on DioException catch (e) {
       return Left(NetworkFailure(_dioErrorMessage(e)));
     } catch (e) {

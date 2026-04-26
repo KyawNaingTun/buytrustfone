@@ -1,18 +1,21 @@
 import { z } from 'zod'
 
 export const searchDevicesQuerySchema = z.object({
-  q: z.string().trim().min(1).optional(),
-  brand: z.string().optional(),
-  categoryId: z.string().optional(),
-  conditionId: z.string().optional(),
-  minPrice: z.coerce.number().nonnegative().optional(),
-  maxPrice: z.coerce.number().nonnegative().optional(),
+  q: z.string().trim().max(200).optional(),
+  brand_id: z.string().uuid().optional(),
+  category_id: z.string().uuid().optional(),
+  condition_id: z.string().uuid().optional(),
+  status: z.enum(['active', 'sold', 'pending']).default('active'),
+  min_price: z.coerce.number().nonnegative().optional(),
+  max_price: z.coerce.number().nonnegative().optional(),
   ram: z.string().optional(),
   storage: z.string().optional(),
   processor: z.string().optional(),
-  sort: z.enum(['price_asc', 'price_desc', 'newest', 'relevance']).default('relevance'),
+  sort: z
+    .enum(['relevance', 'price_asc', 'price_desc', 'newest'])
+    .default('relevance'),
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
 })
 
 export type SearchDevicesQuery = z.infer<typeof searchDevicesQuerySchema>
