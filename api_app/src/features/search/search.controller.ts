@@ -4,7 +4,7 @@ import type { SearchDevicesQuery } from './search.schema'
 
 export class SearchController {
   searchDevices = async (req: Request, res: Response) => {
-    const params = req.query as unknown as SearchDevicesQuery
+    const params = req.validatedQuery as SearchDevicesQuery
     const result = await searchService.searchDevices(params)
     res.json(result)
   }

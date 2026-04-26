@@ -5,7 +5,9 @@ export const validate =
   (schema: ZodSchema, source: 'body' | 'query' = 'body') =>
   (req: Request, _res: Response, next: NextFunction) => {
     if (source === 'query') {
-      req.query = schema.parse(req.query) as typeof req.query
+      // In Express 5, req.query is a getter-only property and cannot be
+      // reassigned. Stash the parsed result on req.validatedQuery instead.
+      req.validatedQuery = schema.parse(req.query)
     } else {
       req.body = schema.parse(req.body)
     }
