@@ -30,10 +30,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _requestingSafeTrading = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _markRead());
+  }
+
+  @override
   void dispose() {
     _composerController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _markRead() {
+    if (!mounted) return;
+    ref
+        .read(chatRepositoryProvider)
+        .markConversationRead(widget.conversationId);
   }
 
   Future<void> _send() async {
@@ -87,9 +100,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final l10n = AppLocalizations.of(context);
     final currentUserId = ref.watch(currentUserProvider)?.id;
 
-    // Scroll to bottom whenever new messages arrive.
+    // Scroll to bottom and auto-mark-as-read whenever new messages arrive.
     ref.listen(messagesStreamProvider(widget.conversationId), (_, _) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+      _markRead();
     });
 
     final ConversationModel? conversation = conversationAsync.value;

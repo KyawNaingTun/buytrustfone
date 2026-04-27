@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/providers/dio_provider.dart';
 import '../../../../shared/providers/supabase_provider.dart';
@@ -55,14 +58,38 @@ Future<ConversationModel> conversation(
 }
 
 @riverpod
+class MessagesActivityTicker extends _$MessagesActivityTicker {
+  @override
+  int build() {
+    final client = ref.watch(supabaseClientProvider);
+    final stream = client
+        .from(SupabaseTables.messages)
+        .stream(primaryKey: ['id']);
+    final sub = stream.listen((_) {
+      state = state + 1;
+    });
+    ref.onDispose(sub.cancel);
+    return 0;
+  }
+}
+
+@riverpod
 Future<List<ConversationSummaryModel>> userConversations(
   Ref ref,
   String userId,
 ) async {
+  ref.watch(messagesActivityTickerProvider);
   final result = await ref
       .watch(chatRepositoryProvider)
       .listUserConversations(userId);
   return result.getOrElse((failure) => throw AppException(failure.message));
+}
+
+@riverpod
+int totalUnreadCount(Ref ref, String userId) {
+  final convs = ref.watch(userConversationsProvider(userId)).value;
+  if (convs == null) return 0;
+  return convs.fold<int>(0, (sum, c) => sum + c.unreadCount);
 }
 
 @riverpod

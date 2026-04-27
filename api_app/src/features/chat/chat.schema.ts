@@ -6,3 +6,9 @@ export const sendMessageSchema = z.object({
 })
 
 export type SendMessageInput = z.infer<typeof sendMessageSchema>
+
+export const conversationIdParamSchema = z.object({
+  id: z.string().uuid(),
+})
+
+export type ConversationIdParam = z.infer<typeof conversationIdParamSchema>

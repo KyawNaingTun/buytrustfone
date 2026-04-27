@@ -16,3 +16,9 @@ chatRouter.post(
   contactGuardMiddleware,
   asyncHandler(controller.sendMessage),
 )
+
+chatRouter.post(
+  '/conversations/:id/read',
+  asyncHandler(authMiddleware),
+  asyncHandler(controller.markRead),
+)

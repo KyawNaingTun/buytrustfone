@@ -12,6 +12,8 @@ class ConversationSummaryModel {
     this.lastMessage,
     this.lastMessageAt,
     this.isGroupChat = false,
+    this.unreadCount = 0,
+    this.lastReadAt,
   });
 
   final String id;
@@ -26,4 +28,6 @@ class ConversationSummaryModel {
   final String? lastMessage;
   final DateTime? lastMessageAt;
   final bool isGroupChat;
+  final int unreadCount;
+  final DateTime? lastReadAt;
 }

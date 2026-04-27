@@ -35,6 +35,32 @@ export class ChatService {
     if (error) throw new AppError(error.message)
     return data
   }
+
+  async markConversationRead(params: {
+    conversationId: string
+    userId: string
+  }) {
+    const supabase = createSupabaseAdminClient()
+
+    const { data: participant } = await supabase
+      .from(Tables.conversationParticipants)
+      .select('id')
+      .eq('conversation_id', params.conversationId)
+      .eq('user_id', params.userId)
+      .single()
+
+    if (!participant) {
+      throw new ForbiddenError('You are not a participant in this conversation')
+    }
+
+    const { error } = await supabase
+      .from(Tables.conversationParticipants)
+      .update({ last_read_at: new Date().toISOString() })
+      .eq('conversation_id', params.conversationId)
+      .eq('user_id', params.userId)
+
+    if (error) throw new AppError(error.message)
+  }
 }
 
 export const chatService = new ChatService()

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express'
 import { chatService } from './chat.service'
-import { UnauthorizedError } from '../../shared/errors/http-errors'
-import type { SendMessageInput } from './chat.schema'
+import { UnauthorizedError, ValidationError } from '../../shared/errors/http-errors'
+import { conversationIdParamSchema, type SendMessageInput } from './chat.schema'
 
 export class ChatController {
   sendMessage = async (req: Request, res: Response) => {
@@ -15,5 +15,18 @@ export class ChatController {
     })
 
     res.status(201).json({ data: message })
+  }
+
+  markRead = async (req: Request, res: Response) => {
+    if (!req.user) throw new UnauthorizedError()
+    const parsed = conversationIdParamSchema.safeParse(req.params)
+    if (!parsed.success) throw new ValidationError('Invalid conversation id')
+
+    await chatService.markConversationRead({
+      conversationId: parsed.data.id,
+      userId: req.user.id,
+    })
+
+    res.status(204).end()
   }
 }

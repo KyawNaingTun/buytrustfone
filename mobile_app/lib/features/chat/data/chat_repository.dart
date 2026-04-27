@@ -17,6 +17,7 @@ class ChatRepository {
   final SupabaseClient _client;
 
   static const _sendMessagePath = '/api/chat/message';
+  static const _markReadPathPrefix = '/api/chat/conversations';
 
   Future<Either<Failure, MessageModel>> sendMessage({
     required String conversationId,
@@ -94,25 +95,12 @@ class ChatRepository {
     String userId,
   ) async {
     try {
-      final rows = await _client
-          .from(SupabaseTables.conversations)
-          .select(
-            '*, '
-            'buyer:users!conversations_buyer_id_fkey(id, name, avatar_url), '
-            'seller:users!conversations_seller_id_fkey(id, name, avatar_url), '
-            'device:devices(id, title, device_images(url, is_primary)), '
-            'messages(content, created_at)',
-          )
-          .or('buyer_id.eq.$userId,seller_id.eq.$userId')
-          .order('created_at', ascending: false);
-      final summaries = rows
-          .map((row) => _mapSummary(row, userId))
-          .toList()
-        ..sort((a, b) {
-          final aTs = a.lastMessageAt ?? a.createdAt;
-          final bTs = b.lastMessageAt ?? b.createdAt;
-          return bTs.compareTo(aTs);
-        });
+      final rows = await _client.rpc(
+        'get_user_conversations',
+        params: {'p_user_id': userId},
+      );
+      final list = (rows as List<dynamic>).cast<Map<String, dynamic>>();
+      final summaries = list.map(_mapSummary).toList();
       return Right(summaries);
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
@@ -121,55 +109,41 @@ class ChatRepository {
     }
   }
 
-  ConversationSummaryModel _mapSummary(
-    Map<String, dynamic> row,
-    String currentUserId,
-  ) {
-    final buyerId = row['buyer_id'] as String;
-    final sellerId = row['seller_id'] as String;
-    final buyer = row['buyer'] as Map<String, dynamic>?;
-    final seller = row['seller'] as Map<String, dynamic>?;
-    final other = currentUserId == buyerId ? seller : buyer;
-
-    final device = row['device'] as Map<String, dynamic>?;
-    String? deviceImageUrl;
-    if (device != null) {
-      final images = (device['device_images'] as List<dynamic>?) ?? const [];
-      if (images.isNotEmpty) {
-        final primary = images.cast<Map<String, dynamic>>().firstWhere(
-              (i) => i['is_primary'] == true,
-              orElse: () => images.first as Map<String, dynamic>,
-            );
-        deviceImageUrl = primary['url'] as String?;
-      }
+  Future<Either<Failure, void>> markConversationRead(
+    String conversationId,
+  ) async {
+    try {
+      await _dio.post<void>('$_markReadPathPrefix/$conversationId/read');
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(NetworkFailure(_dioErrorMessage(e)));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
     }
+  }
 
-    final messages = (row['messages'] as List<dynamic>?) ?? const [];
-    String? lastMessage;
-    DateTime? lastMessageAt;
-    for (final raw in messages) {
-      final m = raw as Map<String, dynamic>;
-      final created = DateTime.tryParse(m['created_at'] as String? ?? '');
-      if (created == null) continue;
-      if (lastMessageAt == null || created.isAfter(lastMessageAt)) {
-        lastMessageAt = created;
-        lastMessage = m['content'] as String?;
-      }
-    }
-
+  ConversationSummaryModel _mapSummary(Map<String, dynamic> row) {
+    final lastMessageAt = row['last_message_at'] is String
+        ? DateTime.tryParse(row['last_message_at'] as String)
+        : null;
+    final lastReadAt = row['last_read_at'] is String
+        ? DateTime.tryParse(row['last_read_at'] as String)
+        : null;
     return ConversationSummaryModel(
       id: row['id'] as String,
-      buyerId: buyerId,
-      sellerId: sellerId,
+      buyerId: row['buyer_id'] as String,
+      sellerId: row['seller_id'] as String,
       deviceId: row['device_id'] as String?,
       createdAt: DateTime.parse(row['created_at'] as String),
-      deviceTitle: device?['title'] as String?,
-      deviceImageUrl: deviceImageUrl,
-      otherUserName: other?['name'] as String?,
-      otherUserAvatarUrl: other?['avatar_url'] as String?,
-      lastMessage: lastMessage,
+      deviceTitle: row['device_title'] as String?,
+      deviceImageUrl: row['device_image_url'] as String?,
+      otherUserName: row['other_user_name'] as String?,
+      otherUserAvatarUrl: row['other_user_avatar_url'] as String?,
+      lastMessage: row['last_message'] as String?,
       lastMessageAt: lastMessageAt,
       isGroupChat: row['is_group_chat'] == true,
+      unreadCount: (row['unread_count'] as num?)?.toInt() ?? 0,
+      lastReadAt: lastReadAt,
     );
   }
 

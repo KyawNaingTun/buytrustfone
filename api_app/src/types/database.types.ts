@@ -313,6 +313,7 @@ export type Database = {
           conversation_id: string | null
           id: string
           joined_at: string | null
+          last_read_at: string | null
           role: string
           user_id: string | null
         }
@@ -320,6 +321,7 @@ export type Database = {
           conversation_id?: string | null
           id?: string
           joined_at?: string | null
+          last_read_at?: string | null
           role: string
           user_id?: string | null
         }
@@ -327,6 +329,7 @@ export type Database = {
           conversation_id?: string | null
           id?: string
           joined_at?: string | null
+          last_read_at?: string | null
           role?: string
           user_id?: string | null
         }
@@ -549,28 +552,34 @@ export type Database = {
       }
       messages: {
         Row: {
-          content: string
+          content: string | null
           conversation_id: string | null
           created_at: string | null
           id: string
+          image_url: string | null
           is_flagged: boolean | null
           sender_id: string | null
+          type: string
         }
         Insert: {
-          content: string
+          content?: string | null
           conversation_id?: string | null
           created_at?: string | null
           id?: string
+          image_url?: string | null
           is_flagged?: boolean | null
           sender_id?: string | null
+          type?: string
         }
         Update: {
-          content?: string
+          content?: string | null
           conversation_id?: string | null
           created_at?: string | null
           id?: string
+          image_url?: string | null
           is_flagged?: boolean | null
           sender_id?: string | null
+          type?: string
         }
         Relationships: [
           {
@@ -793,6 +802,26 @@ export type Database = {
           name: string
           slug: string
           sort: number
+        }[]
+      }
+      get_user_conversations: {
+        Args: { p_user_id: string }
+        Returns: {
+          buyer_id: string
+          created_at: string
+          device_id: string
+          device_image_url: string
+          device_title: string
+          id: string
+          is_group_chat: boolean
+          last_message: string
+          last_message_at: string
+          last_read_at: string
+          other_user_avatar_url: string
+          other_user_id: string
+          other_user_name: string
+          seller_id: string
+          unread_count: number
         }[]
       }
       search_devices: {

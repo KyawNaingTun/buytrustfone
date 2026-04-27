@@ -98,6 +98,7 @@ class _ConversationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isGroup = summary.isGroupChat;
+    final hasUnread = summary.unreadCount > 0;
     final name = isGroup
         ? (summary.otherUserName?.trim().isNotEmpty == true
             ? summary.otherUserName!
@@ -122,7 +123,7 @@ class _ConversationTile extends StatelessWidget {
             child: Text(
               name,
               style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
+                fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w600,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -136,7 +137,10 @@ class _ConversationTile extends StatelessWidget {
           Text(
             _formatTimestamp(context, timestamp),
             style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.outline,
+              color: hasUnread
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.outline,
+              fontWeight: hasUnread ? FontWeight.w700 : null,
             ),
           ),
         ],
@@ -154,10 +158,26 @@ class _ConversationTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: hasUnread
+                      ? theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                        )
+                      : null,
+                ),
+              ),
+              if (hasUnread) ...[
+                const SizedBox(width: 8),
+                _UnreadBadge(count: summary.unreadCount),
+              ],
+            ],
           ),
         ],
       ),
@@ -176,6 +196,34 @@ class _ConversationTile extends StatelessWidget {
     return isThisYear
         ? DateFormat.MMMd(tag).format(local)
         : DateFormat.yMd(tag).format(local);
+  }
+}
+
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = count > 99 ? '99+' : '$count';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(11),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
   }
 }
 

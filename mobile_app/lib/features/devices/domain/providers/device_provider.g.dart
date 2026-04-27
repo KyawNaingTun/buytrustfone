@@ -94,7 +94,7 @@ final class ActiveDevicesProvider
   }
 }
 
-String _$activeDevicesHash() => r'c59a2a4ba3f3867d37752393f76b0204df9a0c30';
+String _$activeDevicesHash() => r'3c41ea021afcb44d7eb0e2ef3657741547648ae8';
 
 @ProviderFor(deviceDetail)
 final deviceDetailProvider = DeviceDetailFamily._();
@@ -151,7 +151,7 @@ final class DeviceDetailProvider
   }
 }
 
-String _$deviceDetailHash() => r'35ae47746bc2cf4128118ae8edd543ee98ed7a70';
+String _$deviceDetailHash() => r'9ef672da193c4bbdfb8a83c90288905a0da026d3';
 
 final class DeviceDetailFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<DeviceModel>, String> {
@@ -228,7 +228,7 @@ final class DevicesBySellerProvider
   }
 }
 
-String _$devicesBySellerHash() => r'7b1dfe9c28dc20f7aee0cdfa848a932eac57903f';
+String _$devicesBySellerHash() => r'1438c22bd120f983dd858e6b995f87aeff967e9a';
 
 final class DevicesBySellerFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<DeviceModel>>, String> {

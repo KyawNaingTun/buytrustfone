@@ -329,6 +329,59 @@ final class ConversationFamily extends $Family
   String toString() => r'conversationProvider';
 }
 
+@ProviderFor(MessagesActivityTicker)
+final messagesActivityTickerProvider = MessagesActivityTickerProvider._();
+
+final class MessagesActivityTickerProvider
+    extends $NotifierProvider<MessagesActivityTicker, int> {
+  MessagesActivityTickerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'messagesActivityTickerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$messagesActivityTickerHash();
+
+  @$internal
+  @override
+  MessagesActivityTicker create() => MessagesActivityTicker();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$messagesActivityTickerHash() =>
+    r'894a6efcc5c0f2a06f45dd68ba6fb06661845bba';
+
+abstract class _$MessagesActivityTicker extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(userConversations)
 final userConversationsProvider = UserConversationsFamily._();
 
@@ -386,7 +439,7 @@ final class UserConversationsProvider
   }
 }
 
-String _$userConversationsHash() => r'6679e8399f3a2583341e406bc8c3c0fc10828ab3';
+String _$userConversationsHash() => r'2b190517fae8ba6586b4001d14719d35c4383e3e';
 
 final class UserConversationsFamily extends $Family
     with
@@ -408,6 +461,82 @@ final class UserConversationsFamily extends $Family
 
   @override
   String toString() => r'userConversationsProvider';
+}
+
+@ProviderFor(totalUnreadCount)
+final totalUnreadCountProvider = TotalUnreadCountFamily._();
+
+final class TotalUnreadCountProvider extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  TotalUnreadCountProvider._({
+    required TotalUnreadCountFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'totalUnreadCountProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$totalUnreadCountHash();
+
+  @override
+  String toString() {
+    return r'totalUnreadCountProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    final argument = this.argument as String;
+    return totalUnreadCount(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TotalUnreadCountProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$totalUnreadCountHash() => r'f2d4e69dba21e72a1c4eb5436552a33dddb84890';
+
+final class TotalUnreadCountFamily extends $Family
+    with $FunctionalFamilyOverride<int, String> {
+  TotalUnreadCountFamily._()
+    : super(
+        retry: null,
+        name: r'totalUnreadCountProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  TotalUnreadCountProvider call(String userId) =>
+      TotalUnreadCountProvider._(argument: userId, from: this);
+
+  @override
+  String toString() => r'totalUnreadCountProvider';
 }
 
 @ProviderFor(conversationParticipants)
