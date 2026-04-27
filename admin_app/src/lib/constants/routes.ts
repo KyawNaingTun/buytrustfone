@@ -13,5 +13,6 @@ export const Routes = {
   safeTrading: '/safe-trading',
   safeTradingRequest: (id: string) => `/safe-trading/${id}`,
   ratings: '/ratings',
+  newsNotifications: '/news-notifications',
   settings: '/settings',
 } as const

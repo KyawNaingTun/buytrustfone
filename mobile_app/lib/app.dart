@@ -19,6 +19,7 @@ import 'features/devices/presentation/screens/devices_feed_screen.dart';
 import 'features/devices/presentation/screens/edit_device_screen.dart';
 import 'features/devices/presentation/screens/my_devices_screen.dart';
 import 'features/notifications/domain/providers/push_notification_provider.dart';
+import 'features/notifications/presentation/screens/notifications_screen.dart';
 import 'features/notifications/presentation/widgets/push_notification_banner.dart';
 import 'features/profile/presentation/screens/edit_profile_screen.dart';
 import 'features/profile/presentation/screens/profile_screen.dart';
@@ -104,6 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => PostTradeRatingScreen(rateeId: state.pathParameters['rateeId']!, deviceId: state.uri.queryParameters['device_id'], safeTradingId: state.uri.queryParameters['safe_trading_id']),
       ),
       GoRoute(path: '/ai-agent', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const _Placeholder('AI Agent')),
+      GoRoute(path: '/notifications', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const NotificationsScreen()),
       GoRoute(path: '/search', redirect: (context, state) => '/browse'),
     ],
   );

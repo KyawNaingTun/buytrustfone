@@ -55,7 +55,7 @@ final class PushNotificationServiceProvider
 }
 
 String _$pushNotificationServiceHash() =>
-    r'b9e42b4176f208cd36f652a4b81da41f01a3c004';
+    r'091f18f4528123c58856faf6f9d3b3bb9ec0a657';
 
 @ProviderFor(foregroundPushMessages)
 final foregroundPushMessagesProvider = ForegroundPushMessagesProvider._();
@@ -98,3 +98,42 @@ final class ForegroundPushMessagesProvider
 
 String _$foregroundPushMessagesHash() =>
     r'9563ae74eb36276a7ffc3003b0184188de246ee6';
+
+@ProviderFor(notificationTaps)
+final notificationTapsProvider = NotificationTapsProvider._();
+
+final class NotificationTapsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<RemoteMessage>,
+          RemoteMessage,
+          Stream<RemoteMessage>
+        >
+    with $FutureModifier<RemoteMessage>, $StreamProvider<RemoteMessage> {
+  NotificationTapsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'notificationTapsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$notificationTapsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<RemoteMessage> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<RemoteMessage> create(Ref ref) {
+    return notificationTaps(ref);
+  }
+}
+
+String _$notificationTapsHash() => r'1d5cd0d0b94594673b59a4f6f0d03dc9e79d848d';

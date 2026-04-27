@@ -75,9 +75,12 @@ export class SafeTradingService {
     const recipients = [request.buyer_id, request.seller_id].filter(
       (id): id is string => Boolean(id),
     )
-    await notificationsService.notifyMany(recipients, {
-      title: 'Safe Trading Accepted',
-      body: 'An admin has joined your conversation to assist with this trade.',
+    await notificationsService.sendToMany(recipients, {
+      key: 'safe_trading.accepted',
+      data: {
+        conversation_id: request.conversation_id,
+        safe_trading_id: requestId,
+      },
     })
 
     return { success: true }

@@ -598,6 +598,91 @@ export type Database = {
           },
         ]
       }
+      news_notifications: {
+        Row: {
+          action_type: string
+          action_url: string | null
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          sent_at: string | null
+          status: string
+          target: string
+          title: string
+        }
+        Insert: {
+          action_type?: string
+          action_url?: string | null
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          sent_at?: string | null
+          status?: string
+          target?: string
+          title: string
+        }
+        Update: {
+          action_type?: string
+          action_url?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          sent_at?: string | null
+          status?: string
+          target?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "news_notifications_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          key: string | null
+          params: Json
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          key?: string | null
+          params?: Json
+          type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          key?: string | null
+          params?: Json
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ratings: {
         Row: {
           comment: string | null
@@ -803,6 +888,10 @@ export type Database = {
           slug: string
           sort: number
         }[]
+      }
+      get_unread_notification_count: {
+        Args: { p_user_id: string }
+        Returns: number
       }
       get_user_conversations: {
         Args: { p_user_id: string }

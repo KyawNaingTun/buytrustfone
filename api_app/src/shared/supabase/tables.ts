@@ -14,4 +14,6 @@ export const Tables = {
   conditionTranslations: 'condition_translations',
   languages: 'languages',
   safeTradingRequests: 'safe_trading_requests',
+  notifications: 'notifications',
+  newsNotifications: 'news_notifications',
 } as const

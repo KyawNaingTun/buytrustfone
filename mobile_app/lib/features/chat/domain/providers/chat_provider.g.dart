@@ -519,7 +519,7 @@ final class TotalUnreadCountProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$totalUnreadCountHash() => r'f2d4e69dba21e72a1c4eb5436552a33dddb84890';
+String _$totalUnreadCountHash() => r'4176505e9f3e7c83994f40c2c069bf6756997efb';
 
 final class TotalUnreadCountFamily extends $Family
     with $FunctionalFamilyOverride<int, String> {

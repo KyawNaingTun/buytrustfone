@@ -7,19 +7,24 @@ const _prefsKey = 'app_locale';
 
 const supportedAppLocales = <Locale>[Locale('en'), Locale('my')];
 
+const _defaultLocale = Locale('my');
+
 class LocaleNotifier extends Notifier<Locale?> {
   SharedPreferences? _prefs;
 
   @override
   Locale? build() {
     _load();
-    return null;
+    return _defaultLocale;
   }
 
   Future<void> _load() async {
     _prefs = await SharedPreferences.getInstance();
     final stored = _prefs!.getString(_prefsKey);
-    if (stored == null) return;
+    if (stored == null) {
+      state = _defaultLocale;
+      return;
+    }
     state = _decode(stored);
   }
 

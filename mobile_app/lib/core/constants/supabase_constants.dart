@@ -13,6 +13,8 @@ class SupabaseTables {
   static const conditions = 'conditions';
   static const safeTradingRequests = 'safe_trading_requests';
   static const conversationParticipants = 'conversation_participants';
+  static const notifications = 'notifications';
+  static const newsNotifications = 'news_notifications';
 }
 
 class SupabaseBuckets {

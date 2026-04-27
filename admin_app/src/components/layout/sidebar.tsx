@@ -10,6 +10,7 @@ import {
   FolderTree,
   Gauge,
   Layers,
+  Megaphone,
   ShieldCheck,
   Star,
   Settings,
@@ -40,6 +41,7 @@ const mainNav: NavItem[] = [
   { label: 'Users', href: Routes.users, icon: Users },
   { label: 'Safe Trading', href: Routes.safeTrading, icon: ShieldCheck },
   { label: 'Ratings', href: Routes.ratings, icon: Star },
+  { label: 'News', href: Routes.newsNotifications, icon: Megaphone },
 ]
 
 const catalogNav: NavItem[] = [

@@ -17,4 +17,6 @@ export const Tables = {
   collectionDevices: 'collection_devices',
   safeTradingRequests: 'safe_trading_requests',
   conversationParticipants: 'conversation_participants',
+  notifications: 'notifications',
+  newsNotifications: 'news_notifications',
 } as const
