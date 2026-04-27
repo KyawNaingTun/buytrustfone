@@ -9,6 +9,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/providers/supabase_provider.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
 
@@ -65,11 +66,17 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
   bool _contactingSeller = false;
 
   Future<void> _contactSeller() async {
-    final user = ref.read(currentUserProvider);
+    var user = ref.read(currentUserProvider);
     if (user == null) {
-      context.push('/auth/login');
-      return;
+      final signedIn = await ensureSignedIn(
+        context,
+        reason: AppLocalizations.of(context).authPromptToContact,
+      );
+      if (!signedIn) return;
+      user = ref.read(currentUserProvider);
+      if (user == null) return;
     }
+    if (!mounted) return;
     if (user.id == widget.device.sellerId) {
       _snack(AppLocalizations.of(context).deviceOwnListing);
       return;
@@ -127,7 +134,7 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final price = NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(device.price);
+    final price = l10n.currencyUnit(NumberFormat.decimalPattern(l10n.localeName).format(device.price));
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final isOwner = currentUserId != null && currentUserId == device.sellerId;
 

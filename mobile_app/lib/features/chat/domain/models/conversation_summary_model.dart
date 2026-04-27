@@ -11,6 +11,7 @@ class ConversationSummaryModel {
     this.otherUserAvatarUrl,
     this.lastMessage,
     this.lastMessageAt,
+    this.isGroupChat = false,
   });
 
   final String id;
@@ -24,4 +25,5 @@ class ConversationSummaryModel {
   final String? otherUserAvatarUrl;
   final String? lastMessage;
   final DateTime? lastMessageAt;
+  final bool isGroupChat;
 }

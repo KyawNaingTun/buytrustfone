@@ -95,7 +95,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             token: _otpController.text.trim(),
           );
       if (!mounted) return;
-      context.go('/devices');
+      _onAuthSuccess();
     } on AppException catch (e) {
       _showError(e.message);
     } finally {
@@ -126,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             password: _passwordController.text,
           );
       if (!mounted) return;
-      context.go('/devices');
+      _onAuthSuccess();
     } on AppException catch (e) {
       _showError(e.message);
     } finally {
@@ -159,6 +159,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void _showError(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _onAuthSuccess() {
+    if (!mounted) return;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
   }
 
   @override

@@ -182,6 +182,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authEmailSignUpTitle => 'Create account with email';
 
   @override
+  String get authPromptTitle => 'Sign in to continue';
+
+  @override
+  String get authPromptLater => 'Maybe later';
+
+  @override
+  String get authPromptToContact =>
+      'Sign in to message the seller and start a conversation.';
+
+  @override
+  String get authPromptToFavorite =>
+      'Sign in to save devices to your favorites.';
+
+  @override
+  String get authPromptToSell => 'Sign in to list your device for sale.';
+
+  @override
+  String get authPromptToMessage => 'Sign in to view your messages.';
+
+  @override
+  String get authPromptToProfile => 'Sign in to view and manage your profile.';
+
+  @override
+  String get authPromptToSaved => 'Sign in to see the devices you\'ve saved.';
+
+  @override
+  String get authPromptToMyListings => 'Sign in to view your listings.';
+
+  @override
   String get feedTitle => 'Marketplace';
 
   @override
@@ -497,7 +526,86 @@ class AppLocalizationsEn extends AppLocalizations {
       'Safe trading request sent. An admin will review it shortly.';
 
   @override
+  String get chatQuickReplyGreeting => 'Hello!';
+
+  @override
+  String get chatQuickReplyStillAvailable => 'Is this still available?';
+
+  @override
+  String get chatViewDevice => 'View product';
+
+  @override
   String get profileTitle => 'Profile';
+
+  @override
+  String get profileMyAccount => 'My account';
+
+  @override
+  String get profileViewProfile => 'View profile';
+
+  @override
+  String get profileEditProfile => 'Edit profile';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get profileSelling => 'Selling';
+
+  @override
+  String get profileBuying => 'Buying';
+
+  @override
+  String get profileMyListings => 'My listings';
+
+  @override
+  String get profileMyLikes => 'My likes';
+
+  @override
+  String get profileNotVerified => 'Not verified';
+
+  @override
+  String get profileVerified => 'Verified';
+
+  @override
+  String get profileNoRatingsShort => '0.0 (0 reviews)';
+
+  @override
+  String profileListingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings',
+      one: '1 listing',
+      zero: '0 listings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileLikesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count likes',
+      one: '1 like',
+      zero: '0 likes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileGuestTitle => 'Sign in to your account';
+
+  @override
+  String get profileGuestSubtitle =>
+      'Save listings, message sellers, and list your own devices.';
+
+  @override
+  String get profileSectionPreferences => 'Preferences';
+
+  @override
+  String get profileSectionAccount => 'Account';
 
   @override
   String get profileCity => 'City';
@@ -667,6 +775,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatListNoMessagesYet => 'No messages yet.';
 
   @override
+  String get chatListGroupTag => 'Group';
+
+  @override
+  String get chatListGroupTitle => 'Group chat';
+
+  @override
   String get savedTitle => 'Saved';
 
   @override
@@ -684,6 +798,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedFeaturedEmpty => 'No featured devices yet.';
+
+  @override
+  String currencyUnit(String price) {
+    return '$price Ks';
+  }
 
   @override
   String get feedSaveTooltip => 'Save';

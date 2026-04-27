@@ -9,7 +9,7 @@ import '../../../../shared/widgets/brand_chips_row.dart';
 import '../../../../shared/widgets/device_card.dart';
 import '../../../../shared/widgets/featured_devices_row.dart';
 import '../../../../shared/widgets/language_switcher.dart';
-import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
 
@@ -86,21 +86,40 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
     }
   }
 
+  Future<void> _openMyListings() async {
+    final l10n = AppLocalizations.of(context);
+    final signedIn = await ensureSignedIn(
+      context,
+      reason: l10n.authPromptToMyListings,
+    );
+    if (!signedIn || !mounted) return;
+    context.push('/my-devices');
+  }
+
+  Future<void> _openSell() async {
+    final l10n = AppLocalizations.of(context);
+    final signedIn = await ensureSignedIn(
+      context,
+      reason: l10n.authPromptToSell,
+    );
+    if (!signedIn || !mounted) return;
+    context.push('/devices/create');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(currentUserProvider);
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: Text("Trustfone"),
         actions: [
-          IconButton(icon: const Icon(Icons.storefront_outlined), tooltip: l10n.feedMyListingsTooltip, onPressed: user == null ? null : () => context.push('/my-devices')),
+          IconButton(icon: const Icon(Icons.storefront_outlined), tooltip: l10n.feedMyListingsTooltip, onPressed: _openMyListings),
           const LanguageSwitcher(),
         ],
       ),
       body: _buildBody(l10n),
-      floatingActionButton: FloatingActionButton.extended(onPressed: () => context.push('/devices/create'), icon: const Icon(Icons.add), label: Text(l10n.feedSell)),
+      floatingActionButton: FloatingActionButton.extended(onPressed: _openSell, icon: const Icon(Icons.add), label: Text(l10n.feedSell)),
     );
   }
 
@@ -112,46 +131,79 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
       return _ErrorView(error: _error.toString(), onRetry: _loadFirstPage);
     }
 
-    final headerCount = 2; // BrandChipsRow, FeaturedDevicesRow
-    final emptyState = _devices.isEmpty;
-    final itemCount = headerCount + (emptyState ? 1 : _devices.length + (_hasMore ? 1 : 0));
-
     return RefreshIndicator(
       onRefresh: _loadFirstPage,
-      child: ListView.builder(
+      child: CustomScrollView(
         controller: _scrollController,
-        itemCount: itemCount,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return BrandChipsRow(height: 120, onBrandTap: (brand) => context.push('/browse?brand_id=${brand.id}'));
-          }
-
-          if (index == 1) {
-            return FeaturedDevicesRow(onTapDevice: (device) => context.push('/devices/${device.id}'));
-          }
-          if (emptyState) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.smartphone, size: 64),
-                  const SizedBox(height: 12),
-                  Text(l10n.feedEmpty),
-                  const SizedBox(height: 12),
-                  FilledButton(onPressed: _loadFirstPage, child: Text(l10n.refresh)),
-                ],
+        slivers: [
+          SliverToBoxAdapter(
+            child: BrandChipsRow(
+              height: 120,
+              onBrandTap: (brand) =>
+                  context.push('/browse?brand_id=${brand.id}'),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: FeaturedDevicesRow(
+              onTapDevice: (device) =>
+                  context.push('/devices/${device.id}'),
+            ),
+          ),
+          if (_devices.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 48,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.smartphone, size: 64),
+                    const SizedBox(height: 12),
+                    Text(l10n.feedEmpty),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _loadFirstPage,
+                      child: Text(l10n.refresh),
+                    ),
+                  ],
+                ),
               ),
-            );
-          }
-          final dataIndex = index - headerCount;
-          if (dataIndex >= _devices.length) {
-            return const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-        },
+            )
+          else ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+              sliver: SliverGrid(
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.55,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final device = _devices[index];
+                    return DeviceCard(
+                      device: device,
+                      onTap: () => context.push('/devices/${device.id}'),
+                    );
+                  },
+                  childCount: _devices.length,
+                ),
+              ),
+            ),
+            if (_hasMore)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }

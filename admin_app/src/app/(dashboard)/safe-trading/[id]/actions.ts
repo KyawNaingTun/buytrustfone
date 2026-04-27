@@ -163,6 +163,9 @@ export async function markDisputed(requestId: string) {
   })
 }
 
+const MESSAGE_SELECT =
+  'id, conversation_id, sender_id, content, image_url, created_at, is_flagged'
+
 export async function sendGroupChatMessage(params: {
   conversationId: string
   content: string
@@ -179,11 +182,103 @@ export async function sendGroupChatMessage(params: {
       sender_id: adminId,
       content: trimmed,
     })
-    .select('id, conversation_id, sender_id, content, created_at, is_flagged')
+    .select(MESSAGE_SELECT)
     .single<MessageRow>()
 
   if (error) throw new Error(error.message)
   if (!data) throw new Error(rlsHint('Insert'))
 
   return data
+}
+
+const CHAT_IMAGE_BUCKET = 'general'
+const CHAT_IMAGE_FOLDER = 'chat-images'
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+])
+
+export async function sendGroupChatImage(formData: FormData): Promise<MessageRow> {
+  const conversationId = formData.get('conversationId')
+  const file = formData.get('image')
+  const captionRaw = formData.get('caption')
+
+  if (typeof conversationId !== 'string' || !conversationId) {
+    throw new Error('Missing conversation id')
+  }
+  if (!(file instanceof File)) {
+    throw new Error('No image file received')
+  }
+  if (file.size === 0) throw new Error('Image is empty')
+  if (file.size > MAX_IMAGE_BYTES) {
+    throw new Error('Image must be 5 MB or smaller')
+  }
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+    throw new Error('Unsupported image type')
+  }
+
+  const caption =
+    typeof captionRaw === 'string' && captionRaw.trim().length > 0
+      ? captionRaw.trim()
+      : null
+
+  const { supabase, adminId } = await requireAdmin()
+
+  const ext = extensionFor(file)
+  const objectPath = `${CHAT_IMAGE_FOLDER}/${conversationId}/${crypto.randomUUID()}.${ext}`
+
+  const { error: uploadErr } = await supabase.storage
+    .from(CHAT_IMAGE_BUCKET)
+    .upload(objectPath, file, {
+      contentType: file.type,
+      upsert: false,
+    })
+  if (uploadErr) throw new Error(uploadErr.message)
+
+  const { data: publicUrlData } = supabase.storage
+    .from(CHAT_IMAGE_BUCKET)
+    .getPublicUrl(objectPath)
+  const imageUrl = publicUrlData.publicUrl
+
+  const { data, error } = await supabase
+    .from(Tables.messages)
+    .insert({
+      conversation_id: conversationId,
+      sender_id: adminId,
+      content: caption,
+      image_url: imageUrl,
+      type: 'image',
+    })
+    .select(MESSAGE_SELECT)
+    .single<MessageRow>()
+
+  if (error) {
+    await supabase.storage.from(CHAT_IMAGE_BUCKET).remove([objectPath])
+    throw new Error(error.message)
+  }
+  if (!data) throw new Error(rlsHint('Insert'))
+
+  return data
+}
+
+function extensionFor(file: File): string {
+  const fromName = file.name.includes('.')
+    ? file.name.split('.').pop()?.toLowerCase()
+    : null
+  if (fromName && /^[a-z0-9]{2,5}$/.test(fromName)) return fromName
+  switch (file.type) {
+    case 'image/jpeg':
+      return 'jpg'
+    case 'image/png':
+      return 'png'
+    case 'image/webp':
+      return 'webp'
+    case 'image/gif':
+      return 'gif'
+    default:
+      return 'bin'
+  }
 }

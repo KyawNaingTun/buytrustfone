@@ -428,6 +428,60 @@ abstract class AppLocalizations {
   /// **'Create account with email'**
   String get authEmailSignUpTitle;
 
+  /// No description provided for @authPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue'**
+  String get authPromptTitle;
+
+  /// No description provided for @authPromptLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe later'**
+  String get authPromptLater;
+
+  /// No description provided for @authPromptToContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to message the seller and start a conversation.'**
+  String get authPromptToContact;
+
+  /// No description provided for @authPromptToFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save devices to your favorites.'**
+  String get authPromptToFavorite;
+
+  /// No description provided for @authPromptToSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to list your device for sale.'**
+  String get authPromptToSell;
+
+  /// No description provided for @authPromptToMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view your messages.'**
+  String get authPromptToMessage;
+
+  /// No description provided for @authPromptToProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view and manage your profile.'**
+  String get authPromptToProfile;
+
+  /// No description provided for @authPromptToSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see the devices you\'ve saved.'**
+  String get authPromptToSaved;
+
+  /// No description provided for @authPromptToMyListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view your listings.'**
+  String get authPromptToMyListings;
+
   /// No description provided for @feedTitle.
   ///
   /// In en, this message translates to:
@@ -1040,11 +1094,131 @@ abstract class AppLocalizations {
   /// **'Safe trading request sent. An admin will review it shortly.'**
   String get chatRequestSafeTradingSuccess;
 
+  /// No description provided for @chatQuickReplyGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello!'**
+  String get chatQuickReplyGreeting;
+
+  /// No description provided for @chatQuickReplyStillAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this still available?'**
+  String get chatQuickReplyStillAvailable;
+
+  /// No description provided for @chatViewDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'View product'**
+  String get chatViewDevice;
+
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:
   /// **'Profile'**
   String get profileTitle;
+
+  /// No description provided for @profileMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get profileMyAccount;
+
+  /// No description provided for @profileViewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get profileViewProfile;
+
+  /// No description provided for @profileEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditProfile;
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get profileSettings;
+
+  /// No description provided for @profileSelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling'**
+  String get profileSelling;
+
+  /// No description provided for @profileBuying.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying'**
+  String get profileBuying;
+
+  /// No description provided for @profileMyListings.
+  ///
+  /// In en, this message translates to:
+  /// **'My listings'**
+  String get profileMyListings;
+
+  /// No description provided for @profileMyLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'My likes'**
+  String get profileMyLikes;
+
+  /// No description provided for @profileNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get profileNotVerified;
+
+  /// No description provided for @profileVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get profileVerified;
+
+  /// No description provided for @profileNoRatingsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'0.0 (0 reviews)'**
+  String get profileNoRatingsShort;
+
+  /// No description provided for @profileListingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 listings} one{1 listing} other{{count} listings}}'**
+  String profileListingsCount(int count);
+
+  /// No description provided for @profileLikesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 likes} one{1 like} other{{count} likes}}'**
+  String profileLikesCount(int count);
+
+  /// No description provided for @profileGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account'**
+  String get profileGuestTitle;
+
+  /// No description provided for @profileGuestSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save listings, message sellers, and list your own devices.'**
+  String get profileGuestSubtitle;
+
+  /// No description provided for @profileSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get profileSectionPreferences;
+
+  /// No description provided for @profileSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileSectionAccount;
 
   /// No description provided for @profileCity.
   ///
@@ -1340,6 +1514,18 @@ abstract class AppLocalizations {
   /// **'No messages yet.'**
   String get chatListNoMessagesYet;
 
+  /// No description provided for @chatListGroupTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get chatListGroupTag;
+
+  /// No description provided for @chatListGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group chat'**
+  String get chatListGroupTitle;
+
   /// No description provided for @savedTitle.
   ///
   /// In en, this message translates to:
@@ -1375,6 +1561,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No featured devices yet.'**
   String get feedFeaturedEmpty;
+
+  /// No description provided for @currencyUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} Ks'**
+  String currencyUnit(String price);
 
   /// No description provided for @feedSaveTooltip.
   ///

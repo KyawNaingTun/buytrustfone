@@ -169,6 +169,7 @@ class ChatRepository {
       otherUserAvatarUrl: other?['avatar_url'] as String?,
       lastMessage: lastMessage,
       lastMessageAt: lastMessageAt,
+      isGroupChat: row['is_group_chat'] == true,
     );
   }
 

@@ -7,6 +7,7 @@ import '../../../../core/locale/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/device_card.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
 
@@ -74,48 +75,74 @@ class _MyDevicesList extends ConsumerWidget {
         data: (devices) {
           if (devices.isEmpty) return const _EmptyState();
           final grouped = _groupByStatus(devices);
-          return ListView(
-            children: [
+          return CustomScrollView(
+            slivers: [
               for (final status in _statusOrder)
                 if (grouped[status]?.isNotEmpty ?? false) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(
-                      _statusTitle(l10n, status),
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      child: Text(
+                        _statusTitle(l10n, status),
+                        style:
+                            Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                      ),
                     ),
                   ),
-                  ...grouped[status]!.map(
-                    (d) => DeviceCard(
-                      device: d,
-                      showStatusBadge: true,
-                      onTap: () => context.push('/devices/${d.id}'),
-                      trailing: PopupMenuButton<String>(
-                        itemBuilder: (_) => [
-                          if (d.status == 'active' || d.status == 'pending')
-                            PopupMenuItem(
-                              value: 'edit',
-                              child: Text(l10n.myDevicesEdit),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    sliver: SliverGrid(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.55,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final d = grouped[status]![index];
+                          return DeviceCard(
+                            device: d,
+                            showStatusBadge: true,
+                            onTap: () => context.push('/devices/${d.id}'),
+                            trailing: PopupMenuButton<String>(
+                              icon: const Icon(Icons.more_vert, size: 18),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints.tightFor(
+                                width: 28,
+                                height: 28,
+                              ),
+                              itemBuilder: (_) => [
+                                if (d.status == 'active' ||
+                                    d.status == 'pending')
+                                  PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text(l10n.myDevicesEdit),
+                                  ),
+                                if (d.status == 'active')
+                                  PopupMenuItem(
+                                    value: 'mark_sold',
+                                    child: Text(l10n.myDevicesMarkSold),
+                                  ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text(l10n.delete),
+                                ),
+                              ],
+                              onSelected: (value) =>
+                                  _onAction(context, ref, d, value),
                             ),
-                          if (d.status == 'active')
-                            PopupMenuItem(
-                              value: 'mark_sold',
-                              child: Text(l10n.myDevicesMarkSold),
-                            ),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Text(l10n.delete),
-                          ),
-                        ],
-                        onSelected: (value) =>
-                            _onAction(context, ref, d, value),
+                          );
+                        },
+                        childCount: grouped[status]!.length,
                       ),
                     ),
                   ),
                 ],
-              const SizedBox(height: 24),
+              const SliverToBoxAdapter(child: SizedBox(height: 24)),
             ],
           );
         },
@@ -238,10 +265,13 @@ class _SignInPrompt extends StatelessWidget {
         children: [
           const Icon(Icons.lock_outline, size: 48),
           const SizedBox(height: 12),
-          Text(l10n.myDevicesSignInPrompt),
+          Text(l10n.authPromptToMyListings),
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: () => context.push('/auth/login'),
+            onPressed: () => showAuthPromptSheet(
+              context,
+              reason: l10n.authPromptToMyListings,
+            ),
             child: Text(l10n.authSignIn),
           ),
         ],

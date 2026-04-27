@@ -34,14 +34,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.initState();
     _filter = DeviceFilterModel(brandId: widget.initialBrandId);
     _scrollController.addListener(_onScroll);
+    _queryController.addListener(_onQueryChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _runSearch());
   }
 
   @override
   void dispose() {
+    _queryController.removeListener(_onQueryChanged);
     _queryController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _onQueryChanged() {
+    setState(() {});
+  }
+
+  Future<void> _clearQuery() async {
+    if (_queryController.text.isEmpty) return;
+    _queryController.clear();
+    await _runSearch();
   }
 
   void _onScroll() {
@@ -54,23 +66,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Future<void> _runSearch() async {
     setState(() {
-      _filter = DeviceFilterModel(
-        query: _queryController.text.trim().isEmpty
-            ? null
-            : _queryController.text.trim(),
-        brandId: _filter.brandId,
-        categoryId: _filter.categoryId,
-        conditionId: _filter.conditionId,
-        status: _filter.status,
-        minPrice: _filter.minPrice,
-        maxPrice: _filter.maxPrice,
-        ram: _filter.ram,
-        storage: _filter.storage,
-        processor: _filter.processor,
-        sortBy: _filter.sortBy,
-        page: 1,
-        limit: _filter.limit,
-      );
+      _filter = DeviceFilterModel(query: _queryController.text.trim().isEmpty ? null : _queryController.text.trim(), brandId: _filter.brandId, categoryId: _filter.categoryId, conditionId: _filter.conditionId, status: _filter.status, minPrice: _filter.minPrice, maxPrice: _filter.maxPrice, ram: _filter.ram, storage: _filter.storage, processor: _filter.processor, sortBy: _filter.sortBy, page: 1, limit: _filter.limit);
       _results.clear();
       _hasMore = true;
       _error = null;
@@ -115,144 +111,116 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final l10n = AppLocalizations.of(context);
     final filterCount = _filter.activeFilterCount;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.searchTitle),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _queryController,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _runSearch(),
-                    decoration: InputDecoration(
-                      hintText: l10n.searchHint,
-                      prefixIcon: const Icon(Icons.search),
-                      isDense: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide.none,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _queryController,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _runSearch(),
+                      decoration: InputDecoration(
+                        hintText: l10n.searchHint,
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _queryController.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.close),
+                                tooltip: l10n.searchClear,
+                                onPressed: _clearQuery,
+                              ),
+                        isDense: true,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                        filled: true,
+                        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                       ),
-                      filled: true,
-                      fillColor:
-                          Theme.of(context).colorScheme.surfaceContainerHighest,
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    IconButton.filledTonal(
-                      icon: const Icon(Icons.tune),
-                      tooltip: l10n.searchFilters,
-                      onPressed: _openFilters,
-                    ),
-                    if (filterCount > 0)
-                      Positioned(
-                        right: -2,
-                        top: -2,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 18,
-                            minHeight: 18,
-                          ),
-                          child: Text(
-                            '$filterCount',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onPrimary,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
+                  const SizedBox(width: 8),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      IconButton.filledTonal(icon: const Icon(Icons.tune), tooltip: l10n.searchFilters, onPressed: _openFilters),
+                      if (filterCount > 0)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle),
+                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                            child: Text(
+                              '$filterCount',
+                              style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 10, fontWeight: FontWeight.bold),
+                              textAlign: TextAlign.center,
                             ),
-                            textAlign: TextAlign.center,
                           ),
                         ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (filterCount > 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.searchActiveFilters(filterCount),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          const SizedBox(height: 4),
-          Expanded(child: _buildResults(l10n)),
-        ],
+            if (filterCount > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(l10n.searchActiveFilters(filterCount), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline)),
+                ),
+              ),
+            const SizedBox(height: 4),
+            Expanded(child: _buildResults(l10n)),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildResults(AppLocalizations l10n) {
     if (!_hasSearched && _results.isEmpty) {
-      return _CenterInfo(
-        icon: Icons.search,
-        message: l10n.searchPrompt,
-      );
+      return _CenterInfo(icon: Icons.search, message: l10n.searchPrompt);
     }
     if (_results.isEmpty && _loading) {
       return const Center(child: CircularProgressIndicator());
     }
     if (_results.isEmpty && _error != null) {
-      return _CenterInfo(
-        icon: Icons.error_outline,
-        message: _error.toString(),
-        actionLabel: l10n.retry,
-        onAction: _runSearch,
-      );
+      return _CenterInfo(icon: Icons.error_outline, message: _error.toString(), actionLabel: l10n.retry, onAction: _runSearch);
     }
     if (_results.isEmpty) {
-      return _CenterInfo(
-        icon: Icons.inbox_outlined,
-        message: l10n.searchEmpty,
-      );
+      return _CenterInfo(icon: Icons.inbox_outlined, message: l10n.searchEmpty);
     }
-    return ListView.builder(
+    return CustomScrollView(
       controller: _scrollController,
-      itemCount: _results.length + (_hasMore ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index >= _results.length) {
-          return const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-        final device = _results[index];
-        return DeviceCard(
-          device: device,
-          onTap: () => context.push('/devices/${device.id}'),
-        );
-      },
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.55),
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final device = _results[index];
+              return DeviceCard(device: device, onTap: () => context.push('/devices/${device.id}'));
+            }, childCount: _results.length),
+          ),
+        ),
+        if (_hasMore)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ),
+      ],
     );
   }
 }
 
 class _CenterInfo extends StatelessWidget {
-  const _CenterInfo({
-    required this.icon,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
+  const _CenterInfo({required this.icon, required this.message, this.actionLabel, this.onAction});
 
   final IconData icon;
   final String message;
@@ -270,10 +238,7 @@ class _CenterInfo extends StatelessWidget {
             Icon(icon, size: 48),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
+            if (actionLabel != null && onAction != null) ...[const SizedBox(height: 16), FilledButton(onPressed: onAction, child: Text(actionLabel!))],
           ],
         ),
       ),

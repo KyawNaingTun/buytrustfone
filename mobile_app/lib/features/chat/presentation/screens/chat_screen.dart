@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -36,19 +37,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _send() async {
-    final text = _composerController.text.trim();
+    await _sendText(_composerController.text);
+  }
+
+  Future<void> _sendText(String raw) async {
+    final text = raw.trim();
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
-    final result = await ref
-        .read(chatRepositoryProvider)
-        .sendMessage(conversationId: widget.conversationId, content: text);
+    final result = await ref.read(chatRepositoryProvider).sendMessage(conversationId: widget.conversationId, content: text);
     if (!mounted) return;
-    result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
-      (_) => _composerController.clear(),
-    );
+    result.fold((failure) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failure.message))), (_) => _composerController.clear());
     setState(() => _sending = false);
   }
 
@@ -60,60 +58,32 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         title: Text(l10n.chatRequestSafeTradingConfirmTitle),
         content: Text(l10n.chatRequestSafeTradingConfirmBody),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.chatRequestSafeTradingConfirmAction),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.chatRequestSafeTradingConfirmAction)),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
 
     setState(() => _requestingSafeTrading = true);
-    final result = await ref
-        .read(safeTradingRepositoryProvider)
-        .createRequest(
-          conversationId: conversation.id,
-          sellerId: conversation.sellerId,
-        );
+    final result = await ref.read(safeTradingRepositoryProvider).createRequest(conversationId: conversation.id, sellerId: conversation.sellerId);
     if (!mounted) return;
     setState(() => _requestingSafeTrading = false);
 
     final messenger = ScaffoldMessenger.of(context);
-    result.fold(
-      (failure) => messenger.showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
-      (_) => messenger.showSnackBar(
-        SnackBar(content: Text(l10n.chatRequestSafeTradingSuccess)),
-      ),
-    );
+    result.fold((failure) => messenger.showSnackBar(SnackBar(content: Text(failure.message))), (_) => messenger.showSnackBar(SnackBar(content: Text(l10n.chatRequestSafeTradingSuccess))));
   }
 
   void _scrollToBottom() {
     if (!_scrollController.hasClients) return;
-    _scrollController.animateTo(
-      _scrollController.position.maxScrollExtent,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-    );
+    _scrollController.animateTo(_scrollController.position.maxScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
   }
 
   @override
   Widget build(BuildContext context) {
-    final conversationAsync = ref.watch(
-      conversationProvider(widget.conversationId),
-    );
-    final participantsAsync = ref.watch(
-      conversationParticipantsProvider(widget.conversationId),
-    );
-    final messagesAsync = ref.watch(
-      messagesStreamProvider(widget.conversationId),
-    );
+    final conversationAsync = ref.watch(conversationProvider(widget.conversationId));
+    final participantsAsync = ref.watch(conversationParticipantsProvider(widget.conversationId));
+    final messagesAsync = ref.watch(messagesStreamProvider(widget.conversationId));
     final l10n = AppLocalizations.of(context);
     final currentUserId = ref.watch(currentUserProvider)?.id;
 
@@ -123,97 +93,61 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
 
     final ConversationModel? conversation = conversationAsync.value;
-    final List<ConversationParticipantModel> participants =
-        participantsAsync.value ?? const [];
+    final List<ConversationParticipantModel> participants = participantsAsync.value ?? const [];
     final isGroup = conversation?.isGroupChat ?? false;
 
-    final existingSafeTradingRequest = ref
-        .watch(safeTradingRequestForConversationProvider(widget.conversationId))
-        .value;
-    final isBuyerOrSeller = conversation != null &&
-        currentUserId != null &&
-        (currentUserId == conversation.buyerId ||
-            currentUserId == conversation.sellerId);
-    final canRequestSafeTrading = conversation != null &&
-        isBuyerOrSeller &&
-        !isGroup &&
-        existingSafeTradingRequest == null;
+    final isShowQuickReplies = messagesAsync.maybeWhen(data: (messages) => messages.length < 2, orElse: () => false);
+
+    final existingSafeTradingRequest = ref.watch(safeTradingRequestForConversationProvider(widget.conversationId)).value;
+    final isBuyerOrSeller = conversation != null && currentUserId != null && (currentUserId == conversation.buyerId || currentUserId == conversation.sellerId);
+    final canRequestSafeTrading = conversation != null && isBuyerOrSeller && !isGroup && existingSafeTradingRequest == null;
 
     return Scaffold(
       appBar: AppBar(
-        title: _ChatAppBarTitle(
-          conversation: conversation,
-          participants: participants,
-          currentUserId: currentUserId,
-          l10n: l10n,
-        ),
+        title: _ChatAppBarTitle(conversation: conversation, participants: participants, currentUserId: currentUserId, l10n: l10n),
+        actions: [
+          if (conversation?.deviceId != null)
+            IconButton(
+              icon: const Icon(Icons.smartphone_outlined),
+              tooltip: l10n.chatViewDevice,
+              onPressed: () => context.push('/devices/${conversation!.deviceId}'),
+            ),
+        ],
       ),
       body: Column(
         children: [
-          if (canRequestSafeTrading)
-            _RequestSafeTradingBanner(
-              loading: _requestingSafeTrading,
-              onPressed: () => _requestSafeTrading(conversation),
-              l10n: l10n,
-            ),
+          if (canRequestSafeTrading) _RequestSafeTradingBanner(loading: _requestingSafeTrading, onPressed: () => _requestSafeTrading(conversation), l10n: l10n),
           if (isGroup) _GroupHeader(participants: participants, l10n: l10n),
           Expanded(
             child: messagesAsync.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
-              error: (err, _) => _ErrorView(
-                message: err is AppException
-                    ? err.message
-                    : err.toString(),
-                onRetry: () => ref.invalidate(
-                  messagesStreamProvider(widget.conversationId),
-                ),
-              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, _) => _ErrorView(message: err is AppException ? err.message : err.toString(), onRetry: () => ref.invalidate(messagesStreamProvider(widget.conversationId))),
               data: (messages) {
                 if (messages.isEmpty) {
                   return Center(child: Text(l10n.chatEmpty));
                 }
                 return ListView.builder(
                   controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final message = messages[index];
                     final isOwn = message.senderId == currentUserId;
-                    final participant = _findParticipant(
-                      participants,
-                      message.senderId,
-                    );
-                    return _MessageBubble(
-                      message: message,
-                      participant: participant,
-                      isOwn: isOwn,
-                      showRoleBadge: isGroup,
-                      l10n: l10n,
-                    );
+                    final participant = _findParticipant(participants, message.senderId);
+                    return _MessageBubble(message: message, participant: participant, isOwn: isOwn, showRoleBadge: isGroup, l10n: l10n);
                   },
                 );
               },
             ),
           ),
-          _Composer(
-            controller: _composerController,
-            enabled: !_sending,
-            onSend: _send,
-            l10n: l10n,
-          ),
+          if (isShowQuickReplies) _QuickReplies(replies: [l10n.chatQuickReplyGreeting, l10n.chatQuickReplyStillAvailable], enabled: !_sending, onTap: _sendText),
+          _Composer(controller: _composerController, enabled: !_sending, onSend: _send, l10n: l10n),
         ],
       ),
     );
   }
 
-  ConversationParticipantModel? _findParticipant(
-    List<ConversationParticipantModel> participants,
-    String userId,
-  ) {
+  ConversationParticipantModel? _findParticipant(List<ConversationParticipantModel> participants, String userId) {
     for (final p in participants) {
       if (p.userId == userId) return p;
     }
@@ -222,12 +156,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _ChatAppBarTitle extends ConsumerWidget {
-  const _ChatAppBarTitle({
-    required this.conversation,
-    required this.participants,
-    required this.currentUserId,
-    required this.l10n,
-  });
+  const _ChatAppBarTitle({required this.conversation, required this.participants, required this.currentUserId, required this.l10n});
 
   final ConversationModel? conversation;
   final List<ConversationParticipantModel> participants;
@@ -240,12 +169,7 @@ class _ChatAppBarTitle extends ConsumerWidget {
 
     final otherName = _otherParticipantName();
     final deviceId = conversation?.deviceId;
-    final deviceTitle = deviceId == null
-        ? null
-        : ref.watch(deviceDetailProvider(deviceId)).maybeWhen(
-              data: (device) => device.title,
-              orElse: () => null,
-            );
+    final deviceTitle = deviceId == null ? null : ref.watch(deviceDetailProvider(deviceId)).maybeWhen(data: (device) => device.title, orElse: () => null);
 
     final primary = otherName ?? l10n.chatTitle;
     final subtitle = deviceTitle;
@@ -258,18 +182,12 @@ class _ChatAppBarTitle extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          primary,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        Text(primary, maxLines: 1, overflow: TextOverflow.ellipsis),
         Text(
           subtitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -280,19 +198,12 @@ class _ChatAppBarTitle extends ConsumerWidget {
     final others = participants.where((p) => p.userId != currentUserId).toList();
     if (others.isEmpty) return null;
     if (others.length == 1) return others.first.user?.name;
-    return others
-        .map((p) => p.user?.name)
-        .whereType<String>()
-        .join(', ');
+    return others.map((p) => p.user?.name).whereType<String>().join(', ');
   }
 }
 
 class _RequestSafeTradingBanner extends StatelessWidget {
-  const _RequestSafeTradingBanner({
-    required this.loading,
-    required this.onPressed,
-    required this.l10n,
-  });
+  const _RequestSafeTradingBanner({required this.loading, required this.onPressed, required this.l10n});
 
   final bool loading;
   final VoidCallback onPressed;
@@ -307,11 +218,7 @@ class _RequestSafeTradingBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(
           children: [
-            Icon(
-              Icons.shield_outlined,
-              size: 22,
-              color: theme.colorScheme.primary,
-            ),
+            Icon(Icons.shield_outlined, size: 22, color: theme.colorScheme.primary),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -319,30 +226,16 @@ class _RequestSafeTradingBanner extends StatelessWidget {
                 children: [
                   Text(
                     l10n.chatRequestSafeTrading,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurface,
-                    ),
+                    style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface),
                   ),
-                  Text(
-                    l10n.chatRequestSafeTradingSubtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+                  Text(l10n.chatRequestSafeTradingSubtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             FilledButton.tonal(
               onPressed: loading ? null : onPressed,
-              child: loading
-                  ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.chatRequestSafeTradingConfirmAction),
+              child: loading ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.chatRequestSafeTradingConfirmAction),
             ),
           ],
         ),
@@ -368,18 +261,11 @@ class _GroupHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.shield_outlined,
-                  size: 18,
-                  color: theme.colorScheme.primary,
-                ),
+                Icon(Icons.shield_outlined, size: 18, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   l10n.chatSafeTradingActive,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -416,11 +302,7 @@ class _ParticipantAvatar extends StatelessWidget {
       width: 64,
       child: Column(
         children: [
-          _Avatar(
-            url: participant.user?.avatarUrl,
-            name: name,
-            size: 36,
-          ),
+          _Avatar(url: participant.user?.avatarUrl, name: name, size: 36),
           const SizedBox(height: 4),
           _RoleBadge(role: participant.role, l10n: l10n, dense: true),
         ],
@@ -446,11 +328,7 @@ class _Avatar extends StatelessWidget {
         backgroundColor: theme.colorScheme.secondaryContainer,
         child: Text(
           initial,
-          style: TextStyle(
-            color: theme.colorScheme.onSecondaryContainer,
-            fontWeight: FontWeight.bold,
-            fontSize: size * 0.42,
-          ),
+          style: TextStyle(color: theme.colorScheme.onSecondaryContainer, fontWeight: FontWeight.bold, fontSize: size * 0.42),
         ),
       );
     }
@@ -460,26 +338,15 @@ class _Avatar extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        placeholder: (_, _) => Container(
-          width: size,
-          height: size,
-          color: Colors.black12,
-        ),
-        errorWidget: (_, _, _) => CircleAvatar(
-          radius: size / 2,
-          child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
-        ),
+        placeholder: (_, _) => Container(width: size, height: size, color: Colors.black12),
+        errorWidget: (_, _, _) => CircleAvatar(radius: size / 2, child: Text(name.isEmpty ? '?' : name[0].toUpperCase())),
       ),
     );
   }
 }
 
 class _RoleBadge extends StatelessWidget {
-  const _RoleBadge({
-    required this.role,
-    required this.l10n,
-    this.dense = false,
-  });
+  const _RoleBadge({required this.role, required this.l10n, this.dense = false});
 
   final ParticipantRole role;
   final AppLocalizations l10n;
@@ -493,10 +360,7 @@ class _RoleBadge extends StatelessWidget {
       ParticipantRole.admin => (Colors.deepPurple, l10n.chatRoleAdmin),
     };
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: dense ? 6 : 8,
-        vertical: dense ? 1 : 2,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 8, vertical: dense ? 1 : 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(10),
@@ -504,25 +368,14 @@ class _RoleBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: color,
-          fontSize: dense ? 9 : 10,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-        ),
+        style: TextStyle(color: color, fontSize: dense ? 9 : 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
       ),
     );
   }
 }
 
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({
-    required this.message,
-    required this.participant,
-    required this.isOwn,
-    required this.showRoleBadge,
-    required this.l10n,
-  });
+  const _MessageBubble({required this.message, required this.participant, required this.isOwn, required this.showRoleBadge, required this.l10n});
 
   final MessageModel message;
   final ConversationParticipantModel? participant;
@@ -537,90 +390,60 @@ class _MessageBubble extends StatelessWidget {
     final bubbleColor = isOwn
         ? theme.colorScheme.primaryContainer
         : isAdmin
-            ? theme.colorScheme.tertiaryContainer
-            : theme.colorScheme.surfaceContainerHighest;
+        ? theme.colorScheme.tertiaryContainer
+        : theme.colorScheme.surfaceContainerHighest;
     final textColor = isOwn
         ? theme.colorScheme.onPrimaryContainer
         : isAdmin
-            ? theme.colorScheme.onTertiaryContainer
-            : theme.colorScheme.onSurface;
+        ? theme.colorScheme.onTertiaryContainer
+        : theme.colorScheme.onSurface;
 
-    final displayName = isOwn
-        ? l10n.chatYou
-        : (participant?.user?.name ?? '—');
-    final timestamp = DateFormat.jm(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(message.createdAt.toLocal());
+    final displayName = isOwn ? l10n.chatYou : (participant?.user?.name ?? '—');
+    final timestamp = DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(message.createdAt.toLocal());
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: isOwn
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
+        mainAxisAlignment: isOwn ? MainAxisAlignment.end : MainAxisAlignment.start,
         children: [
-          if (!isOwn) ...[
-            _Avatar(
-              url: participant?.user?.avatarUrl,
-              name: participant?.user?.name ?? '—',
-            ),
-            const SizedBox(width: 8),
-          ],
+          if (!isOwn) ...[_Avatar(url: participant?.user?.avatarUrl, name: participant?.user?.name ?? '—'), const SizedBox(width: 8)],
           Flexible(
             child: Column(
-              crossAxisAlignment: isOwn
-                  ? CrossAxisAlignment.end
-                  : CrossAxisAlignment.start,
+              crossAxisAlignment: isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      displayName,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (showRoleBadge && participant != null) ...[
-                      const SizedBox(width: 6),
-                      _RoleBadge(role: participant!.role, l10n: l10n),
-                    ],
+                    Text(displayName, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
+                    if (showRoleBadge && participant != null) ...[const SizedBox(width: 6), _RoleBadge(role: participant!.role, l10n: l10n)],
                   ],
                 ),
                 const SizedBox(height: 2),
-                Container(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width * 0.72,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: bubbleColor,
-                    borderRadius: BorderRadius.circular(14),
-                    border: isAdmin
-                        ? Border.all(
-                            color: Colors.deepPurple.withValues(alpha: 0.4),
-                            width: 1,
-                          )
-                        : null,
-                  ),
-                  child: Text(
-                    message.content,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: textColor,
-                    ),
-                  ),
+                Column(
+                  crossAxisAlignment: isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  children: [
+                    if (message.hasImage)
+                      _MessageImage(
+                        url: message.imageUrl!,
+                        maxWidth: MediaQuery.of(context).size.width * 0.72,
+                      ),
+                    if (message.hasImage && message.hasText) const SizedBox(height: 4),
+                    if (message.hasText)
+                      Container(
+                        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: bubbleColor,
+                          borderRadius: BorderRadius.circular(14),
+                          border: isAdmin ? Border.all(color: Colors.deepPurple.withValues(alpha: 0.4), width: 1) : null,
+                        ),
+                        child: Text(message.content!, style: theme.textTheme.bodyMedium?.copyWith(color: textColor)),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  timestamp,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.outline,
-                  ),
-                ),
+                Text(timestamp, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
               ],
             ),
           ),
@@ -630,13 +453,125 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
+class _MessageImage extends StatelessWidget {
+  const _MessageImage({required this.url, required this.maxWidth});
+
+  final String url;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _openFullScreen(context),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: 280),
+          child: CachedNetworkImage(
+            imageUrl: url,
+            fit: BoxFit.cover,
+            placeholder: (_, _) => Container(
+              width: maxWidth,
+              height: 180,
+              color: Colors.black12,
+              alignment: Alignment.center,
+              child: const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+            errorWidget: (_, _, _) => Container(
+              width: maxWidth,
+              height: 180,
+              color: Colors.black12,
+              alignment: Alignment.center,
+              child: const Icon(Icons.broken_image_outlined),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openFullScreen(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => _ImageViewerScreen(url: url),
+      ),
+    );
+  }
+}
+
+class _ImageViewerScreen extends StatelessWidget {
+  const _ImageViewerScreen({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+      ),
+      body: Center(
+        child: InteractiveViewer(
+          child: CachedNetworkImage(
+            imageUrl: url,
+            fit: BoxFit.contain,
+            placeholder: (_, _) => const CircularProgressIndicator(),
+            errorWidget: (_, _, _) =>
+                const Icon(Icons.broken_image_outlined, color: Colors.white),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickReplies extends StatelessWidget {
+  const _QuickReplies({required this.replies, required this.enabled, required this.onTap});
+
+  final List<String> replies;
+  final bool enabled;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final reply in replies) ...[
+              ActionChip(
+                label: Text(reply),
+                onPressed: enabled ? () => onTap(reply) : null,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(color: theme.colorScheme.outlineVariant),
+                ),
+                backgroundColor: theme.colorScheme.primary,
+                labelStyle: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.surface, fontWeight: FontWeight.w500),
+                visualDensity: VisualDensity.compact,
+              ),
+              const SizedBox(width: 8),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Composer extends StatelessWidget {
-  const _Composer({
-    required this.controller,
-    required this.enabled,
-    required this.onSend,
-    required this.l10n,
-  });
+  const _Composer({required this.controller, required this.enabled, required this.onSend, required this.l10n});
 
   final TextEditingController controller;
   final bool enabled;
@@ -651,9 +586,7 @@ class _Composer extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
-          border: Border(
-            top: BorderSide(color: theme.dividerColor, width: 0.5),
-          ),
+          border: Border(top: BorderSide(color: theme.dividerColor, width: 0.5)),
         ),
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         child: Row(
@@ -669,29 +602,17 @@ class _Composer extends StatelessWidget {
                 textInputAction: TextInputAction.newline,
                 decoration: InputDecoration(
                   hintText: l10n.chatMessageHint,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide.none,
-                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
                   filled: true,
                   fillColor: theme.colorScheme.surfaceContainerHighest,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             IconButton.filled(
               onPressed: enabled ? onSend : null,
-              icon: enabled
-                  ? const Icon(Icons.send)
-                  : const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+              icon: enabled ? const Icon(Icons.send) : const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)),
               tooltip: l10n.chatSend,
             ),
           ],

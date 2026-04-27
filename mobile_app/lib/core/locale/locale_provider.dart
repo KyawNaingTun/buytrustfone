@@ -5,10 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _prefsKey = 'app_locale';
 
-const supportedAppLocales = <Locale>[
-  Locale('en'),
-  Locale('my'),
-];
+const supportedAppLocales = <Locale>[Locale('en'), Locale('my')];
 
 class LocaleNotifier extends Notifier<Locale?> {
   SharedPreferences? _prefs;
@@ -50,10 +47,8 @@ class LocaleNotifier extends Notifier<Locale?> {
   }
 }
 
-final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(
-  LocaleNotifier.new,
-);
+final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(LocaleNotifier.new);
 
 final langProvider = Provider<String>((ref) {
-  return ref.watch(localeProvider)?.languageCode ?? 'en';
+  return ref.watch(localeProvider)?.languageCode ?? 'my';
 });

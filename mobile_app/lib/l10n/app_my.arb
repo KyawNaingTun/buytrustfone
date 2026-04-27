@@ -16,7 +16,7 @@
   "refresh": "ပြန်လည်ရယူရန်",
   "or": "သို့မဟုတ်",
 
-  "authSignIn": "ဝင်ရောက်ရန်",
+  "authSignIn": "အကောင့်ဝင်ရန်",
   "authSignUp": "အကောင့်ဖွင့်ရန်",
   "authCreateAccount": "အကောင့်သစ်ဖွင့်ရန်",
   "authResetPassword": "စကားဝှက် ပြန်လည်သတ်မှတ်ရန်",
@@ -28,8 +28,8 @@
   "authNameRequired": "အမည်လိုအပ်သည်",
   "authPasswordMinLength": "အနည်းဆုံး စာလုံး ၈ လုံး",
   "authForgotPassword": "စကားဝှက် မေ့နေပါသလား။",
-  "authContinueWithGoogle": "Google ဖြင့် ဆက်လက်ရန်",
-  "authContinueWithFacebook": "Facebook ဖြင့် ဆက်လက်ရန်",
+  "authContinueWithGoogle": "Google ဖြင့် အကောင့်ဝင်ရန်",
+  "authContinueWithFacebook": "Facebook ဖြင့် အကောင့်ဝင်ရန်",
   "authNoAccountPrompt": "အကောင့်မရှိသေးပါသလား။",
   "authHasAccountPrompt": "အကောင့်ရှိပြီးသားလား။",
   "authCheckEmailToConfirm": "အကောင့်အတည်ပြုရန် အီးမေးလ်ကိုစစ်ဆေးပါ။",
@@ -45,7 +45,7 @@
   "authOtpRequired": "အတည်ပြုကုဒ် လိုအပ်သည်",
   "authOtpInvalid": "ကုဒ် ၆ လုံးထည့်ပါ",
   "authVerify": "အတည်ပြုရန်",
-  "authVerifyAndSignIn": "အတည်ပြုပြီး ဝင်ရောက်ရန်",
+  "authVerifyAndSignIn": "အတည်ပြုပြီး အကောင့်ဝင်ရန်",
   "authVerifyAndCreate": "အတည်ပြုပြီး အကောင့်ဖွင့်ရန်",
   "authResendOtp": "ကုဒ်ပြန်ပို့ရန်",
   "authResendOtpIn": "ကုဒ်ပြန်ပို့ရန် {seconds} စက္ကန့်",
@@ -53,14 +53,23 @@
   "authChangePhone": "ဖုန်းနံပါတ် ပြောင်းရန်",
   "authOtpSentTo": "{phone} သို့ ၆ လုံးကုဒ် ပေးပို့ပြီးပါပြီ",
   "@authOtpSentTo": {"placeholders": {"phone": {"type": "String"}}},
-  "authPhoneSignInTitle": "ဖုန်းနံပါတ်ဖြင့် ဝင်ရောက်ရန်",
+  "authPhoneSignInTitle": "ဖုန်းနံပါတ်ဖြင့် အကောင့်ဝင်ရန်",
   "authPhoneSignUpTitle": "အကောင့်ဖွင့်ရန်",
   "authMoreOptions": "နောက်ထပ် ဝင်ရောက်နည်းများ",
   "authUseEmailInstead": "အီးမေးလ်ဖြင့်အစား",
   "authUsePhoneInstead": "ဖုန်းနံပါတ်ဖြင့်အစား",
-  "authContinueWithEmail": "အီးမေးလ်ဖြင့် ဆက်လက်ရန်",
-  "authEmailSignInTitle": "အီးမေးလ်ဖြင့် ဝင်ရောက်ရန်",
+  "authContinueWithEmail": "အီးမေးလ်ဖြင့် အကောင့်ဝင်ရန်",
+  "authEmailSignInTitle": "အီးမေးလ်ဖြင့် အကောင့်ဝင်ရန်",
   "authEmailSignUpTitle": "အီးမေးလ်ဖြင့် အကောင့်ဖွင့်ရန်",
+  "authPromptTitle": "ဆက်လုပ်ဆောင်ရန် အကောင့်ဝင်ပါ",
+  "authPromptLater": "နောက်မှ",
+  "authPromptToContact": "ရောင်းသူနှင့် စကားပြောရန် အကောင့်ဝင်ပါ။",
+  "authPromptToFavorite": "နှစ်သက်ရာ ဖုန်းများကို သိမ်းရန် အကောင့်ဝင်ပါ။",
+  "authPromptToSell": "ဖုန်းကို ရောင်းရန် အကောင့်ဝင်ပါ။",
+  "authPromptToMessage": "သင့်စကားပြောခန်းများ ကြည့်ရန် အကောင့်ဝင်ပါ။",
+  "authPromptToProfile": "ပရိုဖိုင်ကို ကြည့်ပြီး ပြင်ဆင်ရန် အကောင့်ဝင်ပါ။",
+  "authPromptToSaved": "သိမ်းထားသော ဖုန်းများ ကြည့်ရန် အကောင့်ဝင်ပါ။",
+  "authPromptToMyListings": "သင့်အရောင်းစာရင်းများ ကြည့်ရန် အကောင့်ဝင်ပါ။",
 
   "feedTitle": "ဈေးကွက်",
   "feedSell": "ရောင်းမည်",
@@ -181,8 +190,38 @@
   "chatRequestSafeTradingConfirmBody": "အက်ဒ်မင်တစ်ဦး ဤစကားပြောခန်းထဲ ဝင်လာပြီး ငွေပေးချေမှုနှင့် ပစ္စည်းပို့ဆောင်မှုကို စစ်ဆေးပေးပါမည်။ ဆက်လက်လုပ်ဆောင်မည်လား?",
   "chatRequestSafeTradingConfirmAction": "တောင်းဆိုမည်",
   "chatRequestSafeTradingSuccess": "ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ပို့ပြီးပါပြီ။ အက်ဒ်မင်မှ မကြာမီ စစ်ဆေးပေးပါမည်။",
+  "chatQuickReplyGreeting": "မင်္ဂလာပါ",
+  "chatQuickReplyStillAvailable": "ဒီပစ္စည်းလေးရှိသေးလား",
+  "chatViewDevice": "ပစ္စည်းအသေးစိတ် ကြည့်ရန်",
 
   "profileTitle": "ပရိုဖိုင်",
+  "profileMyAccount": "ကျွန်ုပ်၏ အကောင့်",
+  "profileViewProfile": "ပရိုဖိုင်ကြည့်ရန်",
+  "profileEditProfile": "ပရိုဖိုင် ပြင်ရန်",
+  "profileSettings": "ဆက်တင်များ",
+  "profileSelling": "ရောင်းနေသော",
+  "profileBuying": "ဝယ်ယူမှု",
+  "profileMyListings": "ကျွန်ုပ်၏ အရောင်းစာရင်း",
+  "profileMyLikes": "သိမ်းထားသော",
+  "profileNotVerified": "အတည်မပြုရသေး",
+  "profileVerified": "အတည်ပြုပြီး",
+  "profileNoRatingsShort": "၀.၀ (သုံးသပ်ချက် ၀ ခု)",
+  "profileListingsCount": "{count, plural, other{ဖုန်းစာရင်း {count} ခု}}",
+  "@profileListingsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileLikesCount": "{count, plural, other{သိမ်းထား {count} ခု}}",
+  "@profileLikesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileGuestTitle": "အကောင့်ဝင်ပါ",
+  "profileGuestSubtitle": "သိမ်းရန်၊ ရောင်းသူနှင့် စကားပြောရန်၊ နှင့် ကိုယ်ပိုင်ဖုန်း ရောင်းရန်။",
+  "profileSectionPreferences": "ရွေးချယ်မှုများ",
+  "profileSectionAccount": "အကောင့်",
   "profileCity": "မြို့",
   "profileState": "ပြည်နယ် / တိုင်း",
   "profileCountry": "နိုင်ငံ",
@@ -251,6 +290,8 @@
   "chatListEmpty": "စကားပြောခန်း မရှိသေးပါ။",
   "chatListUnknownUser": "အမည်မသိ",
   "chatListNoMessagesYet": "စာမရှိသေးပါ။",
+  "chatListGroupTag": "အုပ်စု",
+  "chatListGroupTitle": "အုပ်စုစကားပြောခန်း",
 
   "savedTitle": "သိမ်းထားသော",
   "savedEmpty": "သိမ်းထားသော ပစ္စည်း မရှိသေးပါ။",
@@ -259,6 +300,13 @@
   "feedFeaturedTitle": "ထူးခြားသော ဖုန်းများ",
   "feedFeaturedSubtitle": "ရွေးချယ်ထားသော ဖုန်းစာရင်းများ။",
   "feedFeaturedEmpty": "ထူးခြားသော ဖုန်း မရှိသေးပါ။",
+  "currencyUnit": "{price} ကျပ်",
+  "@currencyUnit": {
+    "placeholders": {
+      "price": {"type": "String"}
+    }
+  },
+
   "feedSaveTooltip": "သိမ်းမည်",
   "feedUnsaveTooltip": "ဖျက်မည်",
   "feedCertifiedBadge": "စစ်ဆေးပြီး",

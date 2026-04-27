@@ -89,7 +89,9 @@ export default async function SafeTradingDetailPage({
   if (conversationId) {
     const { data: msgs, error: msgErr } = await supabase
       .from(Tables.messages)
-      .select('id, conversation_id, sender_id, content, created_at, is_flagged')
+      .select(
+        'id, conversation_id, sender_id, content, image_url, created_at, is_flagged',
+      )
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: true })
       .returns<MessageRow[]>()

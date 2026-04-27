@@ -103,7 +103,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             name: _verifyingName,
           );
       if (!mounted) return;
-      context.go('/devices');
+      _onAuthSuccess();
     } on AppException catch (e) {
       _showError(e.message);
     } finally {
@@ -140,7 +140,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           );
       if (!mounted) return;
       if (response.session != null) {
-        context.go('/devices');
+        _onAuthSuccess();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -159,6 +159,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void _showError(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _onAuthSuccess() {
+    if (!mounted) return;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
   }
 
   @override

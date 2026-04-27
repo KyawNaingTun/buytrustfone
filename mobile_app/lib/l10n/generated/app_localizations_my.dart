@@ -45,7 +45,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get or => 'သို့မဟုတ်';
 
   @override
-  String get authSignIn => 'ဝင်ရောက်ရန်';
+  String get authSignIn => 'အကောင့်ဝင်ရန်';
 
   @override
   String get authSignUp => 'အကောင့်ဖွင့်ရန်';
@@ -81,10 +81,10 @@ class AppLocalizationsMy extends AppLocalizations {
   String get authForgotPassword => 'စကားဝှက် မေ့နေပါသလား။';
 
   @override
-  String get authContinueWithGoogle => 'Google ဖြင့် ဆက်လက်ရန်';
+  String get authContinueWithGoogle => 'Google ဖြင့် အကောင့်ဝင်ရန်';
 
   @override
-  String get authContinueWithFacebook => 'Facebook ဖြင့် ဆက်လက်ရန်';
+  String get authContinueWithFacebook => 'Facebook ဖြင့် အကောင့်ဝင်ရန်';
 
   @override
   String get authNoAccountPrompt => 'အကောင့်မရှိသေးပါသလား။';
@@ -136,7 +136,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get authVerify => 'အတည်ပြုရန်';
 
   @override
-  String get authVerifyAndSignIn => 'အတည်ပြုပြီး ဝင်ရောက်ရန်';
+  String get authVerifyAndSignIn => 'အတည်ပြုပြီး အကောင့်ဝင်ရန်';
 
   @override
   String get authVerifyAndCreate => 'အတည်ပြုပြီး အကောင့်ဖွင့်ရန်';
@@ -158,7 +158,7 @@ class AppLocalizationsMy extends AppLocalizations {
   }
 
   @override
-  String get authPhoneSignInTitle => 'ဖုန်းနံပါတ်ဖြင့် ဝင်ရောက်ရန်';
+  String get authPhoneSignInTitle => 'ဖုန်းနံပါတ်ဖြင့် အကောင့်ဝင်ရန်';
 
   @override
   String get authPhoneSignUpTitle => 'အကောင့်ဖွင့်ရန်';
@@ -173,13 +173,45 @@ class AppLocalizationsMy extends AppLocalizations {
   String get authUsePhoneInstead => 'ဖုန်းနံပါတ်ဖြင့်အစား';
 
   @override
-  String get authContinueWithEmail => 'အီးမေးလ်ဖြင့် ဆက်လက်ရန်';
+  String get authContinueWithEmail => 'အီးမေးလ်ဖြင့် အကောင့်ဝင်ရန်';
 
   @override
-  String get authEmailSignInTitle => 'အီးမေးလ်ဖြင့် ဝင်ရောက်ရန်';
+  String get authEmailSignInTitle => 'အီးမေးလ်ဖြင့် အကောင့်ဝင်ရန်';
 
   @override
   String get authEmailSignUpTitle => 'အီးမေးလ်ဖြင့် အကောင့်ဖွင့်ရန်';
+
+  @override
+  String get authPromptTitle => 'ဆက်လုပ်ဆောင်ရန် အကောင့်ဝင်ပါ';
+
+  @override
+  String get authPromptLater => 'နောက်မှ';
+
+  @override
+  String get authPromptToContact => 'ရောင်းသူနှင့် စကားပြောရန် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get authPromptToFavorite =>
+      'နှစ်သက်ရာ ဖုန်းများကို သိမ်းရန် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get authPromptToSell => 'ဖုန်းကို ရောင်းရန် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get authPromptToMessage =>
+      'သင့်စကားပြောခန်းများ ကြည့်ရန် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get authPromptToProfile =>
+      'ပရိုဖိုင်ကို ကြည့်ပြီး ပြင်ဆင်ရန် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get authPromptToSaved =>
+      'သိမ်းထားသော ဖုန်းများ ကြည့်ရန် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get authPromptToMyListings =>
+      'သင့်အရောင်းစာရင်းများ ကြည့်ရန် အကောင့်ဝင်ပါ။';
 
   @override
   String get feedTitle => 'ဈေးကွက်';
@@ -500,7 +532,82 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ပို့ပြီးပါပြီ။ အက်ဒ်မင်မှ မကြာမီ စစ်ဆေးပေးပါမည်။';
 
   @override
+  String get chatQuickReplyGreeting => 'မင်္ဂလာပါ';
+
+  @override
+  String get chatQuickReplyStillAvailable => 'ဒီပစ္စည်းလေးရှိသေးလား';
+
+  @override
+  String get chatViewDevice => 'ပစ္စည်းအသေးစိတ် ကြည့်ရန်';
+
+  @override
   String get profileTitle => 'ပရိုဖိုင်';
+
+  @override
+  String get profileMyAccount => 'ကျွန်ုပ်၏ အကောင့်';
+
+  @override
+  String get profileViewProfile => 'ပရိုဖိုင်ကြည့်ရန်';
+
+  @override
+  String get profileEditProfile => 'ပရိုဖိုင် ပြင်ရန်';
+
+  @override
+  String get profileSettings => 'ဆက်တင်များ';
+
+  @override
+  String get profileSelling => 'ရောင်းနေသော';
+
+  @override
+  String get profileBuying => 'ဝယ်ယူမှု';
+
+  @override
+  String get profileMyListings => 'ကျွန်ုပ်၏ အရောင်းစာရင်း';
+
+  @override
+  String get profileMyLikes => 'သိမ်းထားသော';
+
+  @override
+  String get profileNotVerified => 'အတည်မပြုရသေး';
+
+  @override
+  String get profileVerified => 'အတည်ပြုပြီး';
+
+  @override
+  String get profileNoRatingsShort => '၀.၀ (သုံးသပ်ချက် ၀ ခု)';
+
+  @override
+  String profileListingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ဖုန်းစာရင်း $count ခု',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileLikesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'သိမ်းထား $count ခု',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileGuestTitle => 'အကောင့်ဝင်ပါ';
+
+  @override
+  String get profileGuestSubtitle =>
+      'သိမ်းရန်၊ ရောင်းသူနှင့် စကားပြောရန်၊ နှင့် ကိုယ်ပိုင်ဖုန်း ရောင်းရန်။';
+
+  @override
+  String get profileSectionPreferences => 'ရွေးချယ်မှုများ';
+
+  @override
+  String get profileSectionAccount => 'အကောင့်';
 
   @override
   String get profileCity => 'မြို့';
@@ -670,6 +777,12 @@ class AppLocalizationsMy extends AppLocalizations {
   String get chatListNoMessagesYet => 'စာမရှိသေးပါ။';
 
   @override
+  String get chatListGroupTag => 'အုပ်စု';
+
+  @override
+  String get chatListGroupTitle => 'အုပ်စုစကားပြောခန်း';
+
+  @override
   String get savedTitle => 'သိမ်းထားသော';
 
   @override
@@ -687,6 +800,11 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get feedFeaturedEmpty => 'ထူးခြားသော ဖုန်း မရှိသေးပါ။';
+
+  @override
+  String currencyUnit(String price) {
+    return '$price ကျပ်';
+  }
 
   @override
   String get feedSaveTooltip => 'သိမ်းမည်';

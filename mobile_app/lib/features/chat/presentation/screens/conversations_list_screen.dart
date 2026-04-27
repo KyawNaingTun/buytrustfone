@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../domain/models/conversation_summary_model.dart';
 import '../../domain/providers/chat_provider.dart';
 
@@ -96,7 +97,12 @@ class _ConversationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final name = summary.otherUserName ?? l10n.chatListUnknownUser;
+    final isGroup = summary.isGroupChat;
+    final name = isGroup
+        ? (summary.otherUserName?.trim().isNotEmpty == true
+            ? summary.otherUserName!
+            : l10n.chatListGroupTitle)
+        : (summary.otherUserName ?? l10n.chatListUnknownUser);
     final subtitle = summary.lastMessage?.trim().isNotEmpty == true
         ? summary.lastMessage!
         : (summary.deviceTitle ?? l10n.chatListNoMessagesYet);
@@ -104,13 +110,15 @@ class _ConversationTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      leading: _Avatar(
-        imageUrl: summary.otherUserAvatarUrl,
-        fallback: name,
-      ),
+      leading: isGroup
+          ? const _GroupAvatar()
+          : _Avatar(
+              imageUrl: summary.otherUserAvatarUrl,
+              fallback: name,
+            ),
       title: Row(
         children: [
-          Expanded(
+          Flexible(
             child: Text(
               name,
               style: theme.textTheme.titleSmall?.copyWith(
@@ -120,6 +128,11 @@ class _ConversationTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (isGroup) ...[
+            const SizedBox(width: 6),
+            _GroupTag(label: l10n.chatListGroupTag),
+          ],
+          const Spacer(),
           Text(
             _formatTimestamp(context, timestamp),
             style: theme.textTheme.labelSmall?.copyWith(
@@ -163,6 +176,60 @@ class _ConversationTile extends StatelessWidget {
     return isThisYear
         ? DateFormat.MMMd(tag).format(local)
         : DateFormat.yMd(tag).format(local);
+  }
+}
+
+class _GroupAvatar extends StatelessWidget {
+  const _GroupAvatar();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return CircleAvatar(
+      radius: 24,
+      backgroundColor: theme.colorScheme.primaryContainer,
+      child: Icon(
+        Icons.groups,
+        color: theme.colorScheme.onPrimaryContainer,
+        size: 26,
+      ),
+    );
+  }
+}
+
+class _GroupTag extends StatelessWidget {
+  const _GroupTag({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.groups, size: 11, color: color),
+          const SizedBox(width: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: color,
+              letterSpacing: 0.3,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -240,10 +307,13 @@ class _SignInPrompt extends StatelessWidget {
         children: [
           const Icon(Icons.lock_outline, size: 48),
           const SizedBox(height: 12),
-          Text(l10n.myDevicesSignInPrompt),
+          Text(l10n.authPromptToMessage),
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: () => context.push('/auth/login'),
+            onPressed: () => showAuthPromptSheet(
+              context,
+              reason: l10n.authPromptToMessage,
+            ),
             child: Text(l10n.authSignIn),
           ),
         ],

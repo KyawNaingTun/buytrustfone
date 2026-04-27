@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 
-class SavedScreen extends StatelessWidget {
+class SavedScreen extends ConsumerWidget {
   const SavedScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final user = ref.watch(currentUserProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.savedTitle)),
       body: Center(
@@ -17,25 +21,21 @@ class SavedScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.favorite_border,
-                size: 64,
-                color: theme.colorScheme.outline,
-              ),
+              Icon(user == null ? Icons.lock_outline : Icons.favorite_border, size: 48, color: theme.colorScheme.outline),
               const SizedBox(height: 12),
-              Text(
-                l10n.savedEmpty,
-                style: theme.textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.savedEmptyHint,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.outline,
+              Text(user == null ? l10n.authPromptToSaved : l10n.savedEmpty, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              if (user == null)
+                FilledButton(
+                  onPressed: () => showAuthPromptSheet(context, reason: l10n.authPromptToSaved),
+                  child: Text(l10n.authSignIn),
+                )
+              else
+                Text(
+                  l10n.savedEmptyHint,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
-              ),
             ],
           ),
         ),

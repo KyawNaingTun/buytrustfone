@@ -60,7 +60,8 @@ export type MessageRow = {
   id: string
   conversation_id: string | null
   sender_id: string | null
-  content: string
+  content: string | null
+  image_url: string | null
   created_at: string | null
   is_flagged: boolean | null
 }

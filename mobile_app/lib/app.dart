@@ -19,7 +19,9 @@ import 'features/devices/presentation/screens/edit_device_screen.dart';
 import 'features/devices/presentation/screens/my_devices_screen.dart';
 import 'features/notifications/domain/providers/push_notification_provider.dart';
 import 'features/notifications/presentation/widgets/push_notification_banner.dart';
+import 'features/profile/presentation/screens/edit_profile_screen.dart';
 import 'features/profile/presentation/screens/profile_screen.dart';
+import 'features/profile/presentation/screens/settings_screen.dart';
 import 'features/ratings/presentation/screens/post_trade_rating_screen.dart';
 import 'features/saved/presentation/screens/saved_screen.dart';
 import 'features/search/presentation/screens/search_screen.dart';
@@ -41,7 +43,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isLoggedIn = client.auth.currentSession != null;
       final path = state.matchedLocation;
       final isAuthRoute = path.startsWith('/auth');
-      if (!isLoggedIn && !isAuthRoute) return '/auth/login';
       if (isLoggedIn && isAuthRoute) return '/home';
       return null;
     },
@@ -74,6 +75,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: '/profile/edit', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const EditProfileScreen()),
+      GoRoute(path: '/profile/settings', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const SettingsScreen()),
       GoRoute(path: '/devices/create', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const CreateDeviceScreen()),
       GoRoute(
         path: '/devices/:id/edit',

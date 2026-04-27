@@ -61,6 +61,15 @@
   "authContinueWithEmail": "Continue with Email",
   "authEmailSignInTitle": "Sign in with email",
   "authEmailSignUpTitle": "Create account with email",
+  "authPromptTitle": "Sign in to continue",
+  "authPromptLater": "Maybe later",
+  "authPromptToContact": "Sign in to message the seller and start a conversation.",
+  "authPromptToFavorite": "Sign in to save devices to your favorites.",
+  "authPromptToSell": "Sign in to list your device for sale.",
+  "authPromptToMessage": "Sign in to view your messages.",
+  "authPromptToProfile": "Sign in to view and manage your profile.",
+  "authPromptToSaved": "Sign in to see the devices you've saved.",
+  "authPromptToMyListings": "Sign in to view your listings.",
 
   "feedTitle": "Marketplace",
   "feedSell": "Sell",
@@ -181,8 +190,38 @@
   "chatRequestSafeTradingConfirmBody": "An admin will join this chat to help verify payment and delivery. Continue?",
   "chatRequestSafeTradingConfirmAction": "Request",
   "chatRequestSafeTradingSuccess": "Safe trading request sent. An admin will review it shortly.",
+  "chatQuickReplyGreeting": "Hello!",
+  "chatQuickReplyStillAvailable": "Is this still available?",
+  "chatViewDevice": "View product",
 
   "profileTitle": "Profile",
+  "profileMyAccount": "My account",
+  "profileViewProfile": "View profile",
+  "profileEditProfile": "Edit profile",
+  "profileSettings": "Settings",
+  "profileSelling": "Selling",
+  "profileBuying": "Buying",
+  "profileMyListings": "My listings",
+  "profileMyLikes": "My likes",
+  "profileNotVerified": "Not verified",
+  "profileVerified": "Verified",
+  "profileNoRatingsShort": "0.0 (0 reviews)",
+  "profileListingsCount": "{count, plural, =0{0 listings} one{1 listing} other{{count} listings}}",
+  "@profileListingsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileLikesCount": "{count, plural, =0{0 likes} one{1 like} other{{count} likes}}",
+  "@profileLikesCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileGuestTitle": "Sign in to your account",
+  "profileGuestSubtitle": "Save listings, message sellers, and list your own devices.",
+  "profileSectionPreferences": "Preferences",
+  "profileSectionAccount": "Account",
   "profileCity": "City",
   "profileState": "State / Region",
   "profileCountry": "Country",
@@ -251,6 +290,8 @@
   "chatListEmpty": "You have no conversations yet.",
   "chatListUnknownUser": "Unknown",
   "chatListNoMessagesYet": "No messages yet.",
+  "chatListGroupTag": "Group",
+  "chatListGroupTitle": "Group chat",
 
   "savedTitle": "Saved",
   "savedEmpty": "No saved items yet.",
@@ -259,6 +300,13 @@
   "feedFeaturedTitle": "Featured devices",
   "feedFeaturedSubtitle": "Hand-picked listings worth a look.",
   "feedFeaturedEmpty": "No featured devices yet.",
+  "currencyUnit": "{price} Ks",
+  "@currencyUnit": {
+    "placeholders": {
+      "price": {"type": "String"}
+    }
+  },
+
   "feedSaveTooltip": "Save",
   "feedUnsaveTooltip": "Unsave",
   "feedCertifiedBadge": "Certified",
