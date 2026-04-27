@@ -9,6 +9,7 @@ import '../../../../shared/widgets/brand_chips_row.dart';
 import '../../../../shared/widgets/device_card.dart';
 import '../../../../shared/widgets/featured_devices_row.dart';
 import '../../../../shared/widgets/language_switcher.dart';
+import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
@@ -143,6 +144,15 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
                   context.push('/browse?brand_id=${brand.id}'),
             ),
           ),
+          if (ref.watch(currentUserProvider) == null)
+            SliverToBoxAdapter(
+              child: _SignInBanner(
+                onTap: () => showAuthPromptSheet(
+                  context,
+                  reason: l10n.feedSignInBannerSubtitle,
+                ),
+              ),
+            ),
           SliverToBoxAdapter(
             child: FeaturedDevicesRow(
               onTapDevice: (device) =>
@@ -204,6 +214,68 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _SignInBanner extends StatelessWidget {
+  const _SignInBanner({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final accent = theme.colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      child: Material(
+        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: accent.withValues(alpha: 0.15),
+                  child: Icon(Icons.lock_outline, color: accent, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.feedSignInBannerTitle,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.feedSignInBannerSubtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right, color: accent),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

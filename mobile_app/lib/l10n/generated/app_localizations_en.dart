@@ -608,6 +608,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSectionAccount => 'Account';
 
   @override
+  String get settingsChatSounds => 'Chat sounds';
+
+  @override
+  String get settingsChatSoundsSubtitle =>
+      'Play a sound when sending or receiving messages';
+
+  @override
+  String get feedSignInBannerTitle => 'Sign in to Trustfone';
+
+  @override
+  String get feedSignInBannerSubtitle =>
+      'Save listings, message sellers, and post your own devices.';
+
+  @override
   String get profileCity => 'City';
 
   @override

@@ -13,6 +13,7 @@ import '../../domain/models/conversation_model.dart';
 import '../../domain/models/conversation_participant_model.dart';
 import '../../domain/models/message_model.dart';
 import '../../domain/providers/chat_provider.dart';
+import '../../domain/providers/chat_sound_provider.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, required this.conversationId});
@@ -32,11 +33,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _markRead());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _markRead();
+      ref
+          .read(currentlyViewingConversationProvider.notifier)
+          .set(widget.conversationId);
+    });
   }
 
   @override
   void dispose() {
+    final notifier = ref.read(currentlyViewingConversationProvider.notifier);
+    if (ref.read(currentlyViewingConversationProvider) ==
+        widget.conversationId) {
+      notifier.set(null);
+    }
     _composerController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -59,7 +70,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     setState(() => _sending = true);
     final result = await ref.read(chatRepositoryProvider).sendMessage(conversationId: widget.conversationId, content: text);
     if (!mounted) return;
-    result.fold((failure) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failure.message))), (_) => _composerController.clear());
+    result.fold(
+      (failure) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failure.message))),
+      (_) {
+        _composerController.clear();
+        if (ref.read(chatSoundsEnabledProvider)) {
+          ref.read(chatSoundServiceProvider).playSent();
+        }
+      },
+    );
     setState(() => _sending = false);
   }
 

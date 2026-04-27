@@ -12,6 +12,7 @@ import { searchRouter } from './features/search/search.router'
 import { syncRouter } from './features/sync/sync.router'
 import { paymentsRouter } from './features/payments/payments.router'
 import { authRouter } from './features/auth/auth.router'
+import { authHooksRouter } from './features/auth-hooks/auth-hooks.router'
 
 export function createApp() {
   const app = express()
@@ -24,8 +25,10 @@ export function createApp() {
     }),
   )
 
-  // Stripe webhooks need the raw body — register before express.json()
+  // Stripe webhooks and Standard Webhooks (Supabase auth hooks) need the raw
+  // body for signature verification — register before express.json().
   app.use('/api/payments/webhook', express.raw({ type: 'application/json' }))
+  app.use('/api/auth-hooks/send-sms', express.raw({ type: 'application/json' }))
   app.use(express.json())
 
   app.get('/health', (_req, res) => {
@@ -36,6 +39,7 @@ export function createApp() {
   app.use(langMiddleware)
 
   app.use('/api/auth', authRouter)
+  app.use('/api/auth-hooks', authHooksRouter)
   app.use('/api/ai-agent', aiAgentRouter)
   app.use('/api/safe-trading', safeTradingRouter)
   app.use('/api/chat', chatRouter)

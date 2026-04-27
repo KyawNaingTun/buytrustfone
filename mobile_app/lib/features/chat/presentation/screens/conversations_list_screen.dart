@@ -20,9 +20,7 @@ class ConversationsListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.chatListTitle)),
-      body: user == null
-          ? _SignInPrompt(l10n: l10n)
-          : _ConversationsList(userId: user.id),
+      body: user == null ? _SignInPrompt(l10n: l10n) : _ConversationsList(userId: user.id),
     );
   }
 }
@@ -37,8 +35,7 @@ class _ConversationsList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(userConversationsProvider(userId));
     return RefreshIndicator(
-      onRefresh: () async =>
-          ref.invalidate(userConversationsProvider(userId)),
+      onRefresh: () async => ref.invalidate(userConversationsProvider(userId)),
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => ListView(
@@ -52,11 +49,7 @@ class _ConversationsList extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             Center(
-              child: FilledButton(
-                onPressed: () =>
-                    ref.invalidate(userConversationsProvider(userId)),
-                child: Text(l10n.retry),
-              ),
+              child: FilledButton(onPressed: () => ref.invalidate(userConversationsProvider(userId)), child: Text(l10n.retry)),
             ),
           ],
         ),
@@ -66,15 +59,10 @@ class _ConversationsList extends ConsumerWidget {
           }
           return ListView.separated(
             itemCount: conversations.length,
-            separatorBuilder: (_, _) =>
-                const Divider(height: 0, indent: 80, endIndent: 16),
+            separatorBuilder: (_, _) => const Divider(height: 0, indent: 80, endIndent: 16),
             itemBuilder: (context, index) {
               final c = conversations[index];
-              return _ConversationTile(
-                summary: c,
-                onTap: () => context.push('/chat/${c.id}'),
-                l10n: l10n,
-              );
+              return _ConversationTile(summary: c, onTap: () => context.push('/chat/${c.id}'), l10n: l10n);
             },
           );
         },
@@ -84,11 +72,7 @@ class _ConversationsList extends ConsumerWidget {
 }
 
 class _ConversationTile extends StatelessWidget {
-  const _ConversationTile({
-    required this.summary,
-    required this.onTap,
-    required this.l10n,
-  });
+  const _ConversationTile({required this.summary, required this.onTap, required this.l10n});
 
   final ConversationSummaryModel summary;
   final VoidCallback onTap;
@@ -99,62 +83,38 @@ class _ConversationTile extends StatelessWidget {
     final theme = Theme.of(context);
     final isGroup = summary.isGroupChat;
     final hasUnread = summary.unreadCount > 0;
-    final name = isGroup
-        ? (summary.otherUserName?.trim().isNotEmpty == true
-            ? summary.otherUserName!
-            : l10n.chatListGroupTitle)
-        : (summary.otherUserName ?? l10n.chatListUnknownUser);
-    final subtitle = summary.lastMessage?.trim().isNotEmpty == true
-        ? summary.lastMessage!
-        : (summary.deviceTitle ?? l10n.chatListNoMessagesYet);
+    final name = isGroup ? (summary.otherUserName?.trim().isNotEmpty == true ? summary.otherUserName! : l10n.chatListGroupTitle) : (summary.otherUserName ?? l10n.chatListUnknownUser);
+    final subtitle = summary.lastMessage?.trim().isNotEmpty == true ? summary.lastMessage! : (summary.deviceTitle ?? l10n.chatListNoMessagesYet);
     final timestamp = summary.lastMessageAt ?? summary.createdAt;
 
     return ListTile(
       onTap: onTap,
-      leading: isGroup
-          ? const _GroupAvatar()
-          : _Avatar(
-              imageUrl: summary.otherUserAvatarUrl,
-              fallback: name,
-            ),
+      leading: isGroup ? const _GroupAvatar() : _Avatar(imageUrl: summary.otherUserAvatarUrl, fallback: name),
       title: Row(
         children: [
           Flexible(
             child: Text(
               name,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w600,
-              ),
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w600),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (isGroup) ...[
-            const SizedBox(width: 6),
-            _GroupTag(label: l10n.chatListGroupTag),
-          ],
+          if (isGroup) ...[const SizedBox(width: 6), _GroupTag(label: l10n.chatListGroupTag)],
           const Spacer(),
           Text(
             _formatTimestamp(context, timestamp),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: hasUnread
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.outline,
-              fontWeight: hasUnread ? FontWeight.w700 : null,
-            ),
+            style: theme.textTheme.labelSmall?.copyWith(color: hasUnread ? theme.colorScheme.primary : theme.colorScheme.outline, fontWeight: hasUnread ? FontWeight.w700 : null),
           ),
         ],
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (summary.deviceTitle != null &&
-              summary.deviceTitle!.trim().isNotEmpty)
+          if (summary.deviceTitle != null && summary.deviceTitle!.trim().isNotEmpty)
             Text(
               summary.deviceTitle!,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
+              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -165,18 +125,10 @@ class _ConversationTile extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: hasUnread
-                      ? theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
-                        )
-                      : null,
+                  style: hasUnread ? theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.onSurface) : null,
                 ),
               ),
-              if (hasUnread) ...[
-                const SizedBox(width: 8),
-                _UnreadBadge(count: summary.unreadCount),
-              ],
+              if (hasUnread) ...[const SizedBox(width: 8), _UnreadBadge(count: summary.unreadCount)],
             ],
           ),
         ],
@@ -188,14 +140,10 @@ class _ConversationTile extends StatelessWidget {
     final tag = Localizations.localeOf(context).toLanguageTag();
     final local = ts.toLocal();
     final now = DateTime.now();
-    final isToday = local.year == now.year &&
-        local.month == now.month &&
-        local.day == now.day;
+    final isToday = local.year == now.year && local.month == now.month && local.day == now.day;
     if (isToday) return DateFormat.jm(tag).format(local);
     final isThisYear = local.year == now.year;
-    return isThisYear
-        ? DateFormat.MMMd(tag).format(local)
-        : DateFormat.yMd(tag).format(local);
+    return isThisYear ? DateFormat.MMMd(tag).format(local) : DateFormat.yMd(tag).format(local);
   }
 }
 
@@ -211,17 +159,11 @@ class _UnreadBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary,
-        borderRadius: BorderRadius.circular(11),
-      ),
+      decoration: BoxDecoration(color: theme.colorScheme.error, borderRadius: BorderRadius.circular(11)),
       alignment: Alignment.center,
       child: Text(
         label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onPrimary,
-          fontWeight: FontWeight.w700,
-        ),
+        style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onPrimary, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -236,11 +178,7 @@ class _GroupAvatar extends StatelessWidget {
     return CircleAvatar(
       radius: 24,
       backgroundColor: theme.colorScheme.primaryContainer,
-      child: Icon(
-        Icons.groups,
-        color: theme.colorScheme.onPrimaryContainer,
-        size: 26,
-      ),
+      child: Icon(Icons.groups, color: theme.colorScheme.onPrimaryContainer, size: 26),
     );
   }
 }
@@ -268,12 +206,7 @@ class _GroupTag extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: color,
-              letterSpacing: 0.3,
-            ),
+            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: color, letterSpacing: 0.3),
           ),
         ],
       ),
@@ -292,17 +225,13 @@ class _Avatar extends StatelessWidget {
     final theme = Theme.of(context);
     const size = 48.0;
     if (imageUrl == null || imageUrl!.isEmpty) {
-      final initial =
-          fallback.trim().isEmpty ? '?' : fallback.trim()[0].toUpperCase();
+      final initial = fallback.trim().isEmpty ? '?' : fallback.trim()[0].toUpperCase();
       return CircleAvatar(
         radius: size / 2,
         backgroundColor: theme.colorScheme.secondaryContainer,
         child: Text(
           initial,
-          style: TextStyle(
-            color: theme.colorScheme.onSecondaryContainer,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: theme.colorScheme.onSecondaryContainer, fontWeight: FontWeight.bold),
         ),
       );
     }
@@ -313,12 +242,7 @@ class _Avatar extends StatelessWidget {
         height: size,
         fit: BoxFit.cover,
         placeholder: (_, _) => const ColoredBox(color: Colors.black12),
-        errorWidget: (_, _, _) => CircleAvatar(
-          radius: size / 2,
-          child: Text(
-            fallback.isEmpty ? '?' : fallback[0].toUpperCase(),
-          ),
-        ),
+        errorWidget: (_, _, _) => CircleAvatar(radius: size / 2, child: Text(fallback.isEmpty ? '?' : fallback[0].toUpperCase())),
       ),
     );
   }
@@ -358,10 +282,7 @@ class _SignInPrompt extends StatelessWidget {
           Text(l10n.authPromptToMessage),
           const SizedBox(height: 12),
           FilledButton(
-            onPressed: () => showAuthPromptSheet(
-              context,
-              reason: l10n.authPromptToMessage,
-            ),
+            onPressed: () => showAuthPromptSheet(context, reason: l10n.authPromptToMessage),
             child: Text(l10n.authSignIn),
           ),
         ],

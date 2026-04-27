@@ -610,6 +610,20 @@ class AppLocalizationsMy extends AppLocalizations {
   String get profileSectionAccount => 'အကောင့်';
 
   @override
+  String get settingsChatSounds => 'Chat အသံ';
+
+  @override
+  String get settingsChatSoundsSubtitle =>
+      'မက်ဆေ့ပို့/လက်ခံချိန်တွင် အသံပြုသည်';
+
+  @override
+  String get feedSignInBannerTitle => 'Trustfone အကောင့်ပြုလုပ်ပါ';
+
+  @override
+  String get feedSignInBannerSubtitle =>
+      'ဖုန်းများကို သိမ်းဆည်း၊ ရောင်းသူများနှင့် စကားပြော၊ ကိုယ်တိုင်လည်း ရောင်းနိုင်သည်။';
+
+  @override
   String get profileCity => 'မြို့';
 
   @override

@@ -1220,6 +1220,30 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get profileSectionAccount;
 
+  /// No description provided for @settingsChatSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat sounds'**
+  String get settingsChatSounds;
+
+  /// No description provided for @settingsChatSoundsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a sound when sending or receiving messages'**
+  String get settingsChatSoundsSubtitle;
+
+  /// No description provided for @feedSignInBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Trustfone'**
+  String get feedSignInBannerTitle;
+
+  /// No description provided for @feedSignInBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save listings, message sellers, and post your own devices.'**
+  String get feedSignInBannerSubtitle;
+
   /// No description provided for @profileCity.
   ///
   /// In en, this message translates to:

@@ -31,6 +31,15 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string(),
   STRIPE_WEBHOOK_SECRET: z.string(),
 
+  // Supabase send-sms-hook (Standard Webhooks signing). The secret comes from
+  // the Supabase dashboard with format `v1,whsec_<base64>`.
+  SUPABASE_AUTH_SMS_HOOK_SECRET: z.string(),
+
+  // SMSPoh — SMS gateway used for OTP delivery
+  SMSPOH_API_KEY: z.string(),
+  SMSPOH_API_SECRET: z.string(),
+  SMSPOH_SENDER_ID: z.string(),
+
   // Security
   ALLOWED_ORIGINS: z.string(),
   SYNC_SECRET: z.string(),

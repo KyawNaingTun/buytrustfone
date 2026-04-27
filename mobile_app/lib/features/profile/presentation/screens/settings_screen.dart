@@ -6,6 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/locale/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../chat/domain/providers/chat_sound_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -87,6 +88,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             onTap: () => _showLanguageSheet(context, locale),
           ),
+          const Divider(height: 1, indent: 72),
+          _ChatSoundsTile(),
           const SizedBox(height: 24),
           _LogoutTile(
             label: l10n.profileLogout,
@@ -192,6 +195,50 @@ class _SettingsTile extends StatelessWidget {
         ),
       ),
       trailing: trailing ?? const Icon(Icons.chevron_right, size: 20),
+    );
+  }
+}
+
+class _ChatSoundsTile extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final enabled = ref.watch(chatSoundsEnabledProvider);
+    return ListTile(
+      onTap: () => ref
+          .read(chatSoundsEnabledProvider.notifier)
+          .setEnabled(!enabled),
+      leading: Container(
+        height: 40,
+        width: 40,
+        decoration: BoxDecoration(
+          color: Colors.purple.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.volume_up_outlined,
+          color: Colors.purple,
+          size: 20,
+        ),
+      ),
+      title: Text(
+        l10n.settingsChatSounds,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: Text(
+        l10n.settingsChatSoundsSubtitle,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.outline,
+        ),
+      ),
+      trailing: Switch.adaptive(
+        value: enabled,
+        onChanged: (value) =>
+            ref.read(chatSoundsEnabledProvider.notifier).setEnabled(value),
+      ),
     );
   }
 }
