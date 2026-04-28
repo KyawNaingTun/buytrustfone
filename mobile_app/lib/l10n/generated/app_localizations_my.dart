@@ -536,6 +536,56 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဤစကားပြောခန်းအတွက် ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ရှိပြီးသားဖြစ်ပါသည်။';
 
   @override
+  String get safeTradingStatusPending => 'စစ်ဆေးနေဆဲ';
+
+  @override
+  String get safeTradingStatusPendingDesc =>
+      'သင့်တောင်းဆိုမှုကို အက်ဒ်မင်မှ စစ်ဆေးပေးရန် စောင့်ဆိုင်းနေပါသည်။';
+
+  @override
+  String get safeTradingStatusAccepted => 'အက်ဒ်မင်မှ လက်ခံပြီး';
+
+  @override
+  String get safeTradingStatusAcceptedDesc =>
+      'အရောင်းအဝယ်ကို ကူညီပေးရန် အက်ဒ်မင်တစ်ဦး ဤစကားပြောခန်းထဲသို့ ဝင်လာပါပြီ။';
+
+  @override
+  String get safeTradingStatusPaymentVerified => 'ငွေပေးချေမှု အတည်ပြုပြီး';
+
+  @override
+  String get safeTradingStatusPaymentVerifiedDesc =>
+      'ဝယ်သူ၏ ငွေပေးချေမှုကို လက်ခံ၍ အတည်ပြုပြီးပါပြီ။';
+
+  @override
+  String get safeTradingStatusDeliveryVerified =>
+      'ပစ္စည်းပို့ဆောင်မှု အတည်ပြုပြီး';
+
+  @override
+  String get safeTradingStatusDeliveryVerifiedDesc =>
+      'ပစ္စည်းကို ပို့ဆောင်ပြီး အတည်ပြုပြီးဖြစ်ပါသည်။';
+
+  @override
+  String get safeTradingStatusCompleted => 'ပြီးစီးပါပြီ';
+
+  @override
+  String get safeTradingStatusCompletedDesc =>
+      'အရောင်းအဝယ် အောင်မြင်စွာ ပြီးစီးပါပြီ။ ငွေကို ရောင်းသူသို့ ပေးအပ်ပြီးပါပြီ။';
+
+  @override
+  String get safeTradingStatusRejected => 'ငြင်းပယ်ခံရသည်';
+
+  @override
+  String get safeTradingStatusRejectedDesc =>
+      'ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ငြင်းပယ်ခံရပါသည်။';
+
+  @override
+  String get safeTradingStatusDisputed => 'အငြင်းပွားနေသည်';
+
+  @override
+  String get safeTradingStatusDisputedDesc =>
+      'ဤအရောင်းအဝယ်အပေါ် အငြင်းပွားမှု တင်ပြထားပါသည်။';
+
+  @override
   String get chatQuickReplyGreeting => 'မင်္ဂလာပါ';
 
   @override

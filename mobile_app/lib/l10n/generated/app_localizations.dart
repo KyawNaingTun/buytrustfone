@@ -1100,6 +1100,90 @@ abstract class AppLocalizations {
   /// **'A safe trading request already exists for this conversation.'**
   String get chatRequestSafeTradingAlreadyRequested;
 
+  /// No description provided for @safeTradingStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get safeTradingStatusPending;
+
+  /// No description provided for @safeTradingStatusPendingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an admin to review your request.'**
+  String get safeTradingStatusPendingDesc;
+
+  /// No description provided for @safeTradingStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted by admin'**
+  String get safeTradingStatusAccepted;
+
+  /// No description provided for @safeTradingStatusAcceptedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin has joined the chat to assist with the trade.'**
+  String get safeTradingStatusAcceptedDesc;
+
+  /// No description provided for @safeTradingStatusPaymentVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment verified'**
+  String get safeTradingStatusPaymentVerified;
+
+  /// No description provided for @safeTradingStatusPaymentVerifiedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The buyer\'s payment has been received and verified.'**
+  String get safeTradingStatusPaymentVerifiedDesc;
+
+  /// No description provided for @safeTradingStatusDeliveryVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery verified'**
+  String get safeTradingStatusDeliveryVerified;
+
+  /// No description provided for @safeTradingStatusDeliveryVerifiedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The device has been delivered and confirmed.'**
+  String get safeTradingStatusDeliveryVerifiedDesc;
+
+  /// No description provided for @safeTradingStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get safeTradingStatusCompleted;
+
+  /// No description provided for @safeTradingStatusCompletedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade completed successfully. Funds released to the seller.'**
+  String get safeTradingStatusCompletedDesc;
+
+  /// No description provided for @safeTradingStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get safeTradingStatusRejected;
+
+  /// No description provided for @safeTradingStatusRejectedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The safe trading request was rejected.'**
+  String get safeTradingStatusRejectedDesc;
+
+  /// No description provided for @safeTradingStatusDisputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Disputed'**
+  String get safeTradingStatusDisputed;
+
+  /// No description provided for @safeTradingStatusDisputedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A dispute has been raised on this trade.'**
+  String get safeTradingStatusDisputedDesc;
+
   /// No description provided for @chatQuickReplyGreeting.
   ///
   /// In en, this message translates to:

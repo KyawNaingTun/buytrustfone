@@ -9,6 +9,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../devices/domain/providers/device_provider.dart';
 import '../../../safe_trading/data/safe_trading_repository.dart';
+import '../../../safe_trading/domain/models/safe_trading_model.dart';
 import '../../domain/models/conversation_model.dart';
 import '../../domain/models/conversation_participant_model.dart';
 import '../../domain/models/message_model.dart';
@@ -119,7 +120,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     setState(() => _requestingSafeTrading = false);
 
     final messenger = ScaffoldMessenger.of(context);
-    result.fold((failure) => messenger.showSnackBar(SnackBar(content: Text(failure.message))), (_) => messenger.showSnackBar(SnackBar(content: Text(l10n.chatRequestSafeTradingSuccess))));
+    result.fold(
+      (failure) => messenger.showSnackBar(SnackBar(content: Text(failure.message))),
+      (_) {
+        // Force the watcher to re-resolve immediately so the banner hides
+        // without having to wait for the realtime INSERT event to arrive
+        // (and as a safety net if the table isn't in the realtime publication).
+        ref.invalidate(safeTradingRequestForConversationProvider(conversation.id));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.chatRequestSafeTradingSuccess)));
+      },
+    );
   }
 
   void _scrollToBottom() {
@@ -148,15 +158,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final isShowQuickReplies = messagesAsync.maybeWhen(data: (messages) => messages.length < 2, orElse: () => false);
 
     final existingSafeTradingRequestAsync = ref.watch(safeTradingRequestForConversationProvider(widget.conversationId));
-    final isBuyerOrSeller = conversation != null && currentUserId != null && (currentUserId == conversation.buyerId || currentUserId == conversation.sellerId);
-    // Only allow a new safe-trading request once the stream has resolved and
-    // confirmed no existing request exists. While loading/erroring we keep the
-    // banner hidden to avoid creating duplicates against an already-pending one.
-    final hasNoExistingRequest = existingSafeTradingRequestAsync.maybeWhen(
+    final existingRequest = existingSafeTradingRequestAsync.value;
+    final isBuyer = conversation != null && currentUserId != null && currentUserId == conversation.buyerId;
+    final isSeller = conversation != null && currentUserId != null && currentUserId == conversation.sellerId;
+    // Only the buyer can initiate, and only once the stream has resolved with
+    // no existing request — loading/error states keep the CTA disabled to
+    // prevent duplicates against an already-pending one.
+    final canCreateRequest = isBuyer && existingSafeTradingRequestAsync.maybeWhen(
       data: (request) => request == null,
       orElse: () => false,
     );
-    final canRequestSafeTrading = conversation != null && isBuyerOrSeller && !isGroup && hasNoExistingRequest;
+    // Show the banner whenever there is a tradeable relationship: either a
+    // request already exists (then we render its current status), or the
+    // current user is the buyer who hasn't requested yet (then we render the
+    // CTA).
+    final showSafeTradingBanner = (existingRequest != null && (isBuyer || isSeller)) || canCreateRequest;
 
     return Scaffold(
       appBar: AppBar(
@@ -172,7 +188,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ),
       body: Column(
         children: [
-          if (canRequestSafeTrading) _RequestSafeTradingBanner(loading: _requestingSafeTrading, onPressed: () => _requestSafeTrading(conversation), l10n: l10n),
+          if (showSafeTradingBanner)
+            _SafeTradingBanner(
+              request: existingRequest,
+              canCreate: canCreateRequest,
+              loading: _requestingSafeTrading,
+              onCreate: () => _requestSafeTrading(conversation),
+              l10n: l10n,
+            ),
           if (isGroup) _GroupHeader(participants: participants, l10n: l10n),
           Expanded(
             child: messagesAsync.when(
@@ -258,45 +281,155 @@ class _ChatAppBarTitle extends ConsumerWidget {
   }
 }
 
-class _RequestSafeTradingBanner extends StatelessWidget {
-  const _RequestSafeTradingBanner({required this.loading, required this.onPressed, required this.l10n});
+class _SafeTradingBanner extends StatelessWidget {
+  const _SafeTradingBanner({
+    required this.request,
+    required this.canCreate,
+    required this.loading,
+    required this.onCreate,
+    required this.l10n,
+  });
 
+  final SafeTradingRequestModel? request;
+  final bool canCreate;
   final bool loading;
-  final VoidCallback onPressed;
+  final VoidCallback onCreate;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final status = request?.status;
+    final color = status == null
+        ? theme.colorScheme.primary
+        : _statusColor(theme, status);
+    final icon = status == null ? Icons.shield_outlined : _statusIcon(status);
+    final title = status == null
+        ? l10n.chatRequestSafeTrading
+        : _statusLabel(status, l10n);
+    final subtitle = status == null
+        ? l10n.chatRequestSafeTradingSubtitle
+        : _statusDescription(status, l10n);
+
     return Material(
-      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.25),
+      color: color.withValues(alpha: 0.18),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(
           children: [
-            Icon(Icons.shield_outlined, size: 22, color: theme.colorScheme.primary),
+            Icon(icon, size: 22, color: color),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    l10n.chatRequestSafeTrading,
-                    style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface),
+                    title,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
-                  Text(l10n.chatRequestSafeTradingSubtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            FilledButton.tonal(
-              onPressed: loading ? null : onPressed,
-              child: loading ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.chatRequestSafeTradingConfirmAction),
-            ),
+            if (canCreate) ...[
+              const SizedBox(width: 8),
+              FilledButton.tonal(
+                onPressed: loading ? null : onCreate,
+                child: loading
+                    ? const SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.chatRequestSafeTradingConfirmAction),
+              ),
+            ],
           ],
         ),
       ),
     );
+  }
+}
+
+String _statusLabel(SafeTradingStatus status, AppLocalizations l10n) {
+  switch (status) {
+    case SafeTradingStatus.pending:
+      return l10n.safeTradingStatusPending;
+    case SafeTradingStatus.accepted:
+      return l10n.safeTradingStatusAccepted;
+    case SafeTradingStatus.paymentVerified:
+      return l10n.safeTradingStatusPaymentVerified;
+    case SafeTradingStatus.deliveryVerified:
+      return l10n.safeTradingStatusDeliveryVerified;
+    case SafeTradingStatus.completed:
+      return l10n.safeTradingStatusCompleted;
+    case SafeTradingStatus.rejected:
+      return l10n.safeTradingStatusRejected;
+    case SafeTradingStatus.disputed:
+      return l10n.safeTradingStatusDisputed;
+  }
+}
+
+String _statusDescription(SafeTradingStatus status, AppLocalizations l10n) {
+  switch (status) {
+    case SafeTradingStatus.pending:
+      return l10n.safeTradingStatusPendingDesc;
+    case SafeTradingStatus.accepted:
+      return l10n.safeTradingStatusAcceptedDesc;
+    case SafeTradingStatus.paymentVerified:
+      return l10n.safeTradingStatusPaymentVerifiedDesc;
+    case SafeTradingStatus.deliveryVerified:
+      return l10n.safeTradingStatusDeliveryVerifiedDesc;
+    case SafeTradingStatus.completed:
+      return l10n.safeTradingStatusCompletedDesc;
+    case SafeTradingStatus.rejected:
+      return l10n.safeTradingStatusRejectedDesc;
+    case SafeTradingStatus.disputed:
+      return l10n.safeTradingStatusDisputedDesc;
+  }
+}
+
+IconData _statusIcon(SafeTradingStatus status) {
+  switch (status) {
+    case SafeTradingStatus.pending:
+      return Icons.hourglass_bottom;
+    case SafeTradingStatus.accepted:
+      return Icons.how_to_reg;
+    case SafeTradingStatus.paymentVerified:
+      return Icons.payments_outlined;
+    case SafeTradingStatus.deliveryVerified:
+      return Icons.local_shipping_outlined;
+    case SafeTradingStatus.completed:
+      return Icons.check_circle;
+    case SafeTradingStatus.rejected:
+      return Icons.cancel_outlined;
+    case SafeTradingStatus.disputed:
+      return Icons.warning_amber_rounded;
+  }
+}
+
+Color _statusColor(ThemeData theme, SafeTradingStatus status) {
+  final scheme = theme.colorScheme;
+  switch (status) {
+    case SafeTradingStatus.pending:
+    case SafeTradingStatus.accepted:
+    case SafeTradingStatus.paymentVerified:
+    case SafeTradingStatus.deliveryVerified:
+      return scheme.primary;
+    case SafeTradingStatus.completed:
+      return scheme.tertiary;
+    case SafeTradingStatus.rejected:
+    case SafeTradingStatus.disputed:
+      return scheme.error;
   }
 }
 

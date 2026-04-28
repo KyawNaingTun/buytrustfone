@@ -530,6 +530,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'A safe trading request already exists for this conversation.';
 
   @override
+  String get safeTradingStatusPending => 'Pending review';
+
+  @override
+  String get safeTradingStatusPendingDesc =>
+      'Waiting for an admin to review your request.';
+
+  @override
+  String get safeTradingStatusAccepted => 'Accepted by admin';
+
+  @override
+  String get safeTradingStatusAcceptedDesc =>
+      'An admin has joined the chat to assist with the trade.';
+
+  @override
+  String get safeTradingStatusPaymentVerified => 'Payment verified';
+
+  @override
+  String get safeTradingStatusPaymentVerifiedDesc =>
+      'The buyer\'s payment has been received and verified.';
+
+  @override
+  String get safeTradingStatusDeliveryVerified => 'Delivery verified';
+
+  @override
+  String get safeTradingStatusDeliveryVerifiedDesc =>
+      'The device has been delivered and confirmed.';
+
+  @override
+  String get safeTradingStatusCompleted => 'Completed';
+
+  @override
+  String get safeTradingStatusCompletedDesc =>
+      'Trade completed successfully. Funds released to the seller.';
+
+  @override
+  String get safeTradingStatusRejected => 'Rejected';
+
+  @override
+  String get safeTradingStatusRejectedDesc =>
+      'The safe trading request was rejected.';
+
+  @override
+  String get safeTradingStatusDisputed => 'Disputed';
+
+  @override
+  String get safeTradingStatusDisputedDesc =>
+      'A dispute has been raised on this trade.';
+
+  @override
   String get chatQuickReplyGreeting => 'Hello!';
 
   @override
