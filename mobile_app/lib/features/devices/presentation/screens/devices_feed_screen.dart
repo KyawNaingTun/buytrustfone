@@ -11,6 +11,7 @@ import '../../../../shared/widgets/featured_devices_row.dart';
 import '../../../../shared/widgets/language_switcher.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
+import '../../../notifications/domain/providers/notifications_provider.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
 
@@ -111,10 +112,12 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
+    final user = ref.watch(currentUserProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text("Trustfone"),
         actions: [
+          if (user != null) const _NotificationsBellAction(),
           IconButton(icon: const Icon(Icons.storefront_outlined), tooltip: l10n.feedMyListingsTooltip, onPressed: _openMyListings),
           const LanguageSwitcher(),
         ],
@@ -277,6 +280,25 @@ class _SignInBanner extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _NotificationsBellAction extends ConsumerWidget {
+  const _NotificationsBellAction();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(unreadNotificationCountProvider).value ?? 0;
+    return IconButton(
+      tooltip: 'Notifications',
+      onPressed: () => context.push('/notifications'),
+      icon: unread > 0
+          ? Badge(
+              label: Text(unread > 99 ? '99+' : '$unread'),
+              child: const Icon(Icons.notifications_outlined),
+            )
+          : const Icon(Icons.notifications_outlined),
     );
   }
 }

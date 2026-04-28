@@ -532,6 +532,10 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ပို့ပြီးပါပြီ။ အက်ဒ်မင်မှ မကြာမီ စစ်ဆေးပေးပါမည်။';
 
   @override
+  String get chatRequestSafeTradingAlreadyRequested =>
+      'ဤစကားပြောခန်းအတွက် ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ရှိပြီးသားဖြစ်ပါသည်။';
+
+  @override
   String get chatQuickReplyGreeting => 'မင်္ဂလာပါ';
 
   @override

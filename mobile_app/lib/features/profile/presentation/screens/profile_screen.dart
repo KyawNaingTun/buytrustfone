@@ -10,7 +10,6 @@ import '../../../devices/domain/providers/device_provider.dart';
 import '../../../ratings/domain/models/rating_model.dart';
 import '../../../ratings/domain/providers/ratings_provider.dart';
 import '../../../ratings/presentation/widgets/rating_stars.dart';
-import '../../../notifications/domain/providers/notifications_provider.dart';
 import '../../../saved/domain/providers/saved_devices_provider.dart';
 import '../../domain/providers/profile_provider.dart';
 
@@ -25,7 +24,6 @@ class ProfileScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.profileMyAccount),
         actions: [
-          if (user != null) const _NotificationsBellAction(),
           if (user != null)
             IconButton(
               icon: const Icon(Icons.settings_outlined),
@@ -532,21 +530,3 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-class _NotificationsBellAction extends ConsumerWidget {
-  const _NotificationsBellAction();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final unread = ref.watch(unreadNotificationCountProvider).value ?? 0;
-    return IconButton(
-      tooltip: 'Notifications',
-      onPressed: () => context.push('/notifications'),
-      icon: unread > 0
-          ? Badge(
-              label: Text(unread > 99 ? '99+' : '$unread'),
-              child: const Icon(Icons.notifications_outlined),
-            )
-          : const Icon(Icons.notifications_outlined),
-    );
-  }
-}

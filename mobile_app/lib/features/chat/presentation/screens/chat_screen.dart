@@ -83,7 +83,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _requestSafeTrading(ConversationModel conversation) async {
+    if (_requestingSafeTrading) return;
     final l10n = AppLocalizations.of(context);
+
+    // Re-check just before opening the dialog: the stream may have emitted an
+    // existing request between the first build and this tap.
+    if (ref.read(safeTradingRequestForConversationProvider(conversation.id)).value != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.chatRequestSafeTradingAlreadyRequested)));
+      return;
+    }
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -96,6 +105,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+
+    // Re-check again after the dialog — the stream could have emitted while
+    // the dialog was open (e.g. another participant on a second device).
+    if (ref.read(safeTradingRequestForConversationProvider(conversation.id)).value != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.chatRequestSafeTradingAlreadyRequested)));
+      return;
+    }
 
     setState(() => _requestingSafeTrading = true);
     final result = await ref.read(safeTradingRepositoryProvider).createRequest(conversationId: conversation.id, sellerId: conversation.sellerId);
@@ -131,9 +147,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final isShowQuickReplies = messagesAsync.maybeWhen(data: (messages) => messages.length < 2, orElse: () => false);
 
-    final existingSafeTradingRequest = ref.watch(safeTradingRequestForConversationProvider(widget.conversationId)).value;
+    final existingSafeTradingRequestAsync = ref.watch(safeTradingRequestForConversationProvider(widget.conversationId));
     final isBuyerOrSeller = conversation != null && currentUserId != null && (currentUserId == conversation.buyerId || currentUserId == conversation.sellerId);
-    final canRequestSafeTrading = conversation != null && isBuyerOrSeller && !isGroup && existingSafeTradingRequest == null;
+    // Only allow a new safe-trading request once the stream has resolved and
+    // confirmed no existing request exists. While loading/erroring we keep the
+    // banner hidden to avoid creating duplicates against an already-pending one.
+    final hasNoExistingRequest = existingSafeTradingRequestAsync.maybeWhen(
+      data: (request) => request == null,
+      orElse: () => false,
+    );
+    final canRequestSafeTrading = conversation != null && isBuyerOrSeller && !isGroup && hasNoExistingRequest;
 
     return Scaffold(
       appBar: AppBar(

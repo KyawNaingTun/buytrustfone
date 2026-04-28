@@ -190,6 +190,7 @@
   "chatRequestSafeTradingConfirmBody": "အက်ဒ်မင်တစ်ဦး ဤစကားပြောခန်းထဲ ဝင်လာပြီး ငွေပေးချေမှုနှင့် ပစ္စည်းပို့ဆောင်မှုကို စစ်ဆေးပေးပါမည်။ ဆက်လက်လုပ်ဆောင်မည်လား?",
   "chatRequestSafeTradingConfirmAction": "တောင်းဆိုမည်",
   "chatRequestSafeTradingSuccess": "ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ပို့ပြီးပါပြီ။ အက်ဒ်မင်မှ မကြာမီ စစ်ဆေးပေးပါမည်။",
+  "chatRequestSafeTradingAlreadyRequested": "ဤစကားပြောခန်းအတွက် ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ရှိပြီးသားဖြစ်ပါသည်။",
   "chatQuickReplyGreeting": "မင်္ဂလာပါ",
   "chatQuickReplyStillAvailable": "ဒီပစ္စည်းလေးရှိသေးလား",
   "chatViewDevice": "ပစ္စည်းအသေးစိတ် ကြည့်ရန်",

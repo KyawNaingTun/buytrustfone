@@ -526,6 +526,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Safe trading request sent. An admin will review it shortly.';
 
   @override
+  String get chatRequestSafeTradingAlreadyRequested =>
+      'A safe trading request already exists for this conversation.';
+
+  @override
   String get chatQuickReplyGreeting => 'Hello!';
 
   @override

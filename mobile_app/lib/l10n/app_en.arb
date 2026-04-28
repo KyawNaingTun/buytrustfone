@@ -190,6 +190,7 @@
   "chatRequestSafeTradingConfirmBody": "An admin will join this chat to help verify payment and delivery. Continue?",
   "chatRequestSafeTradingConfirmAction": "Request",
   "chatRequestSafeTradingSuccess": "Safe trading request sent. An admin will review it shortly.",
+  "chatRequestSafeTradingAlreadyRequested": "A safe trading request already exists for this conversation.",
   "chatQuickReplyGreeting": "Hello!",
   "chatQuickReplyStillAvailable": "Is this still available?",
   "chatViewDevice": "View product",

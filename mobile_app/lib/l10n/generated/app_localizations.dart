@@ -1094,6 +1094,12 @@ abstract class AppLocalizations {
   /// **'Safe trading request sent. An admin will review it shortly.'**
   String get chatRequestSafeTradingSuccess;
 
+  /// No description provided for @chatRequestSafeTradingAlreadyRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'A safe trading request already exists for this conversation.'**
+  String get chatRequestSafeTradingAlreadyRequested;
+
   /// No description provided for @chatQuickReplyGreeting.
   ///
   /// In en, this message translates to:
