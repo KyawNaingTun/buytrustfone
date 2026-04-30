@@ -39,6 +39,7 @@ class DeviceModel {
     this.specifications,
     this.features = const [],
     this.images = const [],
+    this.seller,
   });
 
   final String id;
@@ -62,8 +63,38 @@ class DeviceModel {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// Lightweight seller info populated from the `seller:users(...)` join.
+  /// Excluded from json_serializable so the .g.dart file does not need to be
+  /// regenerated; we only ever populate this from `fromRow`.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final SellerInfo? seller;
+
   factory DeviceModel.fromJson(Map<String, dynamic> json) =>
       _$DeviceModelFromJson(json);
+
+  DeviceModel copyWith({SellerInfo? seller}) => DeviceModel(
+        id: id,
+        sellerId: sellerId,
+        title: title,
+        price: price,
+        status: status,
+        warranty: warranty,
+        storeWarrantyMonths: storeWarrantyMonths,
+        hasCertificate: hasCertificate,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        brand: brand,
+        model: model,
+        year: year,
+        description: description,
+        category: category,
+        condition: condition,
+        certificateUrl: certificateUrl,
+        specifications: specifications,
+        features: features,
+        images: images,
+        seller: seller ?? this.seller,
+      );
 
   factory DeviceModel.fromRow(Map<String, dynamic> row, String lang) {
     final brand = row['brand'];
@@ -111,10 +142,39 @@ class DeviceModel {
               )
               .toList()
           : const [],
+      seller: row['seller'] is Map
+          ? SellerInfo.fromRow(Map<String, dynamic>.from(row['seller'] as Map))
+          : null,
     );
   }
 
   Map<String, dynamic> toJson() => _$DeviceModelToJson(this);
+}
+
+/// Lightweight projection of a seller, sourced from the
+/// `seller:users(id, name, avatar_url)` join. Hand-rolled to avoid touching
+/// `auth/UserModel` from the devices feature.
+class SellerInfo {
+  const SellerInfo({
+    required this.id,
+    this.name,
+    this.avatarUrl,
+    this.isVerified = false,
+  });
+
+  final String id;
+  final String? name;
+  final String? avatarUrl;
+  final bool isVerified;
+
+  factory SellerInfo.fromRow(Map<String, dynamic> row) {
+    return SellerInfo(
+      id: row['id'] as String,
+      name: row['name'] as String?,
+      avatarUrl: row['avatar_url'] as String?,
+      isVerified: row['is_verified'] == true,
+    );
+  }
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake)

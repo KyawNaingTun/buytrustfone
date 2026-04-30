@@ -7,7 +7,7 @@ export default async function UsersPage() {
 
   const { data, error } = await supabase
     .from(Tables.users)
-    .select('id, name, avatar_url, phone, city, country, created_at')
+    .select('id, name, avatar_url, phone, city, country, is_verified, created_at')
     .order('created_at', { ascending: false })
     .returns<UserRow[]>()
 

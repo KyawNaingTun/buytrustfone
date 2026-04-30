@@ -15,6 +15,7 @@ class SupabaseTables {
   static const conversationParticipants = 'conversation_participants';
   static const notifications = 'notifications';
   static const newsNotifications = 'news_notifications';
+  static const savedDevices = 'saved_devices';
 }
 
 class SupabaseBuckets {

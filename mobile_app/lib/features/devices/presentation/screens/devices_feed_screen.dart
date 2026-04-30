@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -60,11 +61,7 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
     setState(() => _loading = true);
     final repo = ref.read(deviceRepositoryProvider);
     final lang = ref.read(langProvider);
-    final result = await repo.getActiveDevices(
-      lang: lang,
-      page: _page,
-      pageSize: _pageSize,
-    );
+    final result = await repo.getActiveDevices(lang: lang, page: _page, pageSize: _pageSize);
     if (!mounted) return;
     result.fold(
       (failure) => setState(() {
@@ -90,20 +87,14 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
 
   Future<void> _openMyListings() async {
     final l10n = AppLocalizations.of(context);
-    final signedIn = await ensureSignedIn(
-      context,
-      reason: l10n.authPromptToMyListings,
-    );
+    final signedIn = await ensureSignedIn(context, reason: l10n.authPromptToMyListings);
     if (!signedIn || !mounted) return;
     context.push('/my-devices');
   }
 
   Future<void> _openSell() async {
     final l10n = AppLocalizations.of(context);
-    final signedIn = await ensureSignedIn(
-      context,
-      reason: l10n.authPromptToSell,
-    );
+    final signedIn = await ensureSignedIn(context, reason: l10n.authPromptToSell);
     if (!signedIn || !mounted) return;
     context.push('/devices/create');
   }
@@ -140,36 +131,17 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
       child: CustomScrollView(
         controller: _scrollController,
         slivers: [
-          SliverToBoxAdapter(
-            child: BrandChipsRow(
-              height: 120,
-              onBrandTap: (brand) =>
-                  context.push('/browse?brand_id=${brand.id}'),
-            ),
-          ),
+          SliverToBoxAdapter(child: BrandChipsRow(height: 120, onBrandTap: (brand) => context.push('/browse?brand_id=${brand.id}'))),
           if (ref.watch(currentUserProvider) == null)
             SliverToBoxAdapter(
-              child: _SignInBanner(
-                onTap: () => showAuthPromptSheet(
-                  context,
-                  reason: l10n.feedSignInBannerSubtitle,
-                ),
-              ),
+              child: _SignInBanner(onTap: () => showAuthPromptSheet(context, reason: l10n.feedSignInBannerSubtitle)),
             ),
-          SliverToBoxAdapter(
-            child: FeaturedDevicesRow(
-              onTapDevice: (device) =>
-                  context.push('/devices/${device.id}'),
-            ),
-          ),
+          SliverToBoxAdapter(child: FeaturedDevicesRow(onTapDevice: (device) => context.push('/devices/${device.id}'))),
           if (_devices.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 48,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -177,10 +149,7 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
                     const SizedBox(height: 12),
                     Text(l10n.feedEmpty),
                     const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: _loadFirstPage,
-                      child: Text(l10n.refresh),
-                    ),
+                    FilledButton(onPressed: _loadFirstPage, child: Text(l10n.refresh)),
                   ],
                 ),
               ),
@@ -188,24 +157,15 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
           else ...[
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-              sliver: SliverGrid(
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.55,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final device = _devices[index];
-                    return DeviceCard(
-                      device: device,
-                      onTap: () => context.push('/devices/${device.id}'),
-                    );
-                  },
-                  childCount: _devices.length,
-                ),
+              sliver: SliverMasonryGrid.count(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 6,
+                childCount: _devices.length,
+                itemBuilder: (context, index) {
+                  final device = _devices[index];
+                  return DeviceCard(device: device, onTap: () => context.push('/devices/${device.id}'));
+                },
               ),
             ),
             if (_hasMore)
@@ -256,17 +216,12 @@ class _SignInBanner extends StatelessWidget {
                     children: [
                       Text(
                         l10n.feedSignInBannerTitle,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
-                        ),
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.onSurface),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         l10n.feedSignInBannerSubtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -293,12 +248,7 @@ class _NotificationsBellAction extends ConsumerWidget {
     return IconButton(
       tooltip: 'Notifications',
       onPressed: () => context.push('/notifications'),
-      icon: unread > 0
-          ? Badge(
-              label: Text(unread > 99 ? '99+' : '$unread'),
-              child: const Icon(Icons.notifications_outlined),
-            )
-          : const Icon(Icons.notifications_outlined),
+      icon: unread > 0 ? Badge(label: Text(unread > 99 ? '99+' : '$unread'), child: const Icon(Icons.notifications_outlined)) : const Icon(Icons.notifications_outlined),
     );
   }
 }

@@ -20,7 +20,7 @@ class ProfileRepository {
           .select()
           .eq('id', userId)
           .single();
-      return Right(UserModel.fromJson(row));
+      return Right(UserModel.fromRow(row));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {
@@ -50,7 +50,7 @@ class ProfileRepository {
           .eq('id', userId)
           .select()
           .single();
-      return Right(UserModel.fromJson(updated));
+      return Right(UserModel.fromRow(updated));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
     } catch (e) {

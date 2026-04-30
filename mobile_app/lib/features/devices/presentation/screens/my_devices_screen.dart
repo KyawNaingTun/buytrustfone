@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -93,52 +94,46 @@ class _MyDevicesList extends ConsumerWidget {
                   ),
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    sliver: SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 0.55,
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final d = grouped[status]![index];
-                          return DeviceCard(
-                            device: d,
-                            showStatusBadge: true,
-                            onTap: () => context.push('/devices/${d.id}'),
-                            trailing: PopupMenuButton<String>(
-                              icon: const Icon(Icons.more_vert, size: 18),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints.tightFor(
-                                width: 28,
-                                height: 28,
-                              ),
-                              itemBuilder: (_) => [
-                                if (d.status == 'active' ||
-                                    d.status == 'pending')
-                                  PopupMenuItem(
-                                    value: 'edit',
-                                    child: Text(l10n.myDevicesEdit),
-                                  ),
-                                if (d.status == 'active')
-                                  PopupMenuItem(
-                                    value: 'mark_sold',
-                                    child: Text(l10n.myDevicesMarkSold),
-                                  ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text(l10n.delete),
-                                ),
-                              ],
-                              onSelected: (value) =>
-                                  _onAction(context, ref, d, value),
+                    sliver: SliverMasonryGrid.count(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childCount: grouped[status]!.length,
+                      itemBuilder: (context, index) {
+                        final d = grouped[status]![index];
+                        return DeviceCard(
+                          device: d,
+                          showStatusBadge: true,
+                          onTap: () => context.push('/devices/${d.id}'),
+                          trailing: PopupMenuButton<String>(
+                            icon: const Icon(Icons.more_vert, size: 18),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 28,
+                              height: 28,
                             ),
-                          );
-                        },
-                        childCount: grouped[status]!.length,
-                      ),
+                            itemBuilder: (_) => [
+                              if (d.status == 'active' ||
+                                  d.status == 'pending')
+                                PopupMenuItem(
+                                  value: 'edit',
+                                  child: Text(l10n.myDevicesEdit),
+                                ),
+                              if (d.status == 'active')
+                                PopupMenuItem(
+                                  value: 'mark_sold',
+                                  child: Text(l10n.myDevicesMarkSold),
+                                ),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text(l10n.delete),
+                              ),
+                            ],
+                            onSelected: (value) =>
+                                _onAction(context, ref, d, value),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],

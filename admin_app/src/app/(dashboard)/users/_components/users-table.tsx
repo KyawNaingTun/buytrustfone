@@ -3,11 +3,13 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { format } from 'date-fns'
+import { BadgeCheck } from 'lucide-react'
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import {
   Table,
@@ -26,6 +28,7 @@ export type UserRow = {
   phone: string | null
   city: string | null
   country: string | null
+  is_verified: boolean
   created_at: string
 }
 
@@ -73,6 +76,7 @@ export function UsersTable({ initialData }: { initialData: UserRow[] }) {
               <TableHead>Name</TableHead>
               <TableHead>Phone</TableHead>
               <TableHead>Location</TableHead>
+              <TableHead>Verified</TableHead>
               <TableHead>Joined</TableHead>
             </TableRow>
           </TableHeader>
@@ -80,7 +84,7 @@ export function UsersTable({ initialData }: { initialData: UserRow[] }) {
             {filtered.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={4}
+                  colSpan={5}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {initialData.length === 0
@@ -112,6 +116,19 @@ export function UsersTable({ initialData }: { initialData: UserRow[] }) {
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {location(user)}
+                  </TableCell>
+                  <TableCell>
+                    {user.is_verified ? (
+                      <Badge
+                        variant="outline"
+                        className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                      >
+                        <BadgeCheck className="size-3" />
+                        Verified
+                      </Badge>
+                    ) : (
+                      <span className="text-muted-foreground text-sm">—</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {format(new Date(user.created_at), 'dd MMM yyyy')}

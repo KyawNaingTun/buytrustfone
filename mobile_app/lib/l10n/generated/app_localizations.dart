@@ -1100,6 +1100,24 @@ abstract class AppLocalizations {
   /// **'A safe trading request already exists for this conversation.'**
   String get chatRequestSafeTradingAlreadyRequested;
 
+  /// No description provided for @chatLearnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get chatLearnMore;
+
+  /// No description provided for @chatSafeTradingLearnMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Safe Trading'**
+  String get chatSafeTradingLearnMoreTitle;
+
+  /// No description provided for @chatSafeTradingLearnMoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Trading adds a marketplace admin to your chat to oversee the transaction. The admin verifies the buyer\'s payment, confirms delivery of the device, and only releases funds to the seller once both sides have confirmed. This protects buyers from fraud and gives sellers peace of mind.'**
+  String get chatSafeTradingLearnMoreBody;
+
   /// No description provided for @safeTradingStatusPending.
   ///
   /// In en, this message translates to:
@@ -1412,6 +1430,54 @@ abstract class AppLocalizations {
   /// **'Could not log out. Please try again.'**
   String get profileLogoutFailed;
 
+  /// No description provided for @profileTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get profileTheme;
+
+  /// No description provided for @profileThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get profileThemeSystem;
+
+  /// No description provided for @profileThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get profileThemeLight;
+
+  /// No description provided for @profileThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get profileThemeDark;
+
+  /// No description provided for @profilePrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get profilePrivacyPolicy;
+
+  /// No description provided for @profileAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get profileAppVersion;
+
+  /// No description provided for @profileGuestSellingPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to start selling your devices.'**
+  String get profileGuestSellingPrompt;
+
+  /// No description provided for @profileGuestBuyingPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save and message about devices you like.'**
+  String get profileGuestBuyingPrompt;
+
   /// No description provided for @ratingsTitle.
   ///
   /// In en, this message translates to:
@@ -1657,6 +1723,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the heart on a listing to save it for later.'**
   String get savedEmptyHint;
+
+  /// No description provided for @savedToggleAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your favourites.'**
+  String get savedToggleAdded;
+
+  /// No description provided for @savedToggleRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from your favourites.'**
+  String get savedToggleRemoved;
+
+  /// No description provided for @savedToggleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update your saved list. Please try again.'**
+  String get savedToggleFailed;
+
+  /// No description provided for @sellerProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get sellerProfileTitle;
+
+  /// No description provided for @sellerProfileListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings'**
+  String get sellerProfileListings;
+
+  /// No description provided for @sellerProfileNoListings.
+  ///
+  /// In en, this message translates to:
+  /// **'This seller has no active listings yet.'**
+  String get sellerProfileNoListings;
+
+  /// No description provided for @sellerSeeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'See profile'**
+  String get sellerSeeProfile;
 
   /// No description provided for @feedFeaturedTitle.
   ///

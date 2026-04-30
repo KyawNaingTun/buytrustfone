@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { format } from 'date-fns'
-import { ArrowLeft, MapPin, Phone, Star } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, MapPin, Phone, Star } from 'lucide-react'
 import {
   Avatar,
   AvatarFallback,
@@ -35,6 +35,7 @@ import {
   type DeviceStatus,
 } from '@/types/device.types'
 import { DeviceStatusBadge } from '../../devices/_components/device-status-badge'
+import { VerifyUserButton } from '../_components/verify-user-button'
 
 type UserDetailRow = {
   id: string
@@ -44,6 +45,8 @@ type UserDetailRow = {
   city: string | null
   state: string | null
   country: string | null
+  is_verified: boolean
+  verified_at: string | null
   created_at: string
   updated_at: string | null
 }
@@ -133,7 +136,7 @@ export default async function UserDetailPage({
     supabase
       .from(Tables.users)
       .select(
-        'id, name, avatar_url, phone, city, state, country, created_at, updated_at',
+        'id, name, avatar_url, phone, city, state, country, is_verified, verified_at, created_at, updated_at',
       )
       .eq('id', id)
       .maybeSingle<UserDetailRow>(),
@@ -194,10 +197,26 @@ export default async function UserDetailPage({
             {initials(user.name)}
           </AvatarFallback>
         </Avatar>
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {user.name ?? 'Unnamed user'}
-          </h1>
+        <div className="flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {user.name ?? 'Unnamed user'}
+            </h1>
+            {user.is_verified ? (
+              <Badge
+                variant="outline"
+                className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+              >
+                <BadgeCheck className="size-3" />
+                Verified
+                {user.verified_at ? (
+                  <span className="text-xs opacity-70">
+                    · {format(new Date(user.verified_at), 'dd MMM yyyy')}
+                  </span>
+                ) : null}
+              </Badge>
+            ) : null}
+          </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             {user.phone ? (
               <span className="inline-flex items-center gap-1">
@@ -212,6 +231,7 @@ export default async function UserDetailPage({
           </div>
           <p className="text-xs text-muted-foreground">ID: {user.id}</p>
         </div>
+        <VerifyUserButton userId={user.id} isVerified={user.is_verified} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

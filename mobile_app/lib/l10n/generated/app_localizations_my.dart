@@ -536,6 +536,16 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဤစကားပြောခန်းအတွက် ဘေးကင်းသောအရောင်းအဝယ် တောင်းဆိုမှု ရှိပြီးသားဖြစ်ပါသည်။';
 
   @override
+  String get chatLearnMore => 'ပိုမိုလေ့လာရန်';
+
+  @override
+  String get chatSafeTradingLearnMoreTitle => 'ဘေးကင်းသောအရောင်းအဝယ်အကြောင်း';
+
+  @override
+  String get chatSafeTradingLearnMoreBody =>
+      'ဘေးကင်းသောအရောင်းအဝယ်က အရောင်းအဝယ်ကို ကြီးကြပ်ရန် အက်ဒ်မင်တစ်ဦးကို ဤစကားပြောခန်းထဲသို့ ထည့်သွင်းပေးပါသည်။ အက်ဒ်မင်က ဝယ်သူ၏ ငွေပေးချေမှုကို စစ်ဆေးပြီး၊ ပစ္စည်းပို့ဆောင်မှုကို အတည်ပြုကာ၊ ဝယ်သူနှင့်ရောင်းသူ နှစ်ဦးစလုံး အတည်ပြုပြီးမှသာ ငွေကို ရောင်းသူသို့ ပေးအပ်ပါသည်။ ဤနည်းဖြင့် ဝယ်သူများကို လိမ်လည်မှုမှ ကာကွယ်ပြီး ရောင်းသူများကိုလည်း စိတ်ချရစေပါသည်။';
+
+  @override
   String get safeTradingStatusPending => 'စစ်ဆေးနေဆဲ';
 
   @override
@@ -718,6 +728,31 @@ class AppLocalizationsMy extends AppLocalizations {
   String get profileLogoutFailed => 'အကောင့်ထွက်၍ မရပါ။ ထပ်မံကြိုးစားကြည့်ပါ။';
 
   @override
+  String get profileTheme => 'အရောင်အသွေးပုံစံ';
+
+  @override
+  String get profileThemeSystem => 'စနစ်အလိုက်';
+
+  @override
+  String get profileThemeLight => 'အလင်း';
+
+  @override
+  String get profileThemeDark => 'အမှောင်';
+
+  @override
+  String get profilePrivacyPolicy => 'ကိုယ်ရေးအချက်အလက် မူဝါဒ';
+
+  @override
+  String get profileAppVersion => 'အက်ပ်ဗားရှင်း';
+
+  @override
+  String get profileGuestSellingPrompt => 'ပစ္စည်းရောင်းရန် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get profileGuestBuyingPrompt =>
+      'နှစ်သက်သော ပစ္စည်းများကို သိမ်းဆည်းပြီး ဆက်သွယ်ရန် အကောင့်ဝင်ပါ။';
+
+  @override
   String get ratingsTitle => 'အကြံပြုချက်များ';
 
   @override
@@ -859,6 +894,29 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get savedEmptyHint =>
       'ဖုန်းစာရင်းရှိ နှလုံးပုံကို နှိပ်၍ သိမ်းဆည်းနိုင်ပါသည်။';
+
+  @override
+  String get savedToggleAdded => 'နှစ်သက်ရာထဲ ထည့်ပြီးပါပြီ။';
+
+  @override
+  String get savedToggleRemoved => 'နှစ်သက်ရာထဲမှ ဖယ်ရှားပြီးပါပြီ။';
+
+  @override
+  String get savedToggleFailed =>
+      'သိမ်းဆည်းမှု ပြောင်းလဲမရပါ။ ထပ်မံကြိုးစားပါ။';
+
+  @override
+  String get sellerProfileTitle => 'ရောင်းသူ';
+
+  @override
+  String get sellerProfileListings => 'ရောင်းနေသော ပစ္စည်းများ';
+
+  @override
+  String get sellerProfileNoListings =>
+      'ဤရောင်းသူတွင် လက်ရှိရောင်းနေသော ပစ္စည်း မရှိသေးပါ။';
+
+  @override
+  String get sellerSeeProfile => 'ပရိုဖိုင်ကြည့်ရန်';
 
   @override
   String get feedFeaturedTitle => 'ထူးခြားသော ဖုန်းများ';

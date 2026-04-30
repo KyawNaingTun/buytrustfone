@@ -92,16 +92,22 @@ class _ConversationTile extends StatelessWidget {
       leading: isGroup ? const _GroupAvatar() : _Avatar(imageUrl: summary.otherUserAvatarUrl, fallback: name),
       title: Row(
         children: [
-          Flexible(
-            child: Text(
-              name,
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w600),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    name,
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (isGroup) ...[const SizedBox(width: 6), _GroupTag(label: l10n.chatListGroupTag)],
+              ],
             ),
           ),
-          if (isGroup) ...[const SizedBox(width: 6), _GroupTag(label: l10n.chatListGroupTag)],
-          const Spacer(),
+          const SizedBox(width: 8),
           Text(
             _formatTimestamp(context, timestamp),
             style: theme.textTheme.labelSmall?.copyWith(color: hasUnread ? theme.colorScheme.primary : theme.colorScheme.outline, fontWeight: hasUnread ? FontWeight.w700 : null),

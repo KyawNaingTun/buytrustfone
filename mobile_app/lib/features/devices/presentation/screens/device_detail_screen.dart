@@ -10,6 +10,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/providers/supabase_provider.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
+import '../../../saved/domain/providers/saved_devices_provider.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
 
@@ -68,10 +69,7 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
   Future<void> _contactSeller() async {
     var user = ref.read(currentUserProvider);
     if (user == null) {
-      final signedIn = await ensureSignedIn(
-        context,
-        reason: AppLocalizations.of(context).authPromptToContact,
-      );
+      final signedIn = await ensureSignedIn(context, reason: AppLocalizations.of(context).authPromptToContact);
       if (!signedIn) return;
       user = ref.read(currentUserProvider);
       if (user == null) return;
@@ -149,7 +147,14 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(device.title, style: theme.textTheme.headlineSmall),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(device.title, style: theme.textTheme.headlineSmall)),
+                      const SizedBox(width: 8),
+                      _SaveButton(deviceId: device.id),
+                    ],
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     price,
@@ -169,6 +174,7 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
                   ),
                   const SizedBox(height: 20),
                   Text(l10n.deviceListedOn(DateFormat.yMMMd(locale).format(device.createdAt)), style: theme.textTheme.bodySmall),
+                  if (device.seller != null) ...[const SizedBox(height: 16), _SellerCard(seller: device.seller!)],
                   const SizedBox(height: 20),
                   _SectionTitle(l10n.deviceDescription),
                   const SizedBox(height: 8),
@@ -254,6 +260,19 @@ class _ImageCarouselState extends State<_ImageCarousel> {
     super.dispose();
   }
 
+  void _openGallery(BuildContext context, int initialIndex) {
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierColor: Colors.black,
+        transitionDuration: const Duration(milliseconds: 250),
+        reverseTransitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (_, _, _) => _PhotoGalleryScreen(images: widget.images, initialIndex: initialIndex),
+        transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.images.isEmpty) {
@@ -271,12 +290,18 @@ class _ImageCarouselState extends State<_ImageCarousel> {
             controller: _controller,
             itemCount: widget.images.length,
             onPageChanged: (i) => setState(() => _index = i),
-            itemBuilder: (context, i) => CachedNetworkImage(
-              imageUrl: widget.images[i].url,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              placeholder: (_, _) => const ColoredBox(color: Colors.black12),
-              errorWidget: (_, _, _) => const Icon(Icons.error),
+            itemBuilder: (context, i) => GestureDetector(
+              onTap: () => _openGallery(context, i),
+              child: Hero(
+                tag: 'device-image-${widget.images[i].url}',
+                child: CachedNetworkImage(
+                  imageUrl: widget.images[i].url,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  placeholder: (_, _) => const ColoredBox(color: Colors.black12),
+                  errorWidget: (_, _, _) => const Icon(Icons.error),
+                ),
+              ),
             ),
           ),
           if (widget.images.length > 1)
@@ -304,6 +329,128 @@ class _ImageCarouselState extends State<_ImageCarousel> {
   }
 }
 
+class _PhotoGalleryScreen extends StatefulWidget {
+  const _PhotoGalleryScreen({required this.images, required this.initialIndex});
+
+  final List<DeviceImageModel> images;
+  final int initialIndex;
+
+  @override
+  State<_PhotoGalleryScreen> createState() => _PhotoGalleryScreenState();
+}
+
+class _PhotoGalleryScreenState extends State<_PhotoGalleryScreen> {
+  late final PageController _pageController;
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialIndex;
+    _pageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        title: Text('${_index + 1} / ${widget.images.length}', style: const TextStyle(color: Colors.white)),
+      ),
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: widget.images.length,
+        onPageChanged: (i) => setState(() => _index = i),
+        itemBuilder: (context, i) => _ZoomableImage(url: widget.images[i].url),
+      ),
+    );
+  }
+}
+
+class _ZoomableImage extends StatefulWidget {
+  const _ZoomableImage({required this.url});
+
+  final String url;
+
+  @override
+  State<_ZoomableImage> createState() => _ZoomableImageState();
+}
+
+class _ZoomableImageState extends State<_ZoomableImage> with SingleTickerProviderStateMixin {
+  final _transformationController = TransformationController();
+  late final AnimationController _animationController;
+  Animation<Matrix4>? _zoomAnimation;
+  TapDownDetails? _doubleTapDetails;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(vsync: this, duration: const Duration(milliseconds: 200))
+      ..addListener(() {
+        if (_zoomAnimation != null) {
+          _transformationController.value = _zoomAnimation!.value;
+        }
+      });
+  }
+
+  @override
+  void dispose() {
+    _transformationController.dispose();
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  void _handleDoubleTap() {
+    final current = _transformationController.value;
+    final isZoomedIn = current != Matrix4.identity();
+    Matrix4 target;
+    if (isZoomedIn) {
+      target = Matrix4.identity();
+    } else {
+      final position = _doubleTapDetails?.localPosition ?? Offset.zero;
+      target = Matrix4.identity()
+        ..translateByDouble(-position.dx * 1.5, -position.dy * 1.5, 0, 1)
+        ..scaleByDouble(2.5, 2.5, 1, 1);
+    }
+    _zoomAnimation = Matrix4Tween(begin: current, end: target).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOut));
+    _animationController.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onDoubleTapDown: (d) => _doubleTapDetails = d,
+      onDoubleTap: _handleDoubleTap,
+      child: Hero(
+        tag: 'device-image-${widget.url}',
+        child: InteractiveViewer(
+          transformationController: _transformationController,
+          minScale: 1,
+          maxScale: 5,
+          child: Center(
+            child: CachedNetworkImage(
+              imageUrl: widget.url,
+              fit: BoxFit.contain,
+              placeholder: (_, _) => const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+              errorWidget: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white, size: 48),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);
 
@@ -312,6 +459,112 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(text, style: Theme.of(context).textTheme.titleMedium);
+  }
+}
+
+class _SaveButton extends ConsumerWidget {
+  const _SaveButton({required this.deviceId});
+
+  final String deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final isSaved = ref.watch(savedDevicesProvider.select((s) => s.contains(deviceId)));
+    return IconButton(
+      tooltip: isSaved ? l10n.feedUnsaveTooltip : l10n.feedSaveTooltip,
+      onPressed: () => _onPressed(context, ref),
+      icon: Icon(isSaved ? Icons.favorite : Icons.favorite_border, color: isSaved ? Colors.redAccent : theme.colorScheme.onSurface),
+    );
+  }
+
+  Future<void> _onPressed(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final user = ref.read(currentUserProvider);
+    if (user == null) {
+      final signedIn = await ensureSignedIn(context, reason: l10n.authPromptToFavorite);
+      if (!signedIn) return;
+    }
+    final result = await ref.read(savedDevicesProvider.notifier).toggle(deviceId);
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text(result.error != null ? l10n.savedToggleFailed : (result.nowSaved ? l10n.savedToggleAdded : l10n.savedToggleRemoved)), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
+  }
+}
+
+class _SellerCard extends StatelessWidget {
+  const _SellerCard({required this.seller});
+
+  final SellerInfo seller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final name = seller.name?.trim().isNotEmpty == true ? seller.name! : l10n.authName;
+    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
+    final hasAvatar = seller.avatarUrl != null && seller.avatarUrl!.isNotEmpty;
+
+    return Container(
+      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 40,
+            height: 40,
+            child: hasAvatar
+                ? ClipOval(
+                    child: CachedNetworkImage(
+                      imageUrl: seller.avatarUrl!,
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => const ColoredBox(color: Colors.black12),
+                      errorWidget: (_, _, _) => CircleAvatar(child: Text(initial)),
+                    ),
+                  )
+                : CircleAvatar(
+                    backgroundColor: theme.colorScheme.secondaryContainer,
+                    child: Text(
+                      initial,
+                      style: TextStyle(color: theme.colorScheme.onSecondaryContainer, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    if (seller.isVerified) ...[const SizedBox(width: 4), Icon(Icons.verified, size: 14, color: theme.colorScheme.primary)],
+                  ],
+                ),
+                Text(l10n.sellerProfileTitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton(
+            onPressed: () => context.push('/sellers/${seller.id}'),
+            style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12), visualDensity: VisualDensity.compact),
+            child: Text(l10n.sellerSeeProfile),
+          ),
+        ],
+      ),
+    );
   }
 }
 

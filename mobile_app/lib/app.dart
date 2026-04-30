@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'core/locale/locale_provider.dart';
 import 'core/theme/app_text_styles.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'features/auth/domain/providers/auth_provider.dart';
 import 'features/auth/presentation/screens/forgot_password_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
@@ -23,7 +24,7 @@ import 'features/notifications/presentation/screens/notifications_screen.dart';
 import 'features/notifications/presentation/widgets/push_notification_banner.dart';
 import 'features/profile/presentation/screens/edit_profile_screen.dart';
 import 'features/profile/presentation/screens/profile_screen.dart';
-import 'features/profile/presentation/screens/settings_screen.dart';
+import 'features/profile/presentation/screens/seller_profile_screen.dart';
 import 'features/ratings/presentation/screens/post_trade_rating_screen.dart';
 import 'features/saved/presentation/screens/saved_screen.dart';
 import 'features/search/presentation/screens/search_screen.dart';
@@ -78,7 +79,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/profile/edit', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const EditProfileScreen()),
-      GoRoute(path: '/profile/settings', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const SettingsScreen()),
+      GoRoute(
+        path: '/sellers/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => SellerProfileScreen(sellerId: state.pathParameters['id']!),
+      ),
       GoRoute(path: '/devices/create', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const CreateDeviceScreen()),
       GoRoute(
         path: '/devices/:id/edit',
@@ -133,6 +138,7 @@ class _TrustfoneAppState extends ConsumerState<TrustfoneApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final locale = ref.watch(localeProvider);
+    final themeMode = ref.watch(themeModeProvider);
     // Re-sync the FCM token when auth state changes (e.g. after sign-in).
     ref.listen(authStateProvider, (_, _) {
       ref.read(pushNotificationServiceProvider).initialize();
@@ -142,6 +148,7 @@ class _TrustfoneAppState extends ConsumerState<TrustfoneApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: appTheme.light(),
       darkTheme: appTheme.dark(),
+      themeMode: themeMode,
       locale: locale,
       supportedLocales: supportedAppLocales,
       localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],

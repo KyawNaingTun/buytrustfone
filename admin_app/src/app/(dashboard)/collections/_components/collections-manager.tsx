@@ -30,6 +30,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { ImageUploadField } from '@/components/shared/image-upload-field'
+import { StorageBuckets } from '@/lib/constants/storage'
 import {
   Table,
   TableBody,
@@ -438,13 +440,18 @@ function CollectionFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="collection-image">Image URL</Label>
-            <Input
-              id="collection-image"
-              type="url"
-              placeholder="https://…"
+            <Label>Cover image</Label>
+            <ImageUploadField
+              value={form.watch('image_url') ?? null}
+              onChange={(url) =>
+                form.setValue('image_url', url ?? '', {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+              bucket={StorageBuckets.collections}
+              fileNameHint={form.watch('slug') || form.watch('name_en')}
               disabled={isPending}
-              {...form.register('image_url')}
             />
             {form.formState.errors.image_url ? (
               <p className="text-sm text-destructive">

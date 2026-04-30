@@ -19,7 +19,8 @@ class DeviceRepository {
       'category:categories(*, category_translations(name, lang_code)), '
       'condition:conditions(*, '
       'condition_translations(name, description, lang_code)), '
-      'images:device_images(*)';
+      'images:device_images(*), '
+      'seller:users!devices_seller_id_fkey(id, name, avatar_url, is_verified)';
 
   Future<Either<Failure, List<DeviceModel>>> getActiveDevices({required String lang, int page = 0, int pageSize = 20}) async {
     try {

@@ -31,12 +31,13 @@ class DeviceCard extends ConsumerWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(8),
             child: AspectRatio(
-              aspectRatio: 4 / 5,
+              aspectRatio: 3 / 3.5,
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -70,34 +71,30 @@ class DeviceCard extends ConsumerWidget {
               ),
             ),
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (device.brand != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (warranty != null) ...[_WarrantyBadge(label: l10n.feedWarrantyBadge(warranty)), const SizedBox(width: 4)],
+                Row(
+                  children: [
                     Text(
-                      device.brand!.name,
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      maxLines: 1,
+                      device.title,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  Text(
-                    device.title,
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    price,
-                    style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.bold),
-                  ),
-                  if (warranty != null) ...[const SizedBox(height: 4), _WarrantyBadge(label: l10n.feedWarrantyBadge(warranty))],
-                ],
-              ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  price,
+                  style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                if (device.seller != null) ...[const SizedBox(height: 6), _SellerRow(seller: device.seller!)],
+              ],
             ),
           ),
         ],
@@ -112,13 +109,22 @@ class DeviceCard extends ConsumerWidget {
   }
 
   Future<void> _onSavePressed(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final user = ref.read(currentUserProvider);
     if (user == null) {
-      final l10n = AppLocalizations.of(context);
       final signedIn = await ensureSignedIn(context, reason: l10n.authPromptToFavorite);
       if (!signedIn) return;
     }
-    await ref.read(savedDevicesProvider.notifier).toggle(device.id);
+    final result = await ref.read(savedDevicesProvider.notifier).toggle(device.id);
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text(_snackMessage(l10n, result)), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
+  }
+
+  String _snackMessage(AppLocalizations l10n, ({bool nowSaved, String? error}) result) {
+    if (result.error != null) return l10n.savedToggleFailed;
+    return result.nowSaved ? l10n.savedToggleAdded : l10n.savedToggleRemoved;
   }
 }
 
@@ -155,24 +161,23 @@ class _WarrantyBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Colors.blue.shade700;
+    final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
+        color: theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.shield_outlined, size: 12, color: color),
-          const SizedBox(width: 4),
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600),
+              style: TextStyle(color: theme.colorScheme.surface, fontSize: 10, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -203,6 +208,67 @@ class _SaveButton extends StatelessWidget {
         constraints: const BoxConstraints.tightFor(width: 28, height: 28),
         onPressed: onPressed,
         icon: Icon(isSaved ? Icons.favorite : Icons.favorite_border, color: isSaved ? Colors.redAccent : theme.colorScheme.onSurface),
+      ),
+    );
+  }
+}
+
+class _SellerRow extends StatelessWidget {
+  const _SellerRow({required this.seller});
+
+  final SellerInfo seller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = seller.name?.trim().isNotEmpty == true ? seller.name! : '—';
+    final initial = name == '—' ? '?' : name[0].toUpperCase();
+    final hasAvatar = seller.avatarUrl != null && seller.avatarUrl!.isNotEmpty;
+    return Row(
+      children: [
+        SizedBox(
+          width: 18,
+          height: 18,
+          child: hasAvatar
+              ? ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: seller.avatarUrl!,
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) => const ColoredBox(color: Colors.black12),
+                    errorWidget: (_, _, _) => _AvatarFallback(initial: initial),
+                  ),
+                )
+              : _AvatarFallback(initial: initial),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ),
+        if (seller.isVerified) ...[const SizedBox(width: 4), Icon(Icons.verified, size: 12, color: theme.colorScheme.primary)],
+      ],
+    );
+  }
+}
+
+class _AvatarFallback extends StatelessWidget {
+  const _AvatarFallback({required this.initial});
+
+  final String initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(color: theme.colorScheme.secondaryContainer, shape: BoxShape.circle),
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: TextStyle(color: theme.colorScheme.onSecondaryContainer, fontSize: 10, fontWeight: FontWeight.w700),
       ),
     );
   }

@@ -530,6 +530,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'A safe trading request already exists for this conversation.';
 
   @override
+  String get chatLearnMore => 'Learn more';
+
+  @override
+  String get chatSafeTradingLearnMoreTitle => 'About Safe Trading';
+
+  @override
+  String get chatSafeTradingLearnMoreBody =>
+      'Safe Trading adds a marketplace admin to your chat to oversee the transaction. The admin verifies the buyer\'s payment, confirms delivery of the device, and only releases funds to the seller once both sides have confirmed. This protects buyers from fraud and gives sellers peace of mind.';
+
+  @override
   String get safeTradingStatusPending => 'Pending review';
 
   @override
@@ -715,6 +725,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLogoutFailed => 'Could not log out. Please try again.';
 
   @override
+  String get profileTheme => 'Theme';
+
+  @override
+  String get profileThemeSystem => 'System';
+
+  @override
+  String get profileThemeLight => 'Light';
+
+  @override
+  String get profileThemeDark => 'Dark';
+
+  @override
+  String get profilePrivacyPolicy => 'Privacy policy';
+
+  @override
+  String get profileAppVersion => 'App version';
+
+  @override
+  String get profileGuestSellingPrompt =>
+      'Sign in to start selling your devices.';
+
+  @override
+  String get profileGuestBuyingPrompt =>
+      'Sign in to save and message about devices you like.';
+
+  @override
   String get ratingsTitle => 'Ratings';
 
   @override
@@ -856,6 +892,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get savedEmptyHint =>
       'Tap the heart on a listing to save it for later.';
+
+  @override
+  String get savedToggleAdded => 'Saved to your favourites.';
+
+  @override
+  String get savedToggleRemoved => 'Removed from your favourites.';
+
+  @override
+  String get savedToggleFailed =>
+      'Could not update your saved list. Please try again.';
+
+  @override
+  String get sellerProfileTitle => 'Seller';
+
+  @override
+  String get sellerProfileListings => 'Listings';
+
+  @override
+  String get sellerProfileNoListings =>
+      'This seller has no active listings yet.';
+
+  @override
+  String get sellerSeeProfile => 'See profile';
 
   @override
   String get feedFeaturedTitle => 'Featured devices';

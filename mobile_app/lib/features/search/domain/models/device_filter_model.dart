@@ -142,9 +142,18 @@ DeviceModel _deviceFromSearchHit(Map<String, dynamic> hit) {
   final specs = hit['specifications'];
   final imageUrl = hit['primary_image_url'] as String?;
   final features = hit['features'];
+  final sellerId = hit['seller_id'] as String?;
+  final seller = sellerId == null
+      ? null
+      : SellerInfo(
+          id: sellerId,
+          name: hit['seller_name'] as String?,
+          avatarUrl: hit['seller_avatar_url'] as String?,
+          isVerified: hit['seller_is_verified'] == true,
+        );
   return DeviceModel(
     id: hit['id'] as String,
-    sellerId: (hit['seller_id'] as String?) ?? '',
+    sellerId: sellerId ?? '',
     title: hit['title'] as String,
     price: (hit['price'] as num).toDouble(),
     status: (hit['status'] as String?) ?? 'active',
@@ -169,5 +178,6 @@ DeviceModel _deviceFromSearchHit(Map<String, dynamic> hit) {
             ),
           ]
         : const [],
+    seller: seller,
   );
 }

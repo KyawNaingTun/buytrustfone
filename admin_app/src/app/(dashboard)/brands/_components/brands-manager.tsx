@@ -28,6 +28,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ImageUploadField } from '@/components/shared/image-upload-field'
+import { StorageBuckets } from '@/lib/constants/storage'
 import {
   Table,
   TableBody,
@@ -362,13 +364,18 @@ function BrandFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="brand-logo">Logo URL</Label>
-            <Input
-              id="brand-logo"
-              type="url"
-              placeholder="https://…"
+            <Label>Logo</Label>
+            <ImageUploadField
+              value={form.watch('logo_url') ?? null}
+              onChange={(url) =>
+                form.setValue('logo_url', url ?? '', {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+              bucket={StorageBuckets.brands}
+              fileNameHint={form.watch('slug') || form.watch('name_en')}
               disabled={isPending}
-              {...form.register('logo_url')}
             />
             {form.formState.errors.logo_url ? (
               <p className="text-sm text-destructive">

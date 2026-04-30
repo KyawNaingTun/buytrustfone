@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
@@ -199,12 +200,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.55),
-            delegate: SliverChildBuilderDelegate((context, index) {
+          sliver: SliverMasonryGrid.count(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childCount: _results.length,
+            itemBuilder: (context, index) {
               final device = _results[index];
               return DeviceCard(device: device, onTap: () => context.push('/devices/${device.id}'));
-            }, childCount: _results.length),
+            },
           ),
         ),
         if (_hasMore)
