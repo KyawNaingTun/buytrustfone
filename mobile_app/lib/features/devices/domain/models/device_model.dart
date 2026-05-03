@@ -40,6 +40,8 @@ class DeviceModel {
     this.features = const [],
     this.images = const [],
     this.seller,
+    this.soldAt,
+    this.expiredAt,
   });
 
   final String id;
@@ -69,6 +71,16 @@ class DeviceModel {
   @JsonKey(includeFromJson: false, includeToJson: false)
   final SellerInfo? seller;
 
+  /// Set when the seller marks the listing as sold.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final DateTime? soldAt;
+
+  /// Set when the listing expires (auto-managed by backend job).
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final DateTime? expiredAt;
+
+  bool get isSold => status == 'sold';
+
   factory DeviceModel.fromJson(Map<String, dynamic> json) =>
       _$DeviceModelFromJson(json);
 
@@ -94,6 +106,8 @@ class DeviceModel {
         features: features,
         images: images,
         seller: seller ?? this.seller,
+        soldAt: soldAt,
+        expiredAt: expiredAt,
       );
 
   factory DeviceModel.fromRow(Map<String, dynamic> row, String lang) {
@@ -144,6 +158,12 @@ class DeviceModel {
           : const [],
       seller: row['seller'] is Map
           ? SellerInfo.fromRow(Map<String, dynamic>.from(row['seller'] as Map))
+          : null,
+      soldAt: row['sold_at'] != null
+          ? DateTime.parse(row['sold_at'] as String)
+          : null,
+      expiredAt: row['expired_at'] != null
+          ? DateTime.parse(row['expired_at'] as String)
           : null,
     );
   }
@@ -363,7 +383,9 @@ class CollectionModel {
           Map<String, dynamic>.from(deviceMap),
           lang,
         );
-        if (device.status != 'active') continue;
+        // Hide pending/rejected listings; sold devices stay so buyers see
+        // the seller's full track record (rendered with the SOLD overlay).
+        if (device.status != 'active' && device.status != 'sold') continue;
         final sort = (map['sort'] as num?)?.toInt() ?? 0;
         devices.add(_OrderedDevice(sort: sort, device: device));
       }

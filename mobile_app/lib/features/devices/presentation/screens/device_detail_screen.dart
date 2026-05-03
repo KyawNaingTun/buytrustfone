@@ -351,15 +351,25 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
             bottom: 16,
             child: SafeArea(
               child: FilledButton.icon(
-                onPressed: _contactingSeller ? null : _contactSeller,
+                onPressed: widget.device.isSold || _contactingSeller
+                    ? null
+                    : _contactSeller,
                 icon: _contactingSeller
                     ? const SizedBox(
                         height: 18,
                         width: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.chat_bubble_outline),
-                label: Text(l10n.deviceContactSeller),
+                    : Icon(
+                        widget.device.isSold
+                            ? Icons.do_disturb_alt_outlined
+                            : Icons.chat_bubble_outline,
+                      ),
+                label: Text(
+                  widget.device.isSold
+                      ? l10n.deviceSoldOutDisabled
+                      : l10n.deviceContactSeller,
+                ),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                 ),

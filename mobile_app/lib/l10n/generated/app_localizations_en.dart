@@ -262,6 +262,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceContactSeller => 'Contact Seller';
 
   @override
+  String get deviceSoldOutBadge => 'SOLD';
+
+  @override
+  String get deviceSoldOutDisabled => 'Sold out';
+
+  @override
   String get deviceOwnListing => 'This is your own listing.';
 
   @override
@@ -430,6 +436,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDevicesEdit => 'Edit listing';
+
+  @override
+  String get myDevicesViewManage => 'Manage';
+
+  @override
+  String get myDevicesViewPreview => 'Buyer view';
 
   @override
   String get editTitle => 'Edit listing';

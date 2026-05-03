@@ -265,6 +265,12 @@ class AppLocalizationsMy extends AppLocalizations {
   String get deviceContactSeller => 'ရောင်းသူကို ဆက်သွယ်ရန်';
 
   @override
+  String get deviceSoldOutBadge => 'ရောင်းပြီး';
+
+  @override
+  String get deviceSoldOutDisabled => 'ရောင်းပြီးပါပြီ';
+
+  @override
   String get deviceOwnListing => 'ဤသည်မှာ သင်၏ကိုယ်ပိုင်စာရင်းဖြစ်သည်။';
 
   @override
@@ -431,10 +437,16 @@ class AppLocalizationsMy extends AppLocalizations {
   String get myDevicesSignInPrompt => 'အရောင်းစာရင်းကြည့်ရန် အကောင့်ဝင်ပါ။';
 
   @override
-  String get myDevicesMarkSold => 'ရောင်းပြီးအဖြစ် မှတ်ရန်';
+  String get myDevicesMarkSold => 'ရောင်းပြီး';
 
   @override
-  String get myDevicesEdit => 'စာရင်းကို ပြင်ရန်';
+  String get myDevicesEdit => 'ပြင်မည်';
+
+  @override
+  String get myDevicesViewManage => 'စီမံရန်';
+
+  @override
+  String get myDevicesViewPreview => 'ဝယ်သူမြင်ကွင်း';
 
   @override
   String get editTitle => 'စာရင်းပြင်ဆင်ရန်';

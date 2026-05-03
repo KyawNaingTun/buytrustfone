@@ -584,6 +584,18 @@ abstract class AppLocalizations {
   /// **'Contact Seller'**
   String get deviceContactSeller;
 
+  /// No description provided for @deviceSoldOutBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SOLD'**
+  String get deviceSoldOutBadge;
+
+  /// No description provided for @deviceSoldOutDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get deviceSoldOutDisabled;
+
   /// No description provided for @deviceOwnListing.
   ///
   /// In en, this message translates to:
@@ -913,6 +925,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit listing'**
   String get myDevicesEdit;
+
+  /// No description provided for @myDevicesViewManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get myDevicesViewManage;
+
+  /// No description provided for @myDevicesViewPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer view'**
+  String get myDevicesViewPreview;
 
   /// No description provided for @editTitle.
   ///

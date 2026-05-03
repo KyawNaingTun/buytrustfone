@@ -117,6 +117,10 @@ class DeviceCard extends ConsumerWidget {
                       top: 6,
                       child: _CompareToggle(device: device),
                     ),
+                  if (device.isSold)
+                    Positioned.fill(
+                      child: _SoldOverlay(label: l10n.deviceSoldOutBadge),
+                    ),
                 ],
               ),
             ),
@@ -475,6 +479,42 @@ class _AvatarFallback extends StatelessWidget {
           color: theme.colorScheme.onSecondaryContainer,
           fontSize: 10,
           fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _SoldOverlay extends StatelessWidget {
+  const _SoldOverlay({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.45),
+        alignment: Alignment.center,
+        child: Transform.rotate(
+          angle: -0.20,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.red.shade700,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+              ),
+            ),
+          ),
         ),
       ),
     );

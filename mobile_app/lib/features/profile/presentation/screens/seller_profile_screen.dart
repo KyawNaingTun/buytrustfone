@@ -55,8 +55,11 @@ class SellerProfileScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(sellerProfileProvider(sellerId)),
           ),
           data: (user) {
-            final activeOnly = devicesAsync.maybeWhen(
-              data: (d) => d.where((dev) => dev.status == 'active').toList(),
+            final displayDevices = devicesAsync.maybeWhen(
+              data: (d) => d
+                  .where((dev) =>
+                      dev.status == 'active' || dev.status == 'sold')
+                  .toList(),
               orElse: () => const <dynamic>[],
             );
             return CustomScrollView(
@@ -82,7 +85,7 @@ class SellerProfileScreen extends ConsumerWidget {
                     ),
                   ),
                   data: (_) {
-                    if (activeOnly.isEmpty) {
+                    if (displayDevices.isEmpty) {
                       return SliverToBoxAdapter(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
@@ -103,9 +106,9 @@ class SellerProfileScreen extends ConsumerWidget {
                         crossAxisCount: 2,
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
-                        childCount: activeOnly.length,
+                        childCount: displayDevices.length,
                         itemBuilder: (context, i) {
-                          final device = activeOnly[i];
+                          final device = displayDevices[i];
                           return DeviceCard(
                             device: device,
                             onTap: () => context.push('/devices/${device.id}'),

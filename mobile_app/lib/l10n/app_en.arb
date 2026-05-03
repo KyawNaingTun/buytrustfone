@@ -89,6 +89,8 @@
   "deviceCertificateAvailable": "Available",
   "deviceCertificateNone": "None",
   "deviceContactSeller": "Contact Seller",
+  "deviceSoldOutBadge": "SOLD",
+  "deviceSoldOutDisabled": "Sold out",
   "deviceOwnListing": "This is your own listing.",
   "deviceListedOn": "Listed {date}",
   "@deviceListedOn": {
@@ -158,6 +160,8 @@
   "myDevicesSignInPrompt": "Sign in to view your listings.",
   "myDevicesMarkSold": "Mark as sold",
   "myDevicesEdit": "Edit listing",
+  "myDevicesViewManage": "Manage",
+  "myDevicesViewPreview": "Buyer view",
   "editTitle": "Edit listing",
   "editSave": "Save changes",
   "editSaved": "Listing updated.",

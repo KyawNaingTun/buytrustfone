@@ -1,0 +1,4 @@
+workflows:
+  default-workflow:
+    name: Default workflow
+    working_directory: mobile_app
