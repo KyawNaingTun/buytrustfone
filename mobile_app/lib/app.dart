@@ -14,6 +14,8 @@ import 'features/auth/presentation/screens/register_screen.dart';
 import 'features/chat/domain/providers/chat_sound_provider.dart';
 import 'features/chat/presentation/screens/chat_screen.dart';
 import 'features/chat/presentation/screens/conversations_list_screen.dart';
+import 'features/compare/presentation/screens/compare_screen.dart';
+import 'features/devices/presentation/screens/collection_detail_screen.dart';
 import 'features/devices/presentation/screens/create_device_screen.dart';
 import 'features/devices/presentation/screens/device_detail_screen.dart';
 import 'features/devices/presentation/screens/devices_feed_screen.dart';
@@ -22,6 +24,8 @@ import 'features/devices/presentation/screens/my_devices_screen.dart';
 import 'features/notifications/domain/providers/push_notification_provider.dart';
 import 'features/notifications/presentation/screens/notifications_screen.dart';
 import 'features/notifications/presentation/widgets/push_notification_banner.dart';
+import 'features/onboarding/domain/welcome_seen_provider.dart';
+import 'features/onboarding/presentation/screens/welcome_screen.dart';
 import 'features/profile/presentation/screens/edit_profile_screen.dart';
 import 'features/profile/presentation/screens/profile_screen.dart';
 import 'features/profile/presentation/screens/seller_profile_screen.dart';
@@ -36,20 +40,31 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final routerProvider = Provider<GoRouter>((ref) {
   final client = ref.watch(supabaseClientProvider);
-  // Rebuild the router whenever auth state changes so redirect re-evaluates.
+  // Rebuild the router whenever auth state or welcome flag changes so redirect re-evaluates.
   ref.watch(authStateProvider);
+  ref.watch(welcomeSeenProvider);
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/home',
     redirect: (context, state) {
       final isLoggedIn = client.auth.currentSession != null;
+      final welcomeSeen = ref.read(welcomeSeenProvider);
       final path = state.matchedLocation;
       final isAuthRoute = path.startsWith('/auth');
-      if (isLoggedIn && isAuthRoute) return '/home';
+      final isWelcomeRoute = path == '/welcome';
+
+      // Show welcome on first launch and after logout, until the user picks
+      // an option (sign in / register / continue as guest).
+      if (!isLoggedIn && !welcomeSeen && !isWelcomeRoute && !isAuthRoute) {
+        return '/welcome';
+      }
+      if (welcomeSeen && isWelcomeRoute) return '/home';
+      if (isLoggedIn && (isAuthRoute || isWelcomeRoute)) return '/home';
       return null;
     },
     routes: [
+      GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen()),
       GoRoute(path: '/auth/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/auth/register', builder: (context, state) => const RegisterScreen()),
       GoRoute(path: '/auth/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
@@ -96,6 +111,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => DeviceDetailScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(path: '/devices', redirect: (context, state) => '/home'),
+      GoRoute(
+        path: '/collections/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            CollectionDetailScreen(id: state.pathParameters['id']!),
+      ),
       GoRoute(path: '/my-devices', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const MyDevicesScreen()),
       GoRoute(
         path: '/chat/:conversationId',
@@ -111,6 +132,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/ai-agent', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const _Placeholder('AI Agent')),
       GoRoute(path: '/notifications', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const NotificationsScreen()),
+      GoRoute(path: '/compare', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const CompareScreen()),
       GoRoute(path: '/search', redirect: (context, state) => '/browse'),
     ],
   );

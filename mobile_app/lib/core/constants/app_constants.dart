@@ -17,4 +17,7 @@ class AppConstants {
   /// External URL for the Privacy Policy page opened from the profile screen.
   /// Replace with the canonical policy URL when published.
   static const privacyPolicyUrl = 'https://example.com/privacy-policy';
+
+  /// External URL for the Terms of Service page linked from the welcome screen.
+  static const termsOfServiceUrl = 'https://example.com/terms-of-service';
 }

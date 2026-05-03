@@ -145,6 +145,41 @@ class AuthRepository {
     }
   }
 
+  /// Request an OTP to attach (or change) the phone number for the currently
+  /// signed-in user. Use [verifyPhoneChangeOtp] to confirm.
+  Future<void> requestPhoneChangeOtp(String phone) async {
+    try {
+      await _client.auth.updateUser(UserAttributes(phone: phone));
+    } on AuthException catch (e) {
+      throw AppException(e.message);
+    }
+  }
+
+  /// Verify the OTP for a phone change. On success, [auth.currentUser.phone]
+  /// is updated and the public `users.phone` row is mirrored.
+  Future<void> verifyPhoneChangeOtp({
+    required String phone,
+    required String token,
+  }) async {
+    try {
+      final response = await _client.auth.verifyOTP(
+        phone: phone,
+        token: token,
+        type: OtpType.phoneChange,
+      );
+      final userId = response.user?.id;
+      if (userId != null) {
+        await _client
+            .from(SupabaseTables.users)
+            .upsert({'id': userId, 'phone': phone});
+      }
+    } on AuthException catch (e) {
+      throw AppException(e.message);
+    } on PostgrestException catch (e) {
+      throw AppException(e.message);
+    }
+  }
+
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _client.auth.resetPasswordForEmail(

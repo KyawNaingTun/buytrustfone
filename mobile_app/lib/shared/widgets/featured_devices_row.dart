@@ -23,7 +23,7 @@ class FeaturedDevicesRow extends ConsumerWidget {
 
     return asyncDevices.when(
       loading: () => const SizedBox(
-        height: 280,
+        height: 240,
         child: Center(child: CircularProgressIndicator()),
       ),
       error: (_, _) => const SizedBox.shrink(),
@@ -36,11 +36,8 @@ class FeaturedDevicesRow extends ConsumerWidget {
           children: featured
               .map(
                 (d) => SizedBox(
-                  width: 160,
-                  child: DeviceCard(
-                    device: d,
-                    onTap: () => onTapDevice(d),
-                  ),
+                  width: 150,
+                  child: DeviceCard(device: d, onTap: () => onTapDevice(d)),
                 ),
               )
               .toList(),
@@ -66,29 +63,43 @@ class _Section extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(0, 8, 0, 4),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+          Row(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              Spacer(),
+              IconButton(
+                icon: const Icon(Icons.arrow_forward_ios, size: 18),
+                onPressed: () {},
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 310,
+            height: 280,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: children.length,

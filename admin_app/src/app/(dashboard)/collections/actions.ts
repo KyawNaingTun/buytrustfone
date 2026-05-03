@@ -23,6 +23,7 @@ async function requireAdmin() {
 function basePayload(values: CollectionFormValues) {
   return {
     slug: values.slug,
+    style: values.style,
     image_url: values.image_url ? values.image_url : null,
     sort: values.sort,
   }

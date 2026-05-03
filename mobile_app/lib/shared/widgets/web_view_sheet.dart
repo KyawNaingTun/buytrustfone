@@ -60,20 +60,22 @@ class _WebViewSheetState extends State<_WebViewSheet> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     return DraggableScrollableSheet(
-      initialChildSize: 0.85,
+      initialChildSize: 0.94,
       minChildSize: 0.4,
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollController) => Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
+            padding: const EdgeInsets.fromLTRB(16, 0, 0, 8),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     widget.title,
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 IconButton(

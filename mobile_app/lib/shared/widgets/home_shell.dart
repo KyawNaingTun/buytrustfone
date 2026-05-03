@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/providers/auth_provider.dart';
 import '../../features/chat/domain/providers/chat_provider.dart';
+import '../../features/compare/presentation/widgets/compare_bar.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 class HomeShell extends ConsumerWidget {
@@ -19,7 +20,12 @@ class HomeShell extends ConsumerWidget {
         ? 0
         : ref.watch(totalUnreadCountProvider(user.id));
     return Scaffold(
-      body: navigationShell,
+      body: Column(
+        children: [
+          Expanded(child: navigationShell),
+          const CompareBar(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: _onTap,

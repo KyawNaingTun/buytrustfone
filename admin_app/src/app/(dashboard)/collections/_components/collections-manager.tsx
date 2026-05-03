@@ -30,6 +30,13 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { ImageUploadField } from '@/components/shared/image-upload-field'
 import { StorageBuckets } from '@/lib/constants/storage'
 import {
@@ -41,8 +48,11 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import {
+  COLLECTION_STYLES,
+  COLLECTION_STYLE_LABELS,
   collectionSchema,
   type CollectionFormValues,
+  type CollectionStyle,
 } from '@/lib/validations/collection.schema'
 import { Routes } from '@/lib/constants/routes'
 import { pickTranslation } from '@/lib/i18n/pick-translation'
@@ -63,6 +73,7 @@ type CollectionDeviceLink = { device_id: string }
 export type Collection = {
   id: string
   slug: string
+  style: CollectionStyle
   image_url: string | null
   sort: number
   created_at: string
@@ -154,6 +165,7 @@ export function CollectionsManager({
               <TableHead>Name (EN)</TableHead>
               <TableHead>Name (MY)</TableHead>
               <TableHead>Slug</TableHead>
+              <TableHead>Style</TableHead>
               <TableHead className="w-24 text-right">Devices</TableHead>
               <TableHead className="w-20">Sort</TableHead>
               <TableHead>Created</TableHead>
@@ -164,7 +176,7 @@ export function CollectionsManager({
             {filtered.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={8}
+                  colSpan={9}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {initialData.length === 0
@@ -200,6 +212,9 @@ export function CollectionsManager({
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">
                       {collection.slug}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {COLLECTION_STYLE_LABELS[collection.style]}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {deviceCount}
@@ -303,6 +318,7 @@ function CollectionFormDialog({
     resolver: zodResolver(collectionSchema),
     values: {
       slug: target?.slug ?? '',
+      style: target?.style ?? 'horizontal_listing',
       image_url: target?.image_url ?? '',
       sort: target?.sort ?? 0,
       name_en: target ? nameFor(target, 'en') : '',
@@ -324,6 +340,7 @@ function CollectionFormDialog({
         }
         form.reset({
           slug: '',
+          style: 'horizontal_listing',
           image_url: '',
           sort: 0,
           name_en: '',
@@ -373,6 +390,39 @@ function CollectionFormDialog({
             {form.formState.errors.slug ? (
               <p className="text-sm text-destructive">
                 {form.formState.errors.slug.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="collection-style">Style</Label>
+            <Select
+              value={form.watch('style')}
+              onValueChange={(value) =>
+                form.setValue('style', value as CollectionStyle, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+              disabled={isPending}
+            >
+              <SelectTrigger id="collection-style">
+                <SelectValue placeholder="Select a style" />
+              </SelectTrigger>
+              <SelectContent>
+                {COLLECTION_STYLES.map((style) => (
+                  <SelectItem key={style} value={style}>
+                    {COLLECTION_STYLE_LABELS[style]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Controls how this collection is rendered in the marketplace feed.
+            </p>
+            {form.formState.errors.style ? (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.style.message}
               </p>
             ) : null}
           </div>

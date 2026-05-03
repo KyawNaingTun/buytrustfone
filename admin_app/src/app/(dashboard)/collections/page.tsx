@@ -11,7 +11,7 @@ export default async function CollectionsPage() {
   const { data, error } = await supabase
     .from(Tables.collections)
     .select(
-      'id, slug, image_url, sort, created_at, ' +
+      'id, slug, style, image_url, sort, created_at, ' +
         'collection_translations(lang_code, name, description), ' +
         'collection_devices(device_id)',
     )

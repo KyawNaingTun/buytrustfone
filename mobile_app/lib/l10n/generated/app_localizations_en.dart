@@ -685,6 +685,76 @@ class AppLocalizationsEn extends AppLocalizations {
       'Save listings, message sellers, and post your own devices.';
 
   @override
+  String get feedSafeTradingBannerTitle => 'Trade safely with Safe Trading';
+
+  @override
+  String get feedSafeTradingBannerSubtitle =>
+      'Our verified escrow service protects your money and device until both sides confirm the deal.';
+
+  @override
+  String get feedSafeTradingBannerCta => 'Learn more';
+
+  @override
+  String get welcomeTitle => 'Welcome to Trustfone';
+
+  @override
+  String get welcomeSubtitle =>
+      'Buy and sell second-hand phones with confidence.';
+
+  @override
+  String get welcomeSlide2Title => 'Trade safely';
+
+  @override
+  String get welcomeSlide2Subtitle =>
+      'Our escrow service protects every payment and delivery.';
+
+  @override
+  String get welcomeSlide3Title => 'Chat securely';
+
+  @override
+  String get welcomeSlide3Subtitle =>
+      'Message buyers and sellers in-app. Contact info is filtered to keep you safe.';
+
+  @override
+  String get welcomeSlide4Title => 'Find your perfect phone';
+
+  @override
+  String get welcomeSlide4Subtitle =>
+      'Browse verified listings, compare specs, and message sellers directly.';
+
+  @override
+  String get welcomeContinueAsGuest => 'Continue as guest';
+
+  @override
+  String get welcomeTermsAgreement => 'By continuing, you agree to our';
+
+  @override
+  String get welcomeTermsLink => 'Terms of Service';
+
+  @override
+  String get welcomePrivacyLink => 'Privacy Policy';
+
+  @override
+  String get welcomeAnd => 'and';
+
+  @override
+  String get phoneVerifyTitle => 'Verify your phone';
+
+  @override
+  String get phoneVerifyReasonSell =>
+      'Verify your phone number before you list a device. This helps buyers reach you and keeps the marketplace safe.';
+
+  @override
+  String get phoneVerifyReasonContact =>
+      'Verify your phone number before messaging the seller. This helps sellers know they\'re talking to a real buyer.';
+
+  @override
+  String get phoneVerifyDone => 'Phone verified.';
+
+  @override
+  String get phoneVerifyChange => 'Use a different number';
+
+  @override
   String get profileCity => 'City';
 
   @override
@@ -943,4 +1013,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String feedWarrantyBadge(String duration) {
     return '$duration warranty';
   }
+
+  @override
+  String get feedTimeJustNow => 'Just now';
+
+  @override
+  String feedTimeMinutesAgo(int count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String feedTimeHoursAgo(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String feedTimeDaysAgo(int count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String feedTimeWeeksAgo(int count) {
+    return '${count}w ago';
+  }
+
+  @override
+  String feedTimeMonthsAgo(int count) {
+    return '${count}mo ago';
+  }
+
+  @override
+  String feedTimeYearsAgo(int count) {
+    return '${count}y ago';
+  }
+
+  @override
+  String get compareTitle => 'Compare';
+
+  @override
+  String get compareActionCompare => 'Compare';
+
+  @override
+  String get compareSelectMore => 'Pick one more';
+
+  @override
+  String get compareClearAll => 'Clear';
+
+  @override
+  String get compareAddTooltip => 'Add to compare';
+
+  @override
+  String get compareRemoveTooltip => 'Remove from compare';
+
+  @override
+  String get compareEmpty => 'No devices in compare yet.';
+
+  @override
+  String get compareNeedsTwo => 'Add one more device to compare.';
+
+  @override
+  String get compareEmptyHint => 'Pick two devices to see them side by side.';
+
+  @override
+  String get compareEmptySlot => 'Pick a device';
+
+  @override
+  String get compareSnackAdded => 'Added to compare.';
+
+  @override
+  String get compareSnackRemoved => 'Removed from compare.';
+
+  @override
+  String get compareSnackFull => 'You can compare up to 2 devices.';
+
+  @override
+  String get comparePrice => 'Price';
+
+  @override
+  String get compareBrand => 'Brand';
+
+  @override
+  String get compareModel => 'Model';
+
+  @override
+  String get compareYear => 'Year';
+
+  @override
+  String get compareCondition => 'Condition';
+
+  @override
+  String get compareCategory => 'Category';
+
+  @override
+  String get compareValueUnknown => '—';
 }

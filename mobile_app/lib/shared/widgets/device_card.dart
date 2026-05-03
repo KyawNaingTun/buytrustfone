@@ -5,27 +5,44 @@ import 'package:intl/intl.dart';
 
 import '../../features/auth/domain/providers/auth_provider.dart';
 import '../../features/auth/presentation/widgets/auth_prompt_sheet.dart';
+import '../../features/compare/domain/providers/compare_provider.dart';
 import '../../features/devices/domain/models/device_model.dart';
 import '../../features/saved/domain/providers/saved_devices_provider.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 class DeviceCard extends ConsumerWidget {
-  const DeviceCard({super.key, required this.device, required this.onTap, this.showStatusBadge = false, this.showSaveButton = true, this.trailing});
+  const DeviceCard({
+    super.key,
+    required this.device,
+    required this.onTap,
+    this.showStatusBadge = false,
+    this.showSaveButton = true,
+    this.showCompareToggle = false,
+    this.trailing,
+  });
 
   final DeviceModel device;
   final VoidCallback onTap;
   final bool showStatusBadge;
   final bool showSaveButton;
+  final bool showCompareToggle;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final price = l10n.currencyUnit(NumberFormat.decimalPattern(l10n.localeName).format(device.price));
+    final price = l10n.currencyUnit(
+      NumberFormat.decimalPattern(l10n.localeName).format(device.price),
+    );
     final imageUrl = _primaryImageUrl();
-    final isSaved = ref.watch(savedDevicesProvider.select((s) => s.contains(device.id)));
-    final warranty = device.storeWarrantyMonths > 0 ? l10n.deviceStoreWarrantyMonths(device.storeWarrantyMonths) : null;
+    final isSaved = ref.watch(
+      savedDevicesProvider.select((s) => s.contains(device.id)),
+    );
+    final warranty = device.storeWarrantyMonths > 0
+        ? l10n.deviceStoreWarrantyMonths(device.storeWarrantyMonths)
+        : null;
+    final timeAgo = _formatTimeAgo(l10n, device.createdAt);
 
     return InkWell(
       onTap: onTap,
@@ -44,28 +61,61 @@ class DeviceCard extends ConsumerWidget {
                     child: imageUrl == null
                         ? Container(
                             color: theme.colorScheme.surfaceContainerHighest,
-                            child: const Icon(Icons.photo_album, size: 40, color: Colors.grey),
+                            child: const Icon(
+                              Icons.photo_album,
+                              size: 40,
+                              color: Colors.grey,
+                            ),
                           )
                         : CachedNetworkImage(
                             imageUrl: imageUrl,
                             fit: BoxFit.cover,
-                            placeholder: (_, _) => const ColoredBox(color: Colors.black12),
+                            placeholder: (_, _) =>
+                                const ColoredBox(color: Colors.black12),
                             errorWidget: (_, _, _) => const Icon(Icons.error),
                           ),
                   ),
-                  if (device.hasCertificate) Positioned(left: 6, top: 6, child: _CertifiedBadge(label: l10n.feedCertifiedBadge)),
-                  if (showStatusBadge) Positioned(left: 6, bottom: 6, child: _StatusBadge(status: device.status)),
+                  Positioned(
+                    left: 6,
+                    top: 6,
+                    child: _TimeAgoBadge(label: timeAgo),
+                  ),
+                  if (device.hasCertificate)
+                    Positioned(
+                      left: 0,
+                      bottom: 0,
+                      child: _CertifiedBadge(label: l10n.feedCertifiedBadge),
+                    ),
+                  if (warranty != null)
+                    Positioned(
+                      left: 0,
+                      bottom: device.hasCertificate ? 18 : 0,
+                      child: _WarrantyBadge(
+                        label: l10n.feedWarrantyBadge(warranty),
+                      ),
+                    ),
+                  if (showStatusBadge)
+                    Positioned(
+                      left: 6,
+                      bottom: 6,
+                      child: _StatusBadge(status: device.status),
+                    ),
                   if (trailing != null)
                     Positioned(
                       right: 4,
                       top: 4,
-                      child: Material(color: theme.colorScheme.surface.withValues(alpha: 0.9), shape: const CircleBorder(), elevation: 1, child: trailing!),
+                      child: Material(
+                        color: theme.colorScheme.surface.withValues(alpha: 0.9),
+                        shape: const CircleBorder(),
+                        elevation: 1,
+                        child: trailing!,
+                      ),
                     )
-                  else if (showSaveButton)
+                  else if (showCompareToggle)
                     Positioned(
                       right: 6,
-                      bottom: 6,
-                      child: _SaveButton(isSaved: isSaved, tooltip: isSaved ? l10n.feedUnsaveTooltip : l10n.feedSaveTooltip, onPressed: () => _onSavePressed(context, ref)),
+                      top: 6,
+                      child: _CompareToggle(device: device),
                     ),
                 ],
               ),
@@ -77,23 +127,43 @@ class DeviceCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (warranty != null) ...[_WarrantyBadge(label: l10n.feedWarrantyBadge(warranty)), const SizedBox(width: 4)],
                 Row(
                   children: [
-                    Text(
-                      device.title,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    Expanded(
+                      child: Text(
+                        device.title,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
+                    const SizedBox(width: 4),
+                    if (trailing == null && showSaveButton)
+                      _SaveButton(
+                        isSaved: isSaved,
+                        tooltip: isSaved
+                            ? l10n.feedUnsaveTooltip
+                            : l10n.feedSaveTooltip,
+                        onPressed: () => _onSavePressed(context, ref),
+                      ),
                   ],
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(
                   price,
-                  style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                if (device.seller != null) ...[const SizedBox(height: 6), _SellerRow(seller: device.seller!)],
+                if (device.seller != null) ...[
+                  const SizedBox(height: 6),
+                  _SellerRow(seller: device.seller!),
+                ],
               ],
             ),
           ),
@@ -104,7 +174,10 @@ class DeviceCard extends ConsumerWidget {
 
   String? _primaryImageUrl() {
     if (device.images.isEmpty) return null;
-    final primary = device.images.firstWhere((i) => i.isPrimary, orElse: () => device.images.first);
+    final primary = device.images.firstWhere(
+      (i) => i.isPrimary,
+      orElse: () => device.images.first,
+    );
     return primary.url;
   }
 
@@ -112,19 +185,76 @@ class DeviceCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final user = ref.read(currentUserProvider);
     if (user == null) {
-      final signedIn = await ensureSignedIn(context, reason: l10n.authPromptToFavorite);
+      final signedIn = await ensureSignedIn(
+        context,
+        reason: l10n.authPromptToFavorite,
+      );
       if (!signedIn) return;
     }
-    final result = await ref.read(savedDevicesProvider.notifier).toggle(device.id);
+    final result = await ref
+        .read(savedDevicesProvider.notifier)
+        .toggle(device.id);
     if (!context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text(_snackMessage(l10n, result)), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(_snackMessage(l10n, result)),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
-  String _snackMessage(AppLocalizations l10n, ({bool nowSaved, String? error}) result) {
+  String _snackMessage(
+    AppLocalizations l10n,
+    ({bool nowSaved, String? error}) result,
+  ) {
     if (result.error != null) return l10n.savedToggleFailed;
     return result.nowSaved ? l10n.savedToggleAdded : l10n.savedToggleRemoved;
+  }
+
+  String _formatTimeAgo(AppLocalizations l10n, DateTime createdAt) {
+    final diff = DateTime.now().difference(createdAt);
+    if (diff.inMinutes < 1) return l10n.feedTimeJustNow;
+    if (diff.inHours < 1) return l10n.feedTimeMinutesAgo(diff.inMinutes);
+    if (diff.inDays < 1) return l10n.feedTimeHoursAgo(diff.inHours);
+    if (diff.inDays < 7) return l10n.feedTimeDaysAgo(diff.inDays);
+    if (diff.inDays < 30) return l10n.feedTimeWeeksAgo(diff.inDays ~/ 7);
+    if (diff.inDays < 365) return l10n.feedTimeMonthsAgo(diff.inDays ~/ 30);
+    return l10n.feedTimeYearsAgo(diff.inDays ~/ 365);
+  }
+}
+
+class _TimeAgoBadge extends StatelessWidget {
+  const _TimeAgoBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.schedule, size: 11, color: Colors.white),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -136,18 +266,22 @@ class _CertifiedBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: Colors.green.shade700, borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.verified, size: 12, color: Colors.white),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.3),
-          ),
-        ],
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.green.shade700,
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(20),
+          bottomRight: Radius.circular(20),
+        ),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3,
+        ),
       ),
     );
   }
@@ -166,7 +300,10 @@ class _WarrantyBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
         color: theme.colorScheme.primary,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(20),
+          bottomRight: Radius.circular(20),
+        ),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(
@@ -177,7 +314,11 @@ class _WarrantyBadge extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: theme.colorScheme.surface, fontSize: 10, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -186,8 +327,67 @@ class _WarrantyBadge extends StatelessWidget {
   }
 }
 
+class _CompareToggle extends ConsumerWidget {
+  const _CompareToggle({required this.device});
+
+  final DeviceModel device;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final selected = ref.watch(
+      compareProvider.select((d) => d.any((x) => x.id == device.id)),
+    );
+    return Material(
+      color: selected
+          ? theme.colorScheme.primary
+          : theme.colorScheme.surface.withValues(alpha: 0.9),
+      shape: const CircleBorder(),
+      elevation: 1,
+      child: IconButton(
+        tooltip: selected ? l10n.compareRemoveTooltip : l10n.compareAddTooltip,
+        iconSize: 16,
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+        onPressed: () => _onPressed(context, ref),
+        icon: Icon(
+          selected ? Icons.check : Icons.compare_arrows,
+          color: selected
+              ? theme.colorScheme.onPrimary
+              : theme.colorScheme.onSurface,
+        ),
+      ),
+    );
+  }
+
+  void _onPressed(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final result = ref.read(compareProvider.notifier).toggle(device);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    final message = switch (result) {
+      CompareToggleResult.added => l10n.compareSnackAdded,
+      CompareToggleResult.removed => l10n.compareSnackRemoved,
+      CompareToggleResult.full => l10n.compareSnackFull,
+    };
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+}
+
 class _SaveButton extends StatelessWidget {
-  const _SaveButton({required this.isSaved, required this.tooltip, required this.onPressed});
+  const _SaveButton({
+    required this.isSaved,
+    required this.tooltip,
+    required this.onPressed,
+  });
 
   final bool isSaved;
   final String tooltip;
@@ -196,18 +396,12 @@ class _SaveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface.withValues(alpha: 0.9),
-      shape: const CircleBorder(),
-      elevation: 1,
-      child: IconButton(
-        tooltip: tooltip,
-        iconSize: 18,
-        padding: EdgeInsets.zero,
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-        onPressed: onPressed,
-        icon: Icon(isSaved ? Icons.favorite : Icons.favorite_border, color: isSaved ? Colors.redAccent : theme.colorScheme.onSurface),
+    return InkWell(
+      onTap: onPressed,
+      child: Icon(
+        isSaved ? Icons.favorite : Icons.favorite_border,
+        size: 18,
+        color: isSaved ? Colors.redAccent : theme.colorScheme.onSurface,
       ),
     );
   }
@@ -234,7 +428,8 @@ class _SellerRow extends StatelessWidget {
                   child: CachedNetworkImage(
                     imageUrl: seller.avatarUrl!,
                     fit: BoxFit.cover,
-                    placeholder: (_, _) => const ColoredBox(color: Colors.black12),
+                    placeholder: (_, _) =>
+                        const ColoredBox(color: Colors.black12),
                     errorWidget: (_, _, _) => _AvatarFallback(initial: initial),
                   ),
                 )
@@ -246,10 +441,15 @@ class _SellerRow extends StatelessWidget {
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
-        if (seller.isVerified) ...[const SizedBox(width: 4), Icon(Icons.verified, size: 12, color: theme.colorScheme.primary)],
+        if (seller.isVerified) ...[
+          const SizedBox(width: 4),
+          Icon(Icons.verified, size: 12, color: theme.colorScheme.primary),
+        ],
       ],
     );
   }
@@ -264,11 +464,18 @@ class _AvatarFallback extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      decoration: BoxDecoration(color: theme.colorScheme.secondaryContainer, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        shape: BoxShape.circle,
+      ),
       alignment: Alignment.center,
       child: Text(
         initial,
-        style: TextStyle(color: theme.colorScheme.onSecondaryContainer, fontSize: 10, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: theme.colorScheme.onSecondaryContainer,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -290,10 +497,17 @@ class _StatusBadge extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.95), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Text(
         label,
-        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

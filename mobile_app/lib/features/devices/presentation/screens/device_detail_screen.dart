@@ -10,6 +10,8 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/providers/supabase_provider.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
+import '../../../auth/presentation/widgets/phone_verify_sheet.dart';
+import '../../../compare/domain/providers/compare_provider.dart';
 import '../../../saved/domain/providers/saved_devices_provider.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
@@ -25,11 +27,22 @@ class DeviceDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final loadedDevice = async.value;
-    final canEdit = loadedDevice != null && loadedDevice.sellerId == currentUserId && (loadedDevice.status == 'active' || loadedDevice.status == 'pending');
+    final canEdit =
+        loadedDevice != null &&
+        loadedDevice.sellerId == currentUserId &&
+        (loadedDevice.status == 'active' || loadedDevice.status == 'pending');
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.deviceDetailTitle),
-        actions: [if (canEdit) IconButton(tooltip: l10n.myDevicesEdit, icon: const Icon(Icons.edit_outlined), onPressed: () => context.push('/devices/$id/edit'))],
+        actions: [
+          if (loadedDevice != null) _CompareAction(device: loadedDevice),
+          if (canEdit)
+            IconButton(
+              tooltip: l10n.myDevicesEdit,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => context.push('/devices/$id/edit'),
+            ),
+        ],
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -43,7 +56,10 @@ class DeviceDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Text(err.toString(), textAlign: TextAlign.center),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: () => ref.invalidate(deviceDetailProvider(id)), child: Text(l10n.retry)),
+                FilledButton(
+                  onPressed: () => ref.invalidate(deviceDetailProvider(id)),
+                  child: Text(l10n.retry),
+                ),
               ],
             ),
           ),
@@ -69,7 +85,10 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
   Future<void> _contactSeller() async {
     var user = ref.read(currentUserProvider);
     if (user == null) {
-      final signedIn = await ensureSignedIn(context, reason: AppLocalizations.of(context).authPromptToContact);
+      final signedIn = await ensureSignedIn(
+        context,
+        reason: AppLocalizations.of(context).authPromptToContact,
+      );
       if (!signedIn) return;
       user = ref.read(currentUserProvider);
       if (user == null) return;
@@ -79,9 +98,18 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
       _snack(AppLocalizations.of(context).deviceOwnListing);
       return;
     }
+    final verified = await ensurePhoneVerified(
+      context,
+      reason: AppLocalizations.of(context).phoneVerifyReasonContact,
+    );
+    if (!verified || !mounted) return;
     setState(() => _contactingSeller = true);
     try {
-      final conversationId = await _findOrCreateConversation(buyerId: user.id, sellerId: widget.device.sellerId, deviceId: widget.device.id);
+      final conversationId = await _findOrCreateConversation(
+        buyerId: user.id,
+        sellerId: widget.device.sellerId,
+        deviceId: widget.device.id,
+      );
       if (!mounted) return;
       context.push('/chat/$conversationId');
     } on AppException catch (e) {
@@ -93,14 +121,32 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
     }
   }
 
-  Future<String> _findOrCreateConversation({required String buyerId, required String sellerId, required String deviceId}) async {
+  Future<String> _findOrCreateConversation({
+    required String buyerId,
+    required String sellerId,
+    required String deviceId,
+  }) async {
     final client = ref.read(supabaseClientProvider);
-    final existing = await client.from(SupabaseTables.conversations).select('id').eq('device_id', deviceId).eq('buyer_id', buyerId).eq('seller_id', sellerId).maybeSingle();
+    final existing = await client
+        .from(SupabaseTables.conversations)
+        .select('id')
+        .eq('device_id', deviceId)
+        .eq('buyer_id', buyerId)
+        .eq('seller_id', sellerId)
+        .maybeSingle();
     final String conversationId;
     if (existing != null && existing['id'] != null) {
       conversationId = existing['id'] as String;
     } else {
-      final inserted = await client.from(SupabaseTables.conversations).insert({'device_id': deviceId, 'buyer_id': buyerId, 'seller_id': sellerId}).select('id').single();
+      final inserted = await client
+          .from(SupabaseTables.conversations)
+          .insert({
+            'device_id': deviceId,
+            'buyer_id': buyerId,
+            'seller_id': sellerId,
+          })
+          .select('id')
+          .single();
       conversationId = inserted['id'] as String;
     }
 
@@ -111,8 +157,16 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
         .from(SupabaseTables.conversationParticipants)
         .upsert(
           [
-            {'conversation_id': conversationId, 'user_id': buyerId, 'role': 'buyer'},
-            {'conversation_id': conversationId, 'user_id': sellerId, 'role': 'seller'},
+            {
+              'conversation_id': conversationId,
+              'user_id': buyerId,
+              'role': 'buyer',
+            },
+            {
+              'conversation_id': conversationId,
+              'user_id': sellerId,
+              'role': 'seller',
+            },
           ],
           onConflict: 'conversation_id,user_id',
           ignoreDuplicates: true,
@@ -123,7 +177,9 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
 
   void _snack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -132,7 +188,9 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final price = l10n.currencyUnit(NumberFormat.decimalPattern(l10n.localeName).format(device.price));
+    final price = l10n.currencyUnit(
+      NumberFormat.decimalPattern(l10n.localeName).format(device.price),
+    );
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final isOwner = currentUserId != null && currentUserId == device.sellerId;
 
@@ -150,44 +208,91 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: Text(device.title, style: theme.textTheme.headlineSmall)),
+                      Expanded(
+                        child: Text(
+                          device.title,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       _SaveButton(deviceId: device.id),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 1),
                   Text(
                     price,
-                    style: theme.textTheme.headlineMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (device.brand != null) _Tag(icon: Icons.business, label: device.brand!.name),
-                      if (device.model != null) _Tag(icon: Icons.phone_iphone, label: device.model!),
-                      if (device.year != null) _Tag(icon: Icons.calendar_today, label: device.year.toString()),
-                      if (device.condition != null) _Tag(icon: Icons.verified, label: device.condition!.name),
-                      if (device.category != null) _Tag(icon: Icons.category, label: device.category!.name),
+                      if (device.brand != null)
+                        _Tag(icon: Icons.business, label: device.brand!.name),
+                      if (device.model != null)
+                        _Tag(icon: Icons.phone_iphone, label: device.model!),
+                      if (device.year != null)
+                        _Tag(
+                          icon: Icons.calendar_today,
+                          label: device.year.toString(),
+                        ),
+                      if (device.condition != null)
+                        _Tag(
+                          icon: Icons.verified,
+                          label: device.condition!.name,
+                        ),
+                      if (device.category != null)
+                        _Tag(
+                          icon: Icons.category,
+                          label: device.category!.name,
+                        ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Text(l10n.deviceListedOn(DateFormat.yMMMd(locale).format(device.createdAt)), style: theme.textTheme.bodySmall),
-                  if (device.seller != null) ...[const SizedBox(height: 16), _SellerCard(seller: device.seller!)],
+                  Text(
+                    l10n.deviceListedOn(
+                      DateFormat.yMMMd(locale).format(device.createdAt),
+                    ),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  if (device.seller != null) ...[
+                    const SizedBox(height: 16),
+                    _SellerCard(seller: device.seller!),
+                  ],
                   const SizedBox(height: 20),
                   _SectionTitle(l10n.deviceDescription),
                   const SizedBox(height: 8),
-                  Text((device.description?.trim().isNotEmpty ?? false) ? device.description! : l10n.deviceNoDescription, style: theme.textTheme.bodyMedium),
+                  Text(
+                    (device.description?.trim().isNotEmpty ?? false)
+                        ? device.description!
+                        : l10n.deviceNoDescription,
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 20),
-                  if (device.specifications != null) ...[_SectionTitle(l10n.deviceSpecifications), const SizedBox(height: 8), _SpecsTable(specs: device.specifications!), const SizedBox(height: 20)],
+                  if (device.specifications != null) ...[
+                    _SectionTitle(l10n.deviceSpecifications),
+                    const SizedBox(height: 8),
+                    _SpecsTable(specs: device.specifications!),
+                    const SizedBox(height: 20),
+                  ],
                   if (device.features.isNotEmpty) ...[
                     _SectionTitle(l10n.deviceFeatures),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: device.features.map((f) => Chip(label: Text(f), visualDensity: VisualDensity.compact)).toList(),
+                      children: device.features
+                          .map(
+                            (f) => Chip(
+                              label: Text(f),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          )
+                          .toList(),
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -198,11 +303,39 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _InfoBadge(icon: Icons.shield_outlined, label: l10n.deviceStoreWarranty, value: device.storeWarrantyMonths > 0 ? l10n.deviceStoreWarrantyMonths(device.storeWarrantyMonths) : l10n.warrantyNone, gradientColors: const [Color.fromARGB(255, 31, 80, 195), Color(0xFF2E5BFF)], isActive: device.storeWarrantyMonths > 0),
+                        child: _InfoBadge(
+                          icon: Icons.shield_outlined,
+                          label: l10n.deviceStoreWarranty,
+                          value: device.storeWarrantyMonths > 0
+                              ? l10n.deviceStoreWarrantyMonths(
+                                  device.storeWarrantyMonths,
+                                )
+                              : l10n.warrantyNone,
+                          gradientColors: const [
+                            Color.fromARGB(255, 31, 80, 195),
+                            Color(0xFF2E5BFF),
+                          ],
+                          isActive: device.storeWarrantyMonths > 0,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _InfoBadge(icon: device.hasCertificate ? Icons.workspace_premium_outlined : Icons.gpp_maybe_outlined, label: l10n.deviceCertificate, value: device.hasCertificate ? l10n.deviceCertificateAvailable : l10n.deviceCertificateNone, gradientColors: device.hasCertificate ? const [Color.fromARGB(255, 204, 156, 13), Color(0xFFE6C260)] : const [Color(0xFF455A64), Color(0xFF78909C)], isActive: device.hasCertificate),
+                        child: _InfoBadge(
+                          icon: device.hasCertificate
+                              ? Icons.workspace_premium_outlined
+                              : Icons.gpp_maybe_outlined,
+                          label: l10n.deviceCertificate,
+                          value: device.hasCertificate
+                              ? l10n.deviceCertificateAvailable
+                              : l10n.deviceCertificateNone,
+                          gradientColors: device.hasCertificate
+                              ? const [
+                                  Color.fromARGB(255, 204, 156, 13),
+                                  Color(0xFFE6C260),
+                                ]
+                              : const [Color(0xFF455A64), Color(0xFF78909C)],
+                          isActive: device.hasCertificate,
+                        ),
                       ),
                     ],
                   ),
@@ -219,9 +352,17 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
             child: SafeArea(
               child: FilledButton.icon(
                 onPressed: _contactingSeller ? null : _contactSeller,
-                icon: _contactingSeller ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.chat_bubble_outline),
+                icon: _contactingSeller
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.chat_bubble_outline),
                 label: Text(l10n.deviceContactSeller),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
               ),
             ),
           ),
@@ -267,8 +408,12 @@ class _ImageCarouselState extends State<_ImageCarousel> {
         barrierColor: Colors.black,
         transitionDuration: const Duration(milliseconds: 250),
         reverseTransitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (_, _, _) => _PhotoGalleryScreen(images: widget.images, initialIndex: initialIndex),
-        transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+        pageBuilder: (_, _, _) => _PhotoGalleryScreen(
+          images: widget.images,
+          initialIndex: initialIndex,
+        ),
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
       ),
     );
   }
@@ -298,7 +443,8 @@ class _ImageCarouselState extends State<_ImageCarousel> {
                   imageUrl: widget.images[i].url,
                   fit: BoxFit.cover,
                   width: double.infinity,
-                  placeholder: (_, _) => const ColoredBox(color: Colors.black12),
+                  placeholder: (_, _) =>
+                      const ColoredBox(color: Colors.black12),
                   errorWidget: (_, _, _) => const Icon(Icons.error),
                 ),
               ),
@@ -318,7 +464,10 @@ class _ImageCarouselState extends State<_ImageCarousel> {
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     height: 8,
                     width: selected ? 20 : 8,
-                    decoration: BoxDecoration(color: selected ? Colors.white : Colors.white54, borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(
+                      color: selected ? Colors.white : Colors.white54,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   );
                 }),
               ),
@@ -365,7 +514,10 @@ class _PhotoGalleryScreenState extends State<_PhotoGalleryScreen> {
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Text('${_index + 1} / ${widget.images.length}', style: const TextStyle(color: Colors.white)),
+        title: Text(
+          '${_index + 1} / ${widget.images.length}',
+          style: const TextStyle(color: Colors.white),
+        ),
       ),
       body: PageView.builder(
         controller: _pageController,
@@ -386,7 +538,8 @@ class _ZoomableImage extends StatefulWidget {
   State<_ZoomableImage> createState() => _ZoomableImageState();
 }
 
-class _ZoomableImageState extends State<_ZoomableImage> with SingleTickerProviderStateMixin {
+class _ZoomableImageState extends State<_ZoomableImage>
+    with SingleTickerProviderStateMixin {
   final _transformationController = TransformationController();
   late final AnimationController _animationController;
   Animation<Matrix4>? _zoomAnimation;
@@ -395,12 +548,15 @@ class _ZoomableImageState extends State<_ZoomableImage> with SingleTickerProvide
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(vsync: this, duration: const Duration(milliseconds: 200))
-      ..addListener(() {
-        if (_zoomAnimation != null) {
-          _transformationController.value = _zoomAnimation!.value;
-        }
-      });
+    _animationController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 200),
+        )..addListener(() {
+          if (_zoomAnimation != null) {
+            _transformationController.value = _zoomAnimation!.value;
+          }
+        });
   }
 
   @override
@@ -422,7 +578,9 @@ class _ZoomableImageState extends State<_ZoomableImage> with SingleTickerProvide
         ..translateByDouble(-position.dx * 1.5, -position.dy * 1.5, 0, 1)
         ..scaleByDouble(2.5, 2.5, 1, 1);
     }
-    _zoomAnimation = Matrix4Tween(begin: current, end: target).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOut));
+    _zoomAnimation = Matrix4Tween(begin: current, end: target).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+    );
     _animationController.forward(from: 0);
   }
 
@@ -441,8 +599,17 @@ class _ZoomableImageState extends State<_ZoomableImage> with SingleTickerProvide
             child: CachedNetworkImage(
               imageUrl: widget.url,
               fit: BoxFit.contain,
-              placeholder: (_, _) => const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
-              errorWidget: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white, size: 48),
+              placeholder: (_, _) => const Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              ),
+              errorWidget: (_, _, _) => const Icon(
+                Icons.broken_image_outlined,
+                color: Colors.white,
+                size: 48,
+              ),
             ),
           ),
         ),
@@ -462,6 +629,45 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+class _CompareAction extends ConsumerWidget {
+  const _CompareAction({required this.device});
+
+  final DeviceModel device;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final selected = ref.watch(
+      compareProvider.select((d) => d.any((x) => x.id == device.id)),
+    );
+    return IconButton(
+      tooltip: selected ? l10n.compareRemoveTooltip : l10n.compareAddTooltip,
+      icon: Icon(
+        selected ? Icons.check_circle : Icons.compare_arrows,
+        color: selected ? theme.colorScheme.primary : null,
+      ),
+      onPressed: () {
+        final result = ref.read(compareProvider.notifier).toggle(device);
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.hideCurrentSnackBar();
+        final message = switch (result) {
+          CompareToggleResult.added => l10n.compareSnackAdded,
+          CompareToggleResult.removed => l10n.compareSnackRemoved,
+          CompareToggleResult.full => l10n.compareSnackFull,
+        };
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(message),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _SaveButton extends ConsumerWidget {
   const _SaveButton({required this.deviceId});
 
@@ -471,11 +677,16 @@ class _SaveButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final isSaved = ref.watch(savedDevicesProvider.select((s) => s.contains(deviceId)));
+    final isSaved = ref.watch(
+      savedDevicesProvider.select((s) => s.contains(deviceId)),
+    );
     return IconButton(
       tooltip: isSaved ? l10n.feedUnsaveTooltip : l10n.feedSaveTooltip,
       onPressed: () => _onPressed(context, ref),
-      icon: Icon(isSaved ? Icons.favorite : Icons.favorite_border, color: isSaved ? Colors.redAccent : theme.colorScheme.onSurface),
+      icon: Icon(
+        isSaved ? Icons.favorite : Icons.favorite_border,
+        color: isSaved ? Colors.redAccent : theme.colorScheme.onSurface,
+      ),
     );
   }
 
@@ -483,14 +694,31 @@ class _SaveButton extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final user = ref.read(currentUserProvider);
     if (user == null) {
-      final signedIn = await ensureSignedIn(context, reason: l10n.authPromptToFavorite);
+      final signedIn = await ensureSignedIn(
+        context,
+        reason: l10n.authPromptToFavorite,
+      );
       if (!signedIn) return;
     }
-    final result = await ref.read(savedDevicesProvider.notifier).toggle(deviceId);
+    final result = await ref
+        .read(savedDevicesProvider.notifier)
+        .toggle(deviceId);
     if (!context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text(result.error != null ? l10n.savedToggleFailed : (result.nowSaved ? l10n.savedToggleAdded : l10n.savedToggleRemoved)), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.error != null
+              ? l10n.savedToggleFailed
+              : (result.nowSaved
+                    ? l10n.savedToggleAdded
+                    : l10n.savedToggleRemoved),
+        ),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 }
 
@@ -503,12 +731,17 @@ class _SellerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final name = seller.name?.trim().isNotEmpty == true ? seller.name! : l10n.authName;
+    final name = seller.name?.trim().isNotEmpty == true
+        ? seller.name!
+        : l10n.authName;
     final initial = name.isEmpty ? '?' : name[0].toUpperCase();
     final hasAvatar = seller.avatarUrl != null && seller.avatarUrl!.isNotEmpty;
 
     return Container(
-      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
@@ -520,15 +753,20 @@ class _SellerCard extends StatelessWidget {
                     child: CachedNetworkImage(
                       imageUrl: seller.avatarUrl!,
                       fit: BoxFit.cover,
-                      placeholder: (_, _) => const ColoredBox(color: Colors.black12),
-                      errorWidget: (_, _, _) => CircleAvatar(child: Text(initial)),
+                      placeholder: (_, _) =>
+                          const ColoredBox(color: Colors.black12),
+                      errorWidget: (_, _, _) =>
+                          CircleAvatar(child: Text(initial)),
                     ),
                   )
                 : CircleAvatar(
                     backgroundColor: theme.colorScheme.secondaryContainer,
                     child: Text(
                       initial,
-                      style: TextStyle(color: theme.colorScheme.onSecondaryContainer, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: theme.colorScheme.onSecondaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
           ),
@@ -546,20 +784,37 @@ class _SellerCard extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    if (seller.isVerified) ...[const SizedBox(width: 4), Icon(Icons.verified, size: 14, color: theme.colorScheme.primary)],
+                    if (seller.isVerified) ...[
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.verified,
+                        size: 14,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ],
                   ],
                 ),
-                Text(l10n.sellerProfileTitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Text(
+                  l10n.sellerProfileTitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           OutlinedButton(
             onPressed: () => context.push('/sellers/${seller.id}'),
-            style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12), visualDensity: VisualDensity.compact),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              visualDensity: VisualDensity.compact,
+            ),
             child: Text(l10n.sellerSeeProfile),
           ),
         ],
@@ -579,13 +834,21 @@ class _Tag extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: theme.colorScheme.secondaryContainer, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: theme.colorScheme.onSecondaryContainer),
           const SizedBox(width: 6),
-          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSecondaryContainer)),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSecondaryContainer,
+            ),
+          ),
         ],
       ),
     );
@@ -600,18 +863,33 @@ class _SpecsTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final rows = <(String, String)>[if (specs.ram != null) (l10n.specRam, specs.ram!), if (specs.storage != null) (l10n.specStorage, specs.storage!), if (specs.processor != null) (l10n.specProcessor, specs.processor!), if (specs.display != null) (l10n.specDisplay, specs.display!), if (specs.camera != null) (l10n.specCamera, specs.camera!), if (specs.battery != null) (l10n.specBattery, specs.battery!)];
+    final rows = <(String, String)>[
+      if (specs.ram != null) (l10n.specRam, specs.ram!),
+      if (specs.storage != null) (l10n.specStorage, specs.storage!),
+      if (specs.processor != null) (l10n.specProcessor, specs.processor!),
+      if (specs.display != null) (l10n.specDisplay, specs.display!),
+      if (specs.camera != null) (l10n.specCamera, specs.camera!),
+      if (specs.battery != null) (l10n.specBattery, specs.battery!),
+    ];
     if (rows.isEmpty) {
       return Text(l10n.deviceNoSpecs);
     }
     return Column(
-      children: rows.map((r) => _WarrantyRow(label: r.$1, value: r.$2)).toList(),
+      children: rows
+          .map((r) => _WarrantyRow(label: r.$1, value: r.$2))
+          .toList(),
     );
   }
 }
 
 class _InfoBadge extends StatelessWidget {
-  const _InfoBadge({required this.icon, required this.label, required this.value, required this.gradientColors, required this.isActive});
+  const _InfoBadge({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.gradientColors,
+    required this.isActive,
+  });
 
   final IconData icon;
   final String label;
@@ -623,7 +901,9 @@ class _InfoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = isActive ? gradientColors.first : theme.colorScheme.outline;
-    final secondary = isActive ? gradientColors.last : theme.colorScheme.outlineVariant;
+    final secondary = isActive
+        ? gradientColors.last
+        : theme.colorScheme.outlineVariant;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -638,10 +918,24 @@ class _InfoBadge extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [primary, secondary]),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [primary, secondary],
+                  ),
                   boxShadow: [
-                    if (isActive) BoxShadow(color: primary.withValues(alpha: 0.45), blurRadius: 20, spreadRadius: -2, offset: const Offset(0, 10)),
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 6, offset: const Offset(0, 2)),
+                    if (isActive)
+                      BoxShadow(
+                        color: primary.withValues(alpha: 0.45),
+                        blurRadius: 20,
+                        spreadRadius: -2,
+                        offset: const Offset(0, 10),
+                      ),
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.10),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
                   ],
                 ),
               ),
@@ -649,8 +943,21 @@ class _InfoBadge extends StatelessWidget {
                 margin: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [primary, Color.alphaBlend(Colors.black.withValues(alpha: 0.15), secondary)]),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.30), width: 1),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      primary,
+                      Color.alphaBlend(
+                        Colors.black.withValues(alpha: 0.15),
+                        secondary,
+                      ),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.30),
+                    width: 1,
+                  ),
                 ),
               ),
               Positioned(
@@ -661,7 +968,14 @@ class _InfoBadge extends StatelessWidget {
                   height: 20,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
-                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: 0.45), Colors.white.withValues(alpha: 0)]),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.45),
+                        Colors.white.withValues(alpha: 0),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -671,16 +985,38 @@ class _InfoBadge extends StatelessWidget {
                 right: 0,
                 child: Container(
                   padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: theme.colorScheme.surface),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.colorScheme.surface,
+                  ),
                   child: Container(
                     height: 24,
                     width: 24,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: isActive ? const [Color(0xFF16A34A), Color(0xFF22C55E)] : [theme.colorScheme.outline, theme.colorScheme.outlineVariant]),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 4, offset: const Offset(0, 1))],
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: isActive
+                            ? const [Color(0xFF16A34A), Color(0xFF22C55E)]
+                            : [
+                                theme.colorScheme.outline,
+                                theme.colorScheme.outlineVariant,
+                              ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
                     ),
-                    child: Icon(isActive ? Icons.check_rounded : Icons.close_rounded, size: 14, color: Colors.white),
+                    child: Icon(
+                      isActive ? Icons.check_rounded : Icons.close_rounded,
+                      size: 14,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -693,17 +1029,35 @@ class _InfoBadge extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, letterSpacing: 1.2, fontWeight: FontWeight.w700, fontSize: 10),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            letterSpacing: 1.2,
+            fontWeight: FontWeight.w700,
+            fontSize: 10,
+          ),
         ),
         const SizedBox(height: 4),
         ShaderMask(
-          shaderCallback: (bounds) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: isActive ? [primary, secondary] : [theme.colorScheme.onSurfaceVariant, theme.colorScheme.onSurfaceVariant]).createShader(bounds),
+          shaderCallback: (bounds) => LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isActive
+                ? [primary, secondary]
+                : [
+                    theme.colorScheme.onSurfaceVariant,
+                    theme.colorScheme.onSurfaceVariant,
+                  ],
+          ).createShader(bounds),
           child: Text(
             value,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Colors.white, height: 1.2),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              height: 1.2,
+            ),
           ),
         ),
       ],
@@ -727,7 +1081,12 @@ class _WarrantyRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
           Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
         ],

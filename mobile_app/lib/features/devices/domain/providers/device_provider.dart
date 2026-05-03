@@ -70,3 +70,22 @@ final conditionsProvider = FutureProvider.autoDispose<List<ConditionModel>>((
       .getConditions(lang: lang);
   return result.getOrElse((failure) => throw AppException(failure.message));
 });
+
+final collectionsProvider = FutureProvider.autoDispose<List<CollectionModel>>((
+  ref,
+) async {
+  final lang = ref.watch(langProvider);
+  final result = await ref
+      .watch(deviceRepositoryProvider)
+      .getCollections(lang: lang);
+  return result.getOrElse((failure) => throw AppException(failure.message));
+});
+
+final collectionByIdProvider = FutureProvider.autoDispose
+    .family<CollectionModel, String>((ref, id) async {
+  final lang = ref.watch(langProvider);
+  final result = await ref
+      .watch(deviceRepositoryProvider)
+      .getCollectionById(id, lang: lang);
+  return result.getOrElse((failure) => throw AppException(failure.message));
+});

@@ -668,7 +668,7 @@ class AppLocalizationsMy extends AppLocalizations {
       'သိမ်းရန်၊ ရောင်းသူနှင့် စကားပြောရန်၊ နှင့် ကိုယ်ပိုင်ဖုန်း ရောင်းရန်။';
 
   @override
-  String get profileSectionPreferences => 'ရွေးချယ်မှုများ';
+  String get profileSectionPreferences => 'စိတ်ကြိုက်သတ်မှတ်ချက်များ';
 
   @override
   String get profileSectionAccount => 'အကောင့်';
@@ -686,6 +686,75 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get feedSignInBannerSubtitle =>
       'ဖုန်းများကို သိမ်းဆည်း၊ ရောင်းသူများနှင့် စကားပြော၊ ကိုယ်တိုင်လည်း ရောင်းနိုင်သည်။';
+
+  @override
+  String get feedSafeTradingBannerTitle => 'လုံခြုံစိတ်ချစွာ အရောင်းအဝယ်လုပ်ပါ';
+
+  @override
+  String get feedSafeTradingBannerSubtitle =>
+      'ကျွန်ုပ်တို့၏ စစ်ဆေးပြီး Escrow ဝန်ဆောင်မှုက နှစ်ဖက်စလုံး အတည်ပြုပြီးမှသာ ငွေနှင့် ဖုန်းကို လွှဲပြောင်းပေးပါသည်။';
+
+  @override
+  String get feedSafeTradingBannerCta => 'ပိုမိုသိရှိရန်';
+
+  @override
+  String get welcomeTitle => 'Trustfone မှ ကြိုဆိုပါသည်';
+
+  @override
+  String get welcomeSubtitle => 'လက်ကျန်ဖုန်းများကို စိတ်ချစွာ ရောင်း၀ယ်ပါ။';
+
+  @override
+  String get welcomeSlide2Title => 'လုံခြုံစိတ်ချစွာ အရောင်းအဝယ်လုပ်ပါ';
+
+  @override
+  String get welcomeSlide2Subtitle =>
+      'ကျွန်ုပ်တို့၏ Escrow ဝန်ဆောင်မှုက ငွေပေးချေမှုနှင့် ပစ္စည်းပေးပို့မှု နှစ်ခုလုံးကို ကာကွယ်ပေးသည်။';
+
+  @override
+  String get welcomeSlide3Title => 'လုံခြုံစွာ စကားပြောပါ';
+
+  @override
+  String get welcomeSlide3Subtitle =>
+      'အက်ပ်ထဲမှာပင် ဝယ်သူ/ရောင်းသူနှင့် စကားပြောပါ။ ဆက်သွယ်ရေးအချက်အလက်များကို စစ်ထုတ်၍ သင့်ကို ကာကွယ်ပေးသည်။';
+
+  @override
+  String get welcomeSlide4Title => 'သင့်နှစ်သက်ရာ ဖုန်းကို ရှာပါ';
+
+  @override
+  String get welcomeSlide4Subtitle =>
+      'စစ်ဆေးပြီးသော စာရင်းများကို ကြည့်၊ စပက်ခ်များ နှိုင်းယှဉ်ပြီး ရောင်းသူနှင့် တိုက်ရိုက် ဆက်သွယ်နိုင်သည်။';
+
+  @override
+  String get welcomeContinueAsGuest => 'ဧည့်သည်အဖြစ် အသုံးပြုမည်';
+
+  @override
+  String get welcomeTermsAgreement => 'ဆက်လက်လုပ်ဆောင်ခြင်းဖြင့် သင်သည်';
+
+  @override
+  String get welcomeTermsLink => 'ဝန်ဆောင်မှု စည်းကမ်းချက်များ';
+
+  @override
+  String get welcomePrivacyLink => 'ကိုယ်ရေးကိုယ်တာ မူဝါဒ';
+
+  @override
+  String get welcomeAnd => 'နှင့်';
+
+  @override
+  String get phoneVerifyTitle => 'ဖုန်းနံပါတ် အတည်ပြုပါ';
+
+  @override
+  String get phoneVerifyReasonSell =>
+      'ဖုန်းစာရင်း မတင်မီ သင့်ဖုန်းနံပါတ်ကို အတည်ပြုပါ။ ဝယ်သူများ ဆက်သွယ်နိုင်ပြီး ဈေးကွက်ကို ပိုလုံခြုံစေသည်။';
+
+  @override
+  String get phoneVerifyReasonContact =>
+      'ရောင်းသူနှင့် မဆက်သွယ်မီ သင့်ဖုန်းနံပါတ်ကို အတည်ပြုပါ။ စစ်မှန်သောဝယ်သူဖြစ်ကြောင်း ပြသပေးပါသည်။';
+
+  @override
+  String get phoneVerifyDone => 'ဖုန်းနံပါတ် အတည်ပြုပြီးပါပြီ။';
+
+  @override
+  String get phoneVerifyChange => 'ဖုန်းနံပါတ် အခြားတစ်ခု သုံးမည်';
 
   @override
   String get profileCity => 'မြို့';
@@ -945,4 +1014,98 @@ class AppLocalizationsMy extends AppLocalizations {
   String feedWarrantyBadge(String duration) {
     return 'အာမခံ $duration';
   }
+
+  @override
+  String get feedTimeJustNow => 'ယခုလေးတင်';
+
+  @override
+  String feedTimeMinutesAgo(int count) {
+    return '$count မိနစ်က';
+  }
+
+  @override
+  String feedTimeHoursAgo(int count) {
+    return '$count နာရီက';
+  }
+
+  @override
+  String feedTimeDaysAgo(int count) {
+    return '$count ရက်က';
+  }
+
+  @override
+  String feedTimeWeeksAgo(int count) {
+    return '$count ပတ်က';
+  }
+
+  @override
+  String feedTimeMonthsAgo(int count) {
+    return '$count လက';
+  }
+
+  @override
+  String feedTimeYearsAgo(int count) {
+    return '$count နှစ်က';
+  }
+
+  @override
+  String get compareTitle => 'နှိုင်းယှဉ်မည်';
+
+  @override
+  String get compareActionCompare => 'နှိုင်းယှဉ်မည်';
+
+  @override
+  String get compareSelectMore => 'နောက်တစ်ခုထပ်ရွေးပါ';
+
+  @override
+  String get compareClearAll => 'ရှင်းမည်';
+
+  @override
+  String get compareAddTooltip => 'နှိုင်းယှဉ်ရန် ထည့်မည်';
+
+  @override
+  String get compareRemoveTooltip => 'နှိုင်းယှဉ်ရန်မှ ဖယ်ရှားမည်';
+
+  @override
+  String get compareEmpty => 'နှိုင်းယှဉ်ရန် ဖုန်း မရှိသေးပါ။';
+
+  @override
+  String get compareNeedsTwo => 'နောက်ထပ် ဖုန်းတစ်လုံးထည့်ပါ။';
+
+  @override
+  String get compareEmptyHint => 'ဖုန်းနှစ်လုံးကို ဘေးချင်းနှိုင်းယှဉ်ကြည့်ပါ။';
+
+  @override
+  String get compareEmptySlot => 'ဖုန်းရွေးပါ';
+
+  @override
+  String get compareSnackAdded => 'နှိုင်းယှဉ်ရန် ထည့်ပြီးပါပြီ။';
+
+  @override
+  String get compareSnackRemoved => 'နှိုင်းယှဉ်ရန်မှ ဖယ်ရှားပြီးပါပြီ။';
+
+  @override
+  String get compareSnackFull =>
+      'နှိုင်းယှဉ်ရန် ဖုန်း နှစ်လုံးအထိသာ ထည့်နိုင်ပါသည်။';
+
+  @override
+  String get comparePrice => 'စျေးနှုန်း';
+
+  @override
+  String get compareBrand => 'အမှတ်တံဆိပ်';
+
+  @override
+  String get compareModel => 'မော်ဒယ်';
+
+  @override
+  String get compareYear => 'ထုတ်လုပ်သည့်ခုနှစ်';
+
+  @override
+  String get compareCondition => 'အခြေအနေ';
+
+  @override
+  String get compareCategory => 'အမျိုးအစား';
+
+  @override
+  String get compareValueUnknown => '—';
 }

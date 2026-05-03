@@ -2,6 +2,14 @@ import { z } from 'zod'
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
+export const COLLECTION_STYLES = ['horizontal_listing', 'media_card'] as const
+export type CollectionStyle = (typeof COLLECTION_STYLES)[number]
+
+export const COLLECTION_STYLE_LABELS: Record<CollectionStyle, string> = {
+  horizontal_listing: 'Horizontal listing',
+  media_card: 'Media card',
+}
+
 export const collectionSchema = z.object({
   slug: z
     .string()
@@ -9,6 +17,7 @@ export const collectionSchema = z.object({
     .min(1, 'Slug is required.')
     .max(64)
     .regex(slugRegex, 'Slug must be lowercase, numbers, and hyphens only.'),
+  style: z.enum(COLLECTION_STYLES),
   image_url: z
     .string()
     .trim()

@@ -13,6 +13,7 @@ import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../../chat/domain/providers/chat_sound_provider.dart';
 import '../../../devices/domain/providers/device_provider.dart';
+import '../../../onboarding/domain/welcome_seen_provider.dart';
 import '../../../ratings/domain/models/rating_model.dart';
 import '../../../ratings/domain/providers/ratings_provider.dart';
 import '../../../ratings/presentation/widgets/rating_stars.dart';
@@ -46,6 +47,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     setState(() => _loggingOut = true);
     try {
       await ref.read(authRepositoryProvider).signOut();
+      await ref.read(welcomeSeenProvider.notifier).reset();
       if (mounted) setState(() => _loggingOut = false);
     } on AppException catch (e) {
       if (!mounted) return;

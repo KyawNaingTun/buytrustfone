@@ -312,3 +312,79 @@ class ConditionModel {
 
   Map<String, dynamic> toJson() => _$ConditionModelToJson(this);
 }
+
+enum CollectionStyle {
+  horizontalListing,
+  mediaCard;
+
+  static CollectionStyle fromValue(String? value) {
+    switch (value) {
+      case 'media_card':
+        return CollectionStyle.mediaCard;
+      case 'horizontal_listing':
+      default:
+        return CollectionStyle.horizontalListing;
+    }
+  }
+}
+
+class CollectionModel {
+  const CollectionModel({
+    required this.id,
+    required this.slug,
+    required this.style,
+    required this.name,
+    required this.devices,
+    this.description,
+    this.imageUrl,
+    this.sort = 0,
+  });
+
+  final String id;
+  final String slug;
+  final CollectionStyle style;
+  final String name;
+  final String? description;
+  final String? imageUrl;
+  final int sort;
+  final List<DeviceModel> devices;
+
+  factory CollectionModel.fromRow(Map<String, dynamic> row, String lang) {
+    final t = _pickTranslation(row['collection_translations'], lang);
+    final rawDevices = row['collection_devices'];
+    final devices = <_OrderedDevice>[];
+    if (rawDevices is List) {
+      for (final entry in rawDevices) {
+        if (entry is! Map) continue;
+        final map = Map<String, dynamic>.from(entry);
+        final deviceMap = map['device'];
+        if (deviceMap is! Map) continue;
+        final device = DeviceModel.fromRow(
+          Map<String, dynamic>.from(deviceMap),
+          lang,
+        );
+        if (device.status != 'active') continue;
+        final sort = (map['sort'] as num?)?.toInt() ?? 0;
+        devices.add(_OrderedDevice(sort: sort, device: device));
+      }
+    }
+    devices.sort((a, b) => a.sort.compareTo(b.sort));
+
+    return CollectionModel(
+      id: row['id'] as String,
+      slug: row['slug'] as String,
+      style: CollectionStyle.fromValue(row['style'] as String?),
+      name: (t?['name'] as String?) ?? (row['slug'] as String),
+      description: t?['description'] as String?,
+      imageUrl: row['image_url'] as String?,
+      sort: (row['sort'] as num?)?.toInt() ?? 0,
+      devices: devices.map((e) => e.device).toList(),
+    );
+  }
+}
+
+class _OrderedDevice {
+  const _OrderedDevice({required this.sort, required this.device});
+  final int sort;
+  final DeviceModel device;
+}

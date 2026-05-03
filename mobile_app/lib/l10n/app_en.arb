@@ -244,6 +244,29 @@
   "settingsChatSoundsSubtitle": "Play a sound when sending or receiving messages",
   "feedSignInBannerTitle": "Sign in to Trustfone",
   "feedSignInBannerSubtitle": "Save listings, message sellers, and post your own devices.",
+  "feedSafeTradingBannerTitle": "Trade safely with Safe Trading",
+  "feedSafeTradingBannerSubtitle": "Our verified escrow service protects your money and device until both sides confirm the deal.",
+  "feedSafeTradingBannerCta": "Learn more",
+
+  "welcomeTitle": "Welcome to Trustfone",
+  "welcomeSubtitle": "Buy and sell second-hand phones with confidence.",
+  "welcomeSlide2Title": "Trade safely",
+  "welcomeSlide2Subtitle": "Our escrow service protects every payment and delivery.",
+  "welcomeSlide3Title": "Chat securely",
+  "welcomeSlide3Subtitle": "Message buyers and sellers in-app. Contact info is filtered to keep you safe.",
+  "welcomeSlide4Title": "Find your perfect phone",
+  "welcomeSlide4Subtitle": "Browse verified listings, compare specs, and message sellers directly.",
+  "welcomeContinueAsGuest": "Continue as guest",
+  "welcomeTermsAgreement": "By continuing, you agree to our",
+  "welcomeTermsLink": "Terms of Service",
+  "welcomePrivacyLink": "Privacy Policy",
+  "welcomeAnd": "and",
+
+  "phoneVerifyTitle": "Verify your phone",
+  "phoneVerifyReasonSell": "Verify your phone number before you list a device. This helps buyers reach you and keeps the marketplace safe.",
+  "phoneVerifyReasonContact": "Verify your phone number before messaging the seller. This helps sellers know they're talking to a real buyer.",
+  "phoneVerifyDone": "Phone verified.",
+  "phoneVerifyChange": "Use a different number",
   "profileCity": "City",
   "profileState": "State / Region",
   "profileCountry": "Country",
@@ -352,5 +375,63 @@
     "placeholders": {
       "duration": { "type": "String" }
     }
-  }
+  },
+  "feedTimeJustNow": "Just now",
+  "feedTimeMinutesAgo": "{count}m ago",
+  "@feedTimeMinutesAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "feedTimeHoursAgo": "{count}h ago",
+  "@feedTimeHoursAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "feedTimeDaysAgo": "{count}d ago",
+  "@feedTimeDaysAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "feedTimeWeeksAgo": "{count}w ago",
+  "@feedTimeWeeksAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "feedTimeMonthsAgo": "{count}mo ago",
+  "@feedTimeMonthsAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "feedTimeYearsAgo": "{count}y ago",
+  "@feedTimeYearsAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "compareTitle": "Compare",
+  "compareActionCompare": "Compare",
+  "compareSelectMore": "Pick one more",
+  "compareClearAll": "Clear",
+  "compareAddTooltip": "Add to compare",
+  "compareRemoveTooltip": "Remove from compare",
+  "compareEmpty": "No devices in compare yet.",
+  "compareNeedsTwo": "Add one more device to compare.",
+  "compareEmptyHint": "Pick two devices to see them side by side.",
+  "compareEmptySlot": "Pick a device",
+  "compareSnackAdded": "Added to compare.",
+  "compareSnackRemoved": "Removed from compare.",
+  "compareSnackFull": "You can compare up to 2 devices.",
+  "comparePrice": "Price",
+  "compareBrand": "Brand",
+  "compareModel": "Model",
+  "compareYear": "Year",
+  "compareCondition": "Condition",
+  "compareCategory": "Category",
+  "compareValueUnknown": "—"
 }

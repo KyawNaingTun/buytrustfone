@@ -16,6 +16,9 @@ class SupabaseTables {
   static const notifications = 'notifications';
   static const newsNotifications = 'news_notifications';
   static const savedDevices = 'saved_devices';
+  static const collections = 'collections';
+  static const collectionTranslations = 'collection_translations';
+  static const collectionDevices = 'collection_devices';
 }
 
 class SupabaseBuckets {

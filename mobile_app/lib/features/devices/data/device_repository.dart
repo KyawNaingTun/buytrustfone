@@ -152,6 +152,48 @@ class DeviceRepository {
     }
   }
 
+  Future<Either<Failure, List<CollectionModel>>> getCollections({required String lang}) async {
+    try {
+      final rows = await _client
+          .from(SupabaseTables.collections)
+          .select(
+            'id, slug, style, image_url, sort, '
+            'collection_translations(name, description, lang_code), '
+            'collection_devices(sort, device:devices!inner($_deviceSelect))',
+          )
+          .order('sort', ascending: true)
+          .order('slug', ascending: true);
+      final collections = rows
+          .map((r) => CollectionModel.fromRow(r, lang))
+          .where((c) => c.devices.isNotEmpty)
+          .toList();
+      return Right(collections);
+    } on PostgrestException catch (e) {
+      return Left(DatabaseFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<Either<Failure, CollectionModel>> getCollectionById(String id, {required String lang}) async {
+    try {
+      final row = await _client
+          .from(SupabaseTables.collections)
+          .select(
+            'id, slug, style, image_url, sort, '
+            'collection_translations(name, description, lang_code), '
+            'collection_devices(sort, device:devices!inner($_deviceSelect))',
+          )
+          .eq('id', id)
+          .single();
+      return Right(CollectionModel.fromRow(row, lang));
+    } on PostgrestException catch (e) {
+      return Left(DatabaseFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
   Future<Either<Failure, List<DeviceImageModel>>> uploadDeviceImages({required String deviceId, required List<String> localPaths}) async {
     try {
       final uploaded = <DeviceImageModel>[];

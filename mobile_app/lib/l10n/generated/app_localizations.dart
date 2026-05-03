@@ -1352,6 +1352,132 @@ abstract class AppLocalizations {
   /// **'Save listings, message sellers, and post your own devices.'**
   String get feedSignInBannerSubtitle;
 
+  /// No description provided for @feedSafeTradingBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade safely with Safe Trading'**
+  String get feedSafeTradingBannerTitle;
+
+  /// No description provided for @feedSafeTradingBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our verified escrow service protects your money and device until both sides confirm the deal.'**
+  String get feedSafeTradingBannerSubtitle;
+
+  /// No description provided for @feedSafeTradingBannerCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get feedSafeTradingBannerCta;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Trustfone'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell second-hand phones with confidence.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @welcomeSlide2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade safely'**
+  String get welcomeSlide2Title;
+
+  /// No description provided for @welcomeSlide2Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our escrow service protects every payment and delivery.'**
+  String get welcomeSlide2Subtitle;
+
+  /// No description provided for @welcomeSlide3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat securely'**
+  String get welcomeSlide3Title;
+
+  /// No description provided for @welcomeSlide3Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message buyers and sellers in-app. Contact info is filtered to keep you safe.'**
+  String get welcomeSlide3Subtitle;
+
+  /// No description provided for @welcomeSlide4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your perfect phone'**
+  String get welcomeSlide4Title;
+
+  /// No description provided for @welcomeSlide4Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse verified listings, compare specs, and message sellers directly.'**
+  String get welcomeSlide4Subtitle;
+
+  /// No description provided for @welcomeContinueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as guest'**
+  String get welcomeContinueAsGuest;
+
+  /// No description provided for @welcomeTermsAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to our'**
+  String get welcomeTermsAgreement;
+
+  /// No description provided for @welcomeTermsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get welcomeTermsLink;
+
+  /// No description provided for @welcomePrivacyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get welcomePrivacyLink;
+
+  /// No description provided for @welcomeAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get welcomeAnd;
+
+  /// No description provided for @phoneVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone'**
+  String get phoneVerifyTitle;
+
+  /// No description provided for @phoneVerifyReasonSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone number before you list a device. This helps buyers reach you and keeps the marketplace safe.'**
+  String get phoneVerifyReasonSell;
+
+  /// No description provided for @phoneVerifyReasonContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone number before messaging the seller. This helps sellers know they\'re talking to a real buyer.'**
+  String get phoneVerifyReasonContact;
+
+  /// No description provided for @phoneVerifyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone verified.'**
+  String get phoneVerifyDone;
+
+  /// No description provided for @phoneVerifyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different number'**
+  String get phoneVerifyChange;
+
   /// No description provided for @profileCity.
   ///
   /// In en, this message translates to:
@@ -1813,6 +1939,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{duration} warranty'**
   String feedWarrantyBadge(String duration);
+
+  /// No description provided for @feedTimeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get feedTimeJustNow;
+
+  /// No description provided for @feedTimeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String feedTimeMinutesAgo(int count);
+
+  /// No description provided for @feedTimeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String feedTimeHoursAgo(int count);
+
+  /// No description provided for @feedTimeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d ago'**
+  String feedTimeDaysAgo(int count);
+
+  /// No description provided for @feedTimeWeeksAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}w ago'**
+  String feedTimeWeeksAgo(int count);
+
+  /// No description provided for @feedTimeMonthsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}mo ago'**
+  String feedTimeMonthsAgo(int count);
+
+  /// No description provided for @feedTimeYearsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}y ago'**
+  String feedTimeYearsAgo(int count);
+
+  /// No description provided for @compareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compareTitle;
+
+  /// No description provided for @compareActionCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compareActionCompare;
+
+  /// No description provided for @compareSelectMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one more'**
+  String get compareSelectMore;
+
+  /// No description provided for @compareClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get compareClearAll;
+
+  /// No description provided for @compareAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to compare'**
+  String get compareAddTooltip;
+
+  /// No description provided for @compareRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from compare'**
+  String get compareRemoveTooltip;
+
+  /// No description provided for @compareEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices in compare yet.'**
+  String get compareEmpty;
+
+  /// No description provided for @compareNeedsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one more device to compare.'**
+  String get compareNeedsTwo;
+
+  /// No description provided for @compareEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick two devices to see them side by side.'**
+  String get compareEmptyHint;
+
+  /// No description provided for @compareEmptySlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a device'**
+  String get compareEmptySlot;
+
+  /// No description provided for @compareSnackAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to compare.'**
+  String get compareSnackAdded;
+
+  /// No description provided for @compareSnackRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from compare.'**
+  String get compareSnackRemoved;
+
+  /// No description provided for @compareSnackFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can compare up to 2 devices.'**
+  String get compareSnackFull;
+
+  /// No description provided for @comparePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get comparePrice;
+
+  /// No description provided for @compareBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get compareBrand;
+
+  /// No description provided for @compareModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get compareModel;
+
+  /// No description provided for @compareYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get compareYear;
+
+  /// No description provided for @compareCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get compareCondition;
+
+  /// No description provided for @compareCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get compareCategory;
+
+  /// No description provided for @compareValueUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get compareValueUnknown;
 }
 
 class _AppLocalizationsDelegate
