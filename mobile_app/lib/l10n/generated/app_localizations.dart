@@ -2131,6 +2131,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'—'**
   String get compareValueUnknown;
+
+  /// No description provided for @creditsWalletTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Wallet'**
+  String get creditsWalletTitle;
+
+  /// No description provided for @creditsBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Balance'**
+  String get creditsBalanceLabel;
+
+  /// No description provided for @creditsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'credits'**
+  String get creditsUnit;
+
+  /// No description provided for @creditsBuyCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Credits'**
+  String get creditsBuyCredits;
+
+  /// No description provided for @creditsTransactionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction History'**
+  String get creditsTransactionHistory;
+
+  /// No description provided for @creditsNoTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet.'**
+  String get creditsNoTransactions;
+
+  /// No description provided for @creditsLoadTransactionsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load transactions: {error}'**
+  String creditsLoadTransactionsError(String error);
+
+  /// No description provided for @creditsBalanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'bal {balance}'**
+  String creditsBalanceAfter(int balance);
+
+  /// No description provided for @creditsBuyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Credits'**
+  String get creditsBuyTitle;
+
+  /// No description provided for @creditsNoPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'No packages available right now.'**
+  String get creditsNoPackages;
+
+  /// No description provided for @creditsLoadPackagesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load packages: {error}'**
+  String creditsLoadPackagesError(String error);
+
+  /// No description provided for @creditsPackageCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'{credits} credits'**
+  String creditsPackageCredits(String credits);
+
+  /// No description provided for @creditsPackageBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{bonus} bonus'**
+  String creditsPackageBonus(int bonus);
+
+  /// No description provided for @creditsPriceMmk.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} MMK'**
+  String creditsPriceMmk(String amount);
+
+  /// No description provided for @creditsPriceCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'MMK'**
+  String get creditsPriceCurrency;
+
+  /// No description provided for @creditsTopupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up'**
+  String get creditsTopupTitle;
+
+  /// No description provided for @creditsTopupPackageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Package not found.'**
+  String get creditsTopupPackageNotFound;
+
+  /// No description provided for @creditsTopupChooseMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose payment method'**
+  String get creditsTopupChooseMethod;
+
+  /// No description provided for @creditsTopupRefLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction reference'**
+  String get creditsTopupRefLabel;
+
+  /// No description provided for @creditsTopupRefLabelOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction reference (optional)'**
+  String get creditsTopupRefLabelOptional;
+
+  /// No description provided for @creditsTopupRefHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'From your KBZPay / Wave Money receipt — admins use this to verify your payment.'**
+  String get creditsTopupRefHelper;
+
+  /// No description provided for @creditsTopupRefRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the transaction reference.'**
+  String get creditsTopupRefRequired;
+
+  /// No description provided for @creditsTopupScreenshotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload payment screenshot'**
+  String get creditsTopupScreenshotLabel;
+
+  /// No description provided for @creditsTopupScreenshotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot attached'**
+  String get creditsTopupScreenshotSelected;
+
+  /// No description provided for @creditsTopupScreenshotHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to attach a screenshot of your KBZPay / Wave Money payment.'**
+  String get creditsTopupScreenshotHelper;
+
+  /// No description provided for @creditsTopupScreenshotRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please attach a payment screenshot.'**
+  String get creditsTopupScreenshotRequired;
+
+  /// No description provided for @creditsTopupScreenshotRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove screenshot'**
+  String get creditsTopupScreenshotRemove;
+
+  /// No description provided for @creditsTopupScreenshotPickGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get creditsTopupScreenshotPickGallery;
+
+  /// No description provided for @creditsTopupScreenshotPickCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get creditsTopupScreenshotPickCamera;
+
+  /// No description provided for @creditsTopupNotSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to submit a top-up request.'**
+  String get creditsTopupNotSignedIn;
+
+  /// No description provided for @creditsTopupShowQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR code'**
+  String get creditsTopupShowQr;
+
+  /// No description provided for @creditsTopupQrDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{method} QR'**
+  String creditsTopupQrDialogTitle(String method);
+
+  /// No description provided for @creditsTopupQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this code in your payment app to pay.'**
+  String get creditsTopupQrHint;
+
+  /// No description provided for @creditsTopupQrMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'QR image is not available yet. Please use the phone number above.'**
+  String get creditsTopupQrMissing;
+
+  /// No description provided for @creditsTopupSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit top-up request'**
+  String get creditsTopupSubmit;
+
+  /// No description provided for @creditsTopupDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits are added to your wallet only after admins verify your payment in the app you used (e.g. KBZPay).'**
+  String get creditsTopupDisclaimer;
+
+  /// No description provided for @creditsTopupSummaryCreditsWithBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'{credits} credits (incl. +{bonus} bonus)'**
+  String creditsTopupSummaryCreditsWithBonus(String credits, int bonus);
+
+  /// No description provided for @creditsTopupSummaryCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'{credits} credits'**
+  String creditsTopupSummaryCredits(String credits);
+
+  /// No description provided for @creditsTopupPayInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} MMK to'**
+  String creditsTopupPayInstruction(String amount);
+
+  /// No description provided for @creditsTopupCopyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get creditsTopupCopyTooltip;
+
+  /// No description provided for @creditsTopupCopiedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get creditsTopupCopiedSnack;
+
+  /// No description provided for @creditsTopupMethodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {method} on your phone, send the exact amount, and paste the transaction reference below.'**
+  String creditsTopupMethodHint(String method);
+
+  /// No description provided for @creditsTopupSubmittedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up Submitted'**
+  String get creditsTopupSubmittedTitle;
+
+  /// No description provided for @creditsTopupSubmittedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request is under review. Top-ups are usually approved within 30 minutes.'**
+  String get creditsTopupSubmittedBody;
+
+  /// No description provided for @creditsTopupOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get creditsTopupOk;
+
+  /// No description provided for @creditsPaymentMethodKbzpay.
+  ///
+  /// In en, this message translates to:
+  /// **'KBZPay'**
+  String get creditsPaymentMethodKbzpay;
+
+  /// No description provided for @creditsPaymentMethodWavemoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Wave Money'**
+  String get creditsPaymentMethodWavemoney;
+
+  /// No description provided for @creditsPaymentMethodMpt.
+  ///
+  /// In en, this message translates to:
+  /// **'MPT Money'**
+  String get creditsPaymentMethodMpt;
+
+  /// No description provided for @creditsPaymentMethodMytel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mytel Pay'**
+  String get creditsPaymentMethodMytel;
+
+  /// No description provided for @creditsPaymentMethodOoredoo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ooredoo Money'**
+  String get creditsPaymentMethodOoredoo;
+
+  /// No description provided for @creditsPaymentMethodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash agent'**
+  String get creditsPaymentMethodCash;
+
+  /// No description provided for @creditsPaymentMethodAgentDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'See in-app for nearest agent address'**
+  String get creditsPaymentMethodAgentDestination;
+
+  /// No description provided for @profileWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'My Wallet'**
+  String get profileWallet;
+
+  /// No description provided for @profileWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{balance} credits'**
+  String profileWalletBalance(String balance);
 }
 
 class _AppLocalizationsDelegate

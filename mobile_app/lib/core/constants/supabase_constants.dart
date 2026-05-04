@@ -31,4 +31,5 @@ class SupabaseBuckets {
   static const deviceImages = 'device-images';
   static const avatars = 'avatars';
   static const certificates = 'certificates';
+  static const topupScreenshots = 'topup-screenshots';
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/models/credit_transaction_model.dart';
 import '../../domain/providers/credits_provider.dart';
 
@@ -11,11 +12,12 @@ class WalletScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final wallet = ref.watch(creditWalletProvider);
     final txs = ref.watch(creditTransactionsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Wallet')),
+      appBar: AppBar(title: Text(l10n.creditsWalletTitle)),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(creditWalletProvider);
@@ -33,12 +35,15 @@ class WalletScreen extends ConsumerWidget {
                 onBuyCredits: () => context.push('/wallet/buy'),
               ),
             ),
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
                 child: Text(
-                  'Transaction History',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  l10n.creditsTransactionHistory,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -59,7 +64,9 @@ class WalletScreen extends ConsumerWidget {
               error: (e, _) => SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
-                  child: Text('Could not load transactions: $e'),
+                  child: Text(
+                    l10n.creditsLoadTransactionsError(e.toString()),
+                  ),
                 ),
               ),
             ),
@@ -80,6 +87,7 @@ class _BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       padding: const EdgeInsets.all(20),
@@ -105,7 +113,7 @@ class _BalanceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Your Balance',
+            l10n.creditsBalanceLabel,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.85),
             ),
@@ -129,7 +137,7 @@ class _BalanceCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  'credits',
+                  l10n.creditsUnit,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: theme.colorScheme.onPrimary
                         .withValues(alpha: 0.85),
@@ -144,7 +152,7 @@ class _BalanceCard extends StatelessWidget {
             child: FilledButton.tonalIcon(
               onPressed: onBuyCredits,
               icon: const Icon(Icons.add),
-              label: const Text('Buy Credits'),
+              label: Text(l10n.creditsBuyCredits),
             ),
           ),
         ],
@@ -161,6 +169,7 @@ class _TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isCredit = tx.isCredit;
     final color = isCredit ? Colors.green : theme.colorScheme.error;
     final sign = isCredit ? '+' : '';
@@ -196,7 +205,7 @@ class _TransactionTile extends StatelessWidget {
             ),
           ),
           Text(
-            'bal ${tx.balanceAfter}',
+            l10n.creditsBalanceAfter(tx.balanceAfter),
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -212,6 +221,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
@@ -219,7 +229,7 @@ class _EmptyState extends StatelessWidget {
           const Icon(Icons.receipt_long_outlined, size: 56),
           const SizedBox(height: 12),
           Text(
-            'No transactions yet.',
+            l10n.creditsNoTransactions,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],

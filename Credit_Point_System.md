@@ -56,7 +56,7 @@ Device transactions remain cash-in-person. Credits are for platform services onl
        Wave Money: 09-xxx-xxx-xxx
        Cash agent: [agent address]
 3. User makes payment outside the app
-4. User uploads payment screenshot or enters transaction reference
+4. User uploads payment screenshot
 5. Request saved as 'pending' in topup_requests table
 6. Admin receives notification: "New top-up request"
 7. Admin verifies in KBZPay / Wave Money app

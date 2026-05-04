@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/locale/locale_provider.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/models/credit_package_model.dart';
 import '../../domain/providers/credits_provider.dart';
 
@@ -12,15 +13,16 @@ class BuyCreditsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final packages = ref.watch(creditPackagesProvider);
     final lang = ref.watch(langProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Buy Credits')),
+      appBar: AppBar(title: Text(l10n.creditsBuyTitle)),
       body: packages.when(
         data: (rows) {
           if (rows.isEmpty) {
-            return const Center(child: Text('No packages available right now.'));
+            return Center(child: Text(l10n.creditsNoPackages));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
@@ -34,8 +36,12 @@ class BuyCreditsScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) =>
-            Center(child: Padding(padding: const EdgeInsets.all(16), child: Text('Could not load packages: $e'))),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(l10n.creditsLoadPackagesError(e.toString())),
+          ),
+        ),
       ),
     );
   }
@@ -55,6 +61,7 @@ class _PackageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final priceFormatter = NumberFormat.decimalPattern();
     final hasBonus = pkg.bonus > 0;
 
@@ -104,7 +111,9 @@ class _PackageCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          '${priceFormatter.format(pkg.totalCredits)} credits',
+                          l10n.creditsPackageCredits(
+                            priceFormatter.format(pkg.totalCredits),
+                          ),
                           style: theme.textTheme.bodyMedium,
                         ),
                         if (hasBonus)
@@ -118,7 +127,7 @@ class _PackageCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              '+${pkg.bonus} bonus',
+                              l10n.creditsPackageBonus(pkg.bonus),
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: Colors.green.shade700,
                                 fontWeight: FontWeight.w600,
@@ -141,7 +150,7 @@ class _PackageCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'MMK',
+                    l10n.creditsPriceCurrency,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

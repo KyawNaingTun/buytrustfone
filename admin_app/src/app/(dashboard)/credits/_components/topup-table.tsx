@@ -216,11 +216,19 @@ function TopupRow({
       </TableCell>
       <TableCell className="font-medium">{formatMmk(row.amount_mmk)}</TableCell>
       <TableCell>
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           <span>{formatPaymentMethod(row.payment_method)}</span>
+          {row.screenshot_url && (
+            <ScreenshotDialog url={row.screenshot_url} />
+          )}
           {row.payment_ref && (
             <span className="font-mono text-xs text-muted-foreground">
               {row.payment_ref}
+            </span>
+          )}
+          {!row.screenshot_url && !row.payment_ref && (
+            <span className="text-xs text-muted-foreground italic">
+              No proof attached
             </span>
           )}
         </div>
@@ -246,9 +254,6 @@ function TopupRow({
       {showActions && (
         <TableCell className="text-right">
           <div className="flex justify-end gap-1.5">
-            {row.screenshot_url && (
-              <ScreenshotDialog url={row.screenshot_url} />
-            )}
             <ApproveButton requestId={row.id} />
             <RejectDialog requestId={row.id} />
           </div>

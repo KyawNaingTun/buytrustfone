@@ -12,8 +12,10 @@ export const createTopupSchema = z.object({
     PaymentMethod.cash,
     PaymentMethod.agent,
   ]),
+  // Screenshot is the primary proof of payment — required.
+  // payment_ref is preserved as optional metadata (admins can copy from it).
+  screenshot_url: z.string().url().max(2000),
   payment_ref: z.string().min(1).max(200).optional(),
-  screenshot_url: z.string().url().max(2000).optional(),
 })
 
 export const rejectTopupSchema = z.object({

@@ -523,6 +523,7 @@ class _WalletTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final wallet = ref.watch(creditWalletProvider);
     final balance = wallet.maybeWhen(
       data: (w) => w.balance.toString(),
@@ -531,12 +532,12 @@ class _WalletTile extends ConsumerWidget {
     return _SettingsTile(
       icon: Icons.toll_outlined,
       iconColor: Colors.amber,
-      title: 'My Wallet',
+      title: l10n.profileWallet,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '$balance credits',
+            l10n.profileWalletBalance(balance),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.outline,
             ),

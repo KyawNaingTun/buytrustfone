@@ -61,10 +61,8 @@ export class TopupService {
     paymentRef?: string
     screenshotUrl?: string
   }): Promise<TopupRequestRecord> {
-    if (!params.paymentRef && !params.screenshotUrl) {
-      throw new ValidationError(
-        'Provide either a payment reference or a screenshot.',
-      )
+    if (!params.screenshotUrl) {
+      throw new ValidationError('Payment screenshot is required.')
     }
 
     const supabase = createSupabaseAdminClient()

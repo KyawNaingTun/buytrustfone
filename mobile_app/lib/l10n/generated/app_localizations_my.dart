@@ -1123,4 +1123,199 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get compareValueUnknown => '—';
+
+  @override
+  String get creditsWalletTitle => 'ကျွန်ုပ်၏ ပိုက်ဆံအိတ်';
+
+  @override
+  String get creditsBalanceLabel => 'သင်၏ လက်ကျန်';
+
+  @override
+  String get creditsUnit => 'ကရက်ဒစ်';
+
+  @override
+  String get creditsBuyCredits => 'ကရက်ဒစ် ဝယ်ယူမည်';
+
+  @override
+  String get creditsTransactionHistory => 'လုပ်ဆောင်ချက် မှတ်တမ်း';
+
+  @override
+  String get creditsNoTransactions => 'လုပ်ဆောင်ချက် မရှိသေးပါ။';
+
+  @override
+  String creditsLoadTransactionsError(String error) {
+    return 'လုပ်ဆောင်ချက်များ ဖော်ပြ၍ မရပါ: $error';
+  }
+
+  @override
+  String creditsBalanceAfter(int balance) {
+    return 'လက်ကျန် $balance';
+  }
+
+  @override
+  String get creditsBuyTitle => 'ကရက်ဒစ် ဝယ်ယူမည်';
+
+  @override
+  String get creditsNoPackages => 'လောလောဆယ် package များ မရှိသေးပါ။';
+
+  @override
+  String creditsLoadPackagesError(String error) {
+    return 'Package များ ဖော်ပြ၍ မရပါ: $error';
+  }
+
+  @override
+  String creditsPackageCredits(String credits) {
+    return '$credits ကရက်ဒစ်';
+  }
+
+  @override
+  String creditsPackageBonus(int bonus) {
+    return '+$bonus ဘောနပ်စ်';
+  }
+
+  @override
+  String creditsPriceMmk(String amount) {
+    return '$amount ကျပ်';
+  }
+
+  @override
+  String get creditsPriceCurrency => 'ကျပ်';
+
+  @override
+  String get creditsTopupTitle => 'ငွေဖြည့်မည်';
+
+  @override
+  String get creditsTopupPackageNotFound => 'Package မတွေ့ပါ။';
+
+  @override
+  String get creditsTopupChooseMethod => 'ငွေပေးချေမှုနည်းလမ်း ရွေးပါ';
+
+  @override
+  String get creditsTopupRefLabel => 'ငွေလွှဲ Reference နံပါတ်';
+
+  @override
+  String get creditsTopupRefLabelOptional =>
+      'ငွေလွှဲ Reference နံပါတ် (ထည့်ရန်မလိုပါ)';
+
+  @override
+  String get creditsTopupRefHelper =>
+      'သင်၏ KBZPay / Wave Money ပြေစာမှ — အက်ဒမင်က သင်၏ငွေပေးချေမှုကို စစ်ဆေးရန် အသုံးပြုသည်။';
+
+  @override
+  String get creditsTopupRefRequired => 'ငွေလွှဲ reference ထည့်ပါ။';
+
+  @override
+  String get creditsTopupScreenshotLabel => 'ငွေပေးချေမှု Screenshot တင်မည်';
+
+  @override
+  String get creditsTopupScreenshotSelected => 'Screenshot ပူးတွဲပြီး';
+
+  @override
+  String get creditsTopupScreenshotHelper =>
+      'သင်၏ KBZPay / Wave Money ငွေပေးချေမှု screenshot ကို တင်ရန် နှိပ်ပါ။';
+
+  @override
+  String get creditsTopupScreenshotRequired =>
+      'ငွေပေးချေမှု screenshot တင်ပေးပါ။';
+
+  @override
+  String get creditsTopupScreenshotRemove => 'Screenshot ဖယ်ရှားမည်';
+
+  @override
+  String get creditsTopupScreenshotPickGallery => 'Gallery မှ ရွေးမည်';
+
+  @override
+  String get creditsTopupScreenshotPickCamera => 'ဓာတ်ပုံရိုက်မည်';
+
+  @override
+  String get creditsTopupNotSignedIn => 'ငွေဖြည့်တောင်းဆိုရန် အကောင့်ဝင်ပါ။';
+
+  @override
+  String get creditsTopupShowQr => 'QR ကုဒ် ပြရန်';
+
+  @override
+  String creditsTopupQrDialogTitle(String method) {
+    return '$method QR';
+  }
+
+  @override
+  String get creditsTopupQrHint =>
+      'ငွေပေးချေမှုအတွက် သင်၏ payment app ဖြင့် QR ကုဒ်ကို scan လုပ်ပါ။';
+
+  @override
+  String get creditsTopupQrMissing =>
+      'QR ပုံ မရရှိသေးပါ။ အထက်ပါ ဖုန်းနံပါတ်ကို အသုံးပြုပါ။';
+
+  @override
+  String get creditsTopupSubmit => 'ငွေဖြည့်တောင်းဆိုမှု တင်ပြမည်';
+
+  @override
+  String get creditsTopupDisclaimer =>
+      'သင်အသုံးပြုခဲ့သော app (ဥပမာ KBZPay) တွင် ငွေပေးချေမှုကို အက်ဒမင်က အတည်ပြုပြီးမှသာ ကရက်ဒစ်များ ပိုက်ဆံအိတ်ထဲသို့ ထည့်ပေးမည်ဖြစ်သည်။';
+
+  @override
+  String creditsTopupSummaryCreditsWithBonus(String credits, int bonus) {
+    return '$credits ကရက်ဒစ် (+$bonus ဘောနပ်စ် ပါဝင်)';
+  }
+
+  @override
+  String creditsTopupSummaryCredits(String credits) {
+    return '$credits ကရက်ဒစ်';
+  }
+
+  @override
+  String creditsTopupPayInstruction(String amount) {
+    return '$amount ကျပ်ကို လွှဲပါ';
+  }
+
+  @override
+  String get creditsTopupCopyTooltip => 'ကူးယူမည်';
+
+  @override
+  String get creditsTopupCopiedSnack => 'ကူးယူပြီး';
+
+  @override
+  String creditsTopupMethodHint(String method) {
+    return 'သင့်ဖုန်းမှ $method ဖြင့် ပမာဏအတိအကျ လွှဲပြီးနောက် ငွေလွှဲ reference ကို အောက်တွင် ထည့်ပါ။';
+  }
+
+  @override
+  String get creditsTopupSubmittedTitle => 'ငွေဖြည့်တောင်းဆိုမှု တင်ပြပြီး';
+
+  @override
+  String get creditsTopupSubmittedBody =>
+      'သင်၏ တောင်းဆိုမှုကို စစ်ဆေးနေပါသည်။ ပုံမှန်အားဖြင့် မိနစ် ၃၀ အတွင်း အတည်ပြုပေးပါမည်။';
+
+  @override
+  String get creditsTopupOk => 'ဟုတ်ကဲ့';
+
+  @override
+  String get creditsPaymentMethodKbzpay => 'KBZPay';
+
+  @override
+  String get creditsPaymentMethodWavemoney => 'Wave Money';
+
+  @override
+  String get creditsPaymentMethodMpt => 'MPT Money';
+
+  @override
+  String get creditsPaymentMethodMytel => 'Mytel Pay';
+
+  @override
+  String get creditsPaymentMethodOoredoo => 'Ooredoo Money';
+
+  @override
+  String get creditsPaymentMethodCash => 'ငွေသား Agent';
+
+  @override
+  String get creditsPaymentMethodAgentDestination =>
+      'အနီးဆုံး agent လိပ်စာအတွက် App ထဲတွင် ကြည့်ပါ';
+
+  @override
+  String get profileWallet => 'ကျွန်ုပ်၏ ပိုက်ဆံအိတ်';
+
+  @override
+  String profileWalletBalance(String balance) {
+    return '$balance ကရက်ဒစ်';
+  }
 }

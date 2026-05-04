@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/constants/supabase_constants.dart';
 import '../../../core/errors/failure.dart';
@@ -90,6 +94,45 @@ class CreditsRepository {
       );
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  /// Uploads a payment-proof screenshot to Supabase Storage and returns its
+  /// public URL. The path is `topup-screenshots/<userId>/<uuid>.jpg`, which
+  /// matches the bucket's RLS policy.
+  Future<Either<Failure, String>> uploadScreenshot({
+    required String userId,
+    required String localPath,
+  }) async {
+    try {
+      final compressed = await FlutterImageCompress.compressWithFile(
+        localPath,
+        quality: 80,
+        minWidth: 1080,
+        minHeight: 1080,
+      );
+      if (compressed == null) {
+        return const Left(StorageFailure('Image compression failed.'));
+      }
+      final storagePath = '$userId/${const Uuid().v4()}.jpg';
+      await _client.storage
+          .from(SupabaseBuckets.topupScreenshots)
+          .uploadBinary(
+            storagePath,
+            Uint8List.fromList(compressed),
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: false,
+            ),
+          );
+      final url = _client.storage
+          .from(SupabaseBuckets.topupScreenshots)
+          .getPublicUrl(storagePath);
+      return Right(url);
+    } on StorageException catch (e) {
+      return Left(StorageFailure(e.message));
     } catch (e) {
       return Left(UnknownFailure(e.toString()));
     }
