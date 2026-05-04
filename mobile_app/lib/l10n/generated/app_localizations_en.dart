@@ -1121,4 +1121,198 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compareValueUnknown => '—';
+
+  @override
+  String get creditsWalletTitle => 'My Wallet';
+
+  @override
+  String get creditsBalanceLabel => 'Your Balance';
+
+  @override
+  String get creditsUnit => 'credits';
+
+  @override
+  String get creditsBuyCredits => 'Buy Credits';
+
+  @override
+  String get creditsTransactionHistory => 'Transaction History';
+
+  @override
+  String get creditsNoTransactions => 'No transactions yet.';
+
+  @override
+  String creditsLoadTransactionsError(String error) {
+    return 'Could not load transactions: $error';
+  }
+
+  @override
+  String creditsBalanceAfter(int balance) {
+    return 'bal $balance';
+  }
+
+  @override
+  String get creditsBuyTitle => 'Buy Credits';
+
+  @override
+  String get creditsNoPackages => 'No packages available right now.';
+
+  @override
+  String creditsLoadPackagesError(String error) {
+    return 'Could not load packages: $error';
+  }
+
+  @override
+  String creditsPackageCredits(String credits) {
+    return '$credits credits';
+  }
+
+  @override
+  String creditsPackageBonus(int bonus) {
+    return '+$bonus bonus';
+  }
+
+  @override
+  String creditsPriceMmk(String amount) {
+    return '$amount MMK';
+  }
+
+  @override
+  String get creditsPriceCurrency => 'MMK';
+
+  @override
+  String get creditsTopupTitle => 'Top up';
+
+  @override
+  String get creditsTopupPackageNotFound => 'Package not found.';
+
+  @override
+  String get creditsTopupChooseMethod => 'Choose payment method';
+
+  @override
+  String get creditsTopupRefLabel => 'Transaction reference';
+
+  @override
+  String get creditsTopupRefLabelOptional => 'Transaction reference (optional)';
+
+  @override
+  String get creditsTopupRefHelper =>
+      'From your KBZPay / Wave Money receipt — admins use this to verify your payment.';
+
+  @override
+  String get creditsTopupRefRequired =>
+      'Please enter the transaction reference.';
+
+  @override
+  String get creditsTopupScreenshotLabel => 'Upload payment screenshot';
+
+  @override
+  String get creditsTopupScreenshotSelected => 'Screenshot attached';
+
+  @override
+  String get creditsTopupScreenshotHelper =>
+      'Tap to attach a screenshot of your KBZPay / Wave Money payment.';
+
+  @override
+  String get creditsTopupScreenshotRequired =>
+      'Please attach a payment screenshot.';
+
+  @override
+  String get creditsTopupScreenshotRemove => 'Remove screenshot';
+
+  @override
+  String get creditsTopupScreenshotPickGallery => 'Choose from gallery';
+
+  @override
+  String get creditsTopupScreenshotPickCamera => 'Take a photo';
+
+  @override
+  String get creditsTopupNotSignedIn => 'Sign in to submit a top-up request.';
+
+  @override
+  String get creditsTopupShowQr => 'Show QR code';
+
+  @override
+  String creditsTopupQrDialogTitle(String method) {
+    return '$method QR';
+  }
+
+  @override
+  String get creditsTopupQrHint => 'Scan this code in your payment app to pay.';
+
+  @override
+  String get creditsTopupQrMissing =>
+      'QR image is not available yet. Please use the phone number above.';
+
+  @override
+  String get creditsTopupSubmit => 'Submit top-up request';
+
+  @override
+  String get creditsTopupDisclaimer =>
+      'Credits are added to your wallet only after admins verify your payment in the app you used (e.g. KBZPay).';
+
+  @override
+  String creditsTopupSummaryCreditsWithBonus(String credits, int bonus) {
+    return '$credits credits (incl. +$bonus bonus)';
+  }
+
+  @override
+  String creditsTopupSummaryCredits(String credits) {
+    return '$credits credits';
+  }
+
+  @override
+  String creditsTopupPayInstruction(String amount) {
+    return 'Pay $amount MMK to';
+  }
+
+  @override
+  String get creditsTopupCopyTooltip => 'Copy';
+
+  @override
+  String get creditsTopupCopiedSnack => 'Copied';
+
+  @override
+  String creditsTopupMethodHint(String method) {
+    return 'Use $method on your phone, send the exact amount, and paste the transaction reference below.';
+  }
+
+  @override
+  String get creditsTopupSubmittedTitle => 'Top-up Submitted';
+
+  @override
+  String get creditsTopupSubmittedBody =>
+      'Your request is under review. Top-ups are usually approved within 30 minutes.';
+
+  @override
+  String get creditsTopupOk => 'OK';
+
+  @override
+  String get creditsPaymentMethodKbzpay => 'KBZPay';
+
+  @override
+  String get creditsPaymentMethodWavemoney => 'Wave Money';
+
+  @override
+  String get creditsPaymentMethodMpt => 'MPT Money';
+
+  @override
+  String get creditsPaymentMethodMytel => 'Mytel Pay';
+
+  @override
+  String get creditsPaymentMethodOoredoo => 'Ooredoo Money';
+
+  @override
+  String get creditsPaymentMethodCash => 'Cash agent';
+
+  @override
+  String get creditsPaymentMethodAgentDestination =>
+      'See in-app for nearest agent address';
+
+  @override
+  String get profileWallet => 'My Wallet';
+
+  @override
+  String profileWalletBalance(String balance) {
+    return '$balance credits';
+  }
 }

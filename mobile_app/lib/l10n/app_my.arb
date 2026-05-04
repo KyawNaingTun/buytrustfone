@@ -438,5 +438,103 @@
   "compareYear": "ထုတ်လုပ်သည့်ခုနှစ်",
   "compareCondition": "အခြေအနေ",
   "compareCategory": "အမျိုးအစား",
-  "compareValueUnknown": "—"
+  "compareValueUnknown": "—",
+
+  "creditsWalletTitle": "ကျွန်ုပ်၏ ပိုက်ဆံအိတ်",
+  "creditsBalanceLabel": "သင်၏ လက်ကျန်",
+  "creditsUnit": "ကရက်ဒစ်",
+  "creditsBuyCredits": "ကရက်ဒစ် ဝယ်ယူမည်",
+  "creditsTransactionHistory": "လုပ်ဆောင်ချက် မှတ်တမ်း",
+  "creditsNoTransactions": "လုပ်ဆောင်ချက် မရှိသေးပါ။",
+  "creditsLoadTransactionsError": "လုပ်ဆောင်ချက်များ ဖော်ပြ၍ မရပါ: {error}",
+  "@creditsLoadTransactionsError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "creditsBalanceAfter": "လက်ကျန် {balance}",
+  "@creditsBalanceAfter": {
+    "placeholders": { "balance": { "type": "int" } }
+  },
+
+  "creditsBuyTitle": "ကရက်ဒစ် ဝယ်ယူမည်",
+  "creditsNoPackages": "လောလောဆယ် package များ မရှိသေးပါ။",
+  "creditsLoadPackagesError": "Package များ ဖော်ပြ၍ မရပါ: {error}",
+  "@creditsLoadPackagesError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "creditsPackageCredits": "{credits} ကရက်ဒစ်",
+  "@creditsPackageCredits": {
+    "placeholders": { "credits": { "type": "String" } }
+  },
+  "creditsPackageBonus": "+{bonus} ဘောနပ်စ်",
+  "@creditsPackageBonus": {
+    "placeholders": { "bonus": { "type": "int" } }
+  },
+  "creditsPriceMmk": "{amount} ကျပ်",
+  "@creditsPriceMmk": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "creditsPriceCurrency": "ကျပ်",
+
+  "creditsTopupTitle": "ငွေဖြည့်မည်",
+  "creditsTopupPackageNotFound": "Package မတွေ့ပါ။",
+  "creditsTopupChooseMethod": "ငွေပေးချေမှုနည်းလမ်း ရွေးပါ",
+  "creditsTopupRefLabel": "ငွေလွှဲ Reference နံပါတ်",
+  "creditsTopupRefLabelOptional": "ငွေလွှဲ Reference နံပါတ် (ထည့်ရန်မလိုပါ)",
+  "creditsTopupRefHelper": "သင်၏ KBZPay / Wave Money ပြေစာမှ — အက်ဒမင်က သင်၏ငွေပေးချေမှုကို စစ်ဆေးရန် အသုံးပြုသည်။",
+  "creditsTopupRefRequired": "ငွေလွှဲ reference ထည့်ပါ။",
+  "creditsTopupScreenshotLabel": "ငွေပေးချေမှု Screenshot တင်မည်",
+  "creditsTopupScreenshotSelected": "Screenshot ပူးတွဲပြီး",
+  "creditsTopupScreenshotHelper": "သင်၏ KBZPay / Wave Money ငွေပေးချေမှု screenshot ကို တင်ရန် နှိပ်ပါ။",
+  "creditsTopupScreenshotRequired": "ငွေပေးချေမှု screenshot တင်ပေးပါ။",
+  "creditsTopupScreenshotRemove": "Screenshot ဖယ်ရှားမည်",
+  "creditsTopupScreenshotPickGallery": "Gallery မှ ရွေးမည်",
+  "creditsTopupScreenshotPickCamera": "ဓာတ်ပုံရိုက်မည်",
+  "creditsTopupNotSignedIn": "ငွေဖြည့်တောင်းဆိုရန် အကောင့်ဝင်ပါ။",
+  "creditsTopupShowQr": "QR ကုဒ် ပြရန်",
+  "creditsTopupQrDialogTitle": "{method} QR",
+  "@creditsTopupQrDialogTitle": {
+    "placeholders": { "method": { "type": "String" } }
+  },
+  "creditsTopupQrHint": "ငွေပေးချေမှုအတွက် သင်၏ payment app ဖြင့် QR ကုဒ်ကို scan လုပ်ပါ။",
+  "creditsTopupQrMissing": "QR ပုံ မရရှိသေးပါ။ အထက်ပါ ဖုန်းနံပါတ်ကို အသုံးပြုပါ။",
+  "creditsTopupSubmit": "ငွေဖြည့်တောင်းဆိုမှု တင်ပြမည်",
+  "creditsTopupDisclaimer": "သင်အသုံးပြုခဲ့သော app (ဥပမာ KBZPay) တွင် ငွေပေးချေမှုကို အက်ဒမင်က အတည်ပြုပြီးမှသာ ကရက်ဒစ်များ ပိုက်ဆံအိတ်ထဲသို့ ထည့်ပေးမည်ဖြစ်သည်။",
+  "creditsTopupSummaryCreditsWithBonus": "{credits} ကရက်ဒစ် (+{bonus} ဘောနပ်စ် ပါဝင်)",
+  "@creditsTopupSummaryCreditsWithBonus": {
+    "placeholders": {
+      "credits": { "type": "String" },
+      "bonus":   { "type": "int" }
+    }
+  },
+  "creditsTopupSummaryCredits": "{credits} ကရက်ဒစ်",
+  "@creditsTopupSummaryCredits": {
+    "placeholders": { "credits": { "type": "String" } }
+  },
+  "creditsTopupPayInstruction": "{amount} ကျပ်ကို လွှဲပါ",
+  "@creditsTopupPayInstruction": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "creditsTopupCopyTooltip": "ကူးယူမည်",
+  "creditsTopupCopiedSnack": "ကူးယူပြီး",
+  "creditsTopupMethodHint": "သင့်ဖုန်းမှ {method} ဖြင့် ပမာဏအတိအကျ လွှဲပြီးနောက် ငွေလွှဲ reference ကို အောက်တွင် ထည့်ပါ။",
+  "@creditsTopupMethodHint": {
+    "placeholders": { "method": { "type": "String" } }
+  },
+  "creditsTopupSubmittedTitle": "ငွေဖြည့်တောင်းဆိုမှု တင်ပြပြီး",
+  "creditsTopupSubmittedBody": "သင်၏ တောင်းဆိုမှုကို စစ်ဆေးနေပါသည်။ ပုံမှန်အားဖြင့် မိနစ် ၃၀ အတွင်း အတည်ပြုပေးပါမည်။",
+  "creditsTopupOk": "ဟုတ်ကဲ့",
+
+  "creditsPaymentMethodKbzpay": "KBZPay",
+  "creditsPaymentMethodWavemoney": "Wave Money",
+  "creditsPaymentMethodMpt": "MPT Money",
+  "creditsPaymentMethodMytel": "Mytel Pay",
+  "creditsPaymentMethodOoredoo": "Ooredoo Money",
+  "creditsPaymentMethodCash": "ငွေသား Agent",
+  "creditsPaymentMethodAgentDestination": "အနီးဆုံး agent လိပ်စာအတွက် App ထဲတွင် ကြည့်ပါ",
+
+  "profileWallet": "ကျွန်ုပ်၏ ပိုက်ဆံအိတ်",
+  "profileWalletBalance": "{balance} ကရက်ဒစ်",
+  "@profileWalletBalance": {
+    "placeholders": { "balance": { "type": "String" } }
+  }
 }

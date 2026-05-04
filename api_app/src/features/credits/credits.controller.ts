@@ -1,0 +1,102 @@
+import type { Request, Response } from 'express'
+import { creditsService } from './credits.service'
+import { topupService } from './topup.service'
+import {
+  UnauthorizedError,
+  ValidationError,
+} from '../../shared/errors/http-errors'
+import type { CreateTopupInput, RejectTopupInput } from './credits.schema'
+
+function requireUserId(req: Request): string {
+  if (!req.user) throw new UnauthorizedError()
+  return req.user.id
+}
+
+function requireRequestId(req: Request): string {
+  const id = req.params.id
+  if (typeof id !== 'string' || id.length === 0) {
+    throw new ValidationError('Missing top-up request id')
+  }
+  return id
+}
+
+export class CreditsController {
+  /** GET /api/credits/wallet — current user's wallet (creates implicit zero balance if missing) */
+  wallet = async (req: Request, res: Response) => {
+    const userId = requireUserId(req)
+    const wallet = await creditsService.getWallet(userId)
+    res.json({
+      data: wallet ?? {
+        id: null,
+        user_id: userId,
+        balance: 0,
+        updated_at: null,
+      },
+    })
+  }
+
+  /** GET /api/credits/balance — just the balance number */
+  balance = async (req: Request, res: Response) => {
+    const userId = requireUserId(req)
+    const balance = await creditsService.getBalance(userId)
+    res.json({ data: { balance } })
+  }
+
+  /** GET /api/credits/transactions */
+  transactions = async (req: Request, res: Response) => {
+    const userId = requireUserId(req)
+    const limitRaw = req.query.limit
+    const limit =
+      typeof limitRaw === 'string' && limitRaw.trim() !== ''
+        ? Math.min(200, Math.max(1, parseInt(limitRaw, 10) || 50))
+        : 50
+    const data = await creditsService.getTransactions(userId, limit)
+    res.json({ data })
+  }
+
+  /** GET /api/credits/packages — public list of active packages */
+  packages = async (_req: Request, res: Response) => {
+    const data = await topupService.listPackages()
+    res.json({ data })
+  }
+
+  /** POST /api/credits/topup — create top-up request */
+  createTopup = async (req: Request, res: Response) => {
+    const userId = requireUserId(req)
+    const body = req.body as CreateTopupInput
+    const created = await topupService.createRequest({
+      userId,
+      packageId: body.package_id,
+      paymentMethod: body.payment_method,
+      ...(body.payment_ref !== undefined ? { paymentRef: body.payment_ref } : {}),
+      ...(body.screenshot_url !== undefined
+        ? { screenshotUrl: body.screenshot_url }
+        : {}),
+    })
+    res.status(201).json({ data: created })
+  }
+
+  /** GET /api/credits/topup — current user's top-up history */
+  listMyTopups = async (req: Request, res: Response) => {
+    const userId = requireUserId(req)
+    const data = await topupService.listMyRequests(userId)
+    res.json({ data })
+  }
+
+  /** POST /api/credits/topup/:id/approve — admin */
+  approveTopup = async (req: Request, res: Response) => {
+    const adminId = requireUserId(req)
+    const requestId = requireRequestId(req)
+    const data = await topupService.approveRequest(requestId, adminId)
+    res.json({ data })
+  }
+
+  /** POST /api/credits/topup/:id/reject — admin */
+  rejectTopup = async (req: Request, res: Response) => {
+    const adminId = requireUserId(req)
+    const requestId = requireRequestId(req)
+    const { note } = req.body as RejectTopupInput
+    const data = await topupService.rejectRequest(requestId, adminId, note)
+    res.json({ data })
+  }
+}

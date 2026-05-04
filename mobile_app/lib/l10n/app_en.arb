@@ -438,5 +438,103 @@
   "compareYear": "Year",
   "compareCondition": "Condition",
   "compareCategory": "Category",
-  "compareValueUnknown": "—"
+  "compareValueUnknown": "—",
+
+  "creditsWalletTitle": "My Wallet",
+  "creditsBalanceLabel": "Your Balance",
+  "creditsUnit": "credits",
+  "creditsBuyCredits": "Buy Credits",
+  "creditsTransactionHistory": "Transaction History",
+  "creditsNoTransactions": "No transactions yet.",
+  "creditsLoadTransactionsError": "Could not load transactions: {error}",
+  "@creditsLoadTransactionsError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "creditsBalanceAfter": "bal {balance}",
+  "@creditsBalanceAfter": {
+    "placeholders": { "balance": { "type": "int" } }
+  },
+
+  "creditsBuyTitle": "Buy Credits",
+  "creditsNoPackages": "No packages available right now.",
+  "creditsLoadPackagesError": "Could not load packages: {error}",
+  "@creditsLoadPackagesError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "creditsPackageCredits": "{credits} credits",
+  "@creditsPackageCredits": {
+    "placeholders": { "credits": { "type": "String" } }
+  },
+  "creditsPackageBonus": "+{bonus} bonus",
+  "@creditsPackageBonus": {
+    "placeholders": { "bonus": { "type": "int" } }
+  },
+  "creditsPriceMmk": "{amount} MMK",
+  "@creditsPriceMmk": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "creditsPriceCurrency": "MMK",
+
+  "creditsTopupTitle": "Top up",
+  "creditsTopupPackageNotFound": "Package not found.",
+  "creditsTopupChooseMethod": "Choose payment method",
+  "creditsTopupRefLabel": "Transaction reference",
+  "creditsTopupRefLabelOptional": "Transaction reference (optional)",
+  "creditsTopupRefHelper": "From your KBZPay / Wave Money receipt — admins use this to verify your payment.",
+  "creditsTopupRefRequired": "Please enter the transaction reference.",
+  "creditsTopupScreenshotLabel": "Upload payment screenshot",
+  "creditsTopupScreenshotSelected": "Screenshot attached",
+  "creditsTopupScreenshotHelper": "Tap to attach a screenshot of your KBZPay / Wave Money payment.",
+  "creditsTopupScreenshotRequired": "Please attach a payment screenshot.",
+  "creditsTopupScreenshotRemove": "Remove screenshot",
+  "creditsTopupScreenshotPickGallery": "Choose from gallery",
+  "creditsTopupScreenshotPickCamera": "Take a photo",
+  "creditsTopupNotSignedIn": "Sign in to submit a top-up request.",
+  "creditsTopupShowQr": "Show QR code",
+  "creditsTopupQrDialogTitle": "{method} QR",
+  "@creditsTopupQrDialogTitle": {
+    "placeholders": { "method": { "type": "String" } }
+  },
+  "creditsTopupQrHint": "Scan this code in your payment app to pay.",
+  "creditsTopupQrMissing": "QR image is not available yet. Please use the phone number above.",
+  "creditsTopupSubmit": "Submit top-up request",
+  "creditsTopupDisclaimer": "Credits are added to your wallet only after admins verify your payment in the app you used (e.g. KBZPay).",
+  "creditsTopupSummaryCreditsWithBonus": "{credits} credits (incl. +{bonus} bonus)",
+  "@creditsTopupSummaryCreditsWithBonus": {
+    "placeholders": {
+      "credits": { "type": "String" },
+      "bonus":   { "type": "int" }
+    }
+  },
+  "creditsTopupSummaryCredits": "{credits} credits",
+  "@creditsTopupSummaryCredits": {
+    "placeholders": { "credits": { "type": "String" } }
+  },
+  "creditsTopupPayInstruction": "Pay {amount} MMK to",
+  "@creditsTopupPayInstruction": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "creditsTopupCopyTooltip": "Copy",
+  "creditsTopupCopiedSnack": "Copied",
+  "creditsTopupMethodHint": "Use {method} on your phone, send the exact amount, and paste the transaction reference below.",
+  "@creditsTopupMethodHint": {
+    "placeholders": { "method": { "type": "String" } }
+  },
+  "creditsTopupSubmittedTitle": "Top-up Submitted",
+  "creditsTopupSubmittedBody": "Your request is under review. Top-ups are usually approved within 30 minutes.",
+  "creditsTopupOk": "OK",
+
+  "creditsPaymentMethodKbzpay": "KBZPay",
+  "creditsPaymentMethodWavemoney": "Wave Money",
+  "creditsPaymentMethodMpt": "MPT Money",
+  "creditsPaymentMethodMytel": "Mytel Pay",
+  "creditsPaymentMethodOoredoo": "Ooredoo Money",
+  "creditsPaymentMethodCash": "Cash agent",
+  "creditsPaymentMethodAgentDestination": "See in-app for nearest agent address",
+
+  "profileWallet": "My Wallet",
+  "profileWalletBalance": "{balance} credits",
+  "@profileWalletBalance": {
+    "placeholders": { "balance": { "type": "String" } }
+  }
 }
