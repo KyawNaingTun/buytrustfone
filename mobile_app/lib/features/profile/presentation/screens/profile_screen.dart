@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../shared/widgets/web_view_sheet.dart';
@@ -12,6 +13,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../../chat/domain/providers/chat_sound_provider.dart';
+import '../../../credits/domain/models/credit_transaction_model.dart';
 import '../../../credits/domain/providers/credits_provider.dart';
 import '../../../devices/domain/providers/device_provider.dart';
 import '../../../onboarding/domain/welcome_seen_provider.dart';
@@ -39,8 +41,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         title: Text(l10n.profileLogoutConfirmTitle),
         content: Text(l10n.profileLogoutConfirmMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.profileLogout)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.profileLogout),
+          ),
         ],
       ),
     );
@@ -53,11 +61,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } on AppException catch (e) {
       if (!mounted) return;
       setState(() => _loggingOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
       if (!mounted) return;
       setState(() => _loggingOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).profileLogoutFailed)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).profileLogoutFailed),
+        ),
+      );
     }
   }
 
@@ -79,13 +93,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            if (isSignedIn) _AccountHeader(userId: user.id) else const _GuestHeader(),
+            if (isSignedIn)
+              _AccountHeader(userId: user.id)
+            else
+              const _GuestHeader(),
+            if (isSignedIn) const _CreditBalanceCard(),
             const SizedBox(height: 8),
             _SellingBuyingTabs(userId: user?.id),
             const Divider(height: 1),
             if (isSignedIn) _RatingsPreview(userId: user.id),
             const SizedBox(height: 16),
-            _SettingsSection(isSignedIn: isSignedIn, loggingOut: _loggingOut, onLogout: _loggingOut ? null : _confirmAndLogout),
+            _SettingsSection(
+              isSignedIn: isSignedIn,
+              loggingOut: _loggingOut,
+              onLogout: _loggingOut ? null : _confirmAndLogout,
+            ),
             const SizedBox(height: 24),
           ],
         ),
@@ -112,24 +134,35 @@ class _GuestHeader extends StatelessWidget {
           CircleAvatar(
             radius: 36,
             backgroundColor: theme.colorScheme.primaryContainer,
-            child: Icon(Icons.person_outline, size: 36, color: theme.colorScheme.onPrimaryContainer),
+            child: Icon(
+              Icons.person_outline,
+              size: 36,
+              color: theme.colorScheme.onPrimaryContainer,
+            ),
           ),
           const SizedBox(height: 12),
           Text(
             l10n.profileGuestTitle,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             l10n.profileGuestSubtitle,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-            onPressed: () => showAuthPromptSheet(context, reason: l10n.profileGuestSubtitle),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(44),
+            ),
+            onPressed: () =>
+                showAuthPromptSheet(context, reason: l10n.profileGuestSubtitle),
             child: Text(l10n.authSignIn),
           ),
         ],
@@ -150,7 +183,10 @@ class _AccountHeader extends ConsumerWidget {
     final profileAsync = ref.watch(currentUserProfileProvider);
     final ratingsAsync = ref.watch(userRatingsProvider(userId));
 
-    final summary = ratingsAsync.maybeWhen(data: RatingSummary.fromRatings, orElse: () => const RatingSummary.empty());
+    final summary = ratingsAsync.maybeWhen(
+      data: RatingSummary.fromRatings,
+      orElse: () => const RatingSummary.empty(),
+    );
 
     return profileAsync.when(
       loading: () => const Padding(
@@ -176,16 +212,29 @@ class _AccountHeader extends ConsumerWidget {
                     SizedBox(
                       width: 80,
                       height: 80,
-                      child: _Avatar(url: profile.avatarUrl, name: profile.name),
+                      child: _Avatar(
+                        url: profile.avatarUrl,
+                        name: profile.name,
+                      ),
                     ),
                     Positioned(
                       bottom: -6,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                        decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(20)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black87,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                         child: Text(
                           l10n.profileViewProfile,
-                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -201,8 +250,12 @@ class _AccountHeader extends ConsumerWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            profile.name?.trim().isNotEmpty == true ? profile.name! : l10n.authName,
-                            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                            profile.name?.trim().isNotEmpty == true
+                                ? profile.name!
+                                : l10n.authName,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -221,7 +274,9 @@ class _AccountHeader extends ConsumerWidget {
                               ? l10n.profileNoRatingsShort
                               : '${summary.average.toStringAsFixed(1)} '
                                     '(${l10n.ratingsCount(summary.count)})',
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
@@ -254,6 +309,198 @@ class _VerificationChip extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
+// Credit balance hero card
+// ---------------------------------------------------------------------------
+
+class _CreditBalanceCard extends ConsumerWidget {
+  const _CreditBalanceCard();
+
+  static const _lowBalanceThreshold = 50;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final wallet = ref.watch(creditWalletProvider);
+    final txs = ref.watch(creditTransactionsProvider);
+    final fmt = NumberFormat.decimalPattern();
+
+    final balance = wallet.maybeWhen(data: (w) => w.balance, orElse: () => 0);
+    final isLow = balance < _lowBalanceThreshold;
+    final lastTopUp = txs.maybeWhen(
+      data: (rows) =>
+          rows.firstWhere((t) => t.isCredit, orElse: () => _emptyTx),
+      orElse: () => _emptyTx,
+    );
+    final hasTopUp = lastTopUp.id.isNotEmpty;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => context.push('/wallet'),
+          borderRadius: BorderRadius.circular(20),
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  theme.colorScheme.primaryContainer,
+                  theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Top row — brand on the left, balance on the right.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.toll,
+                                size: 18,
+                                color: theme.colorScheme.onPrimary,
+                              ),
+                            ),
+                            // const SizedBox(width: 10),
+                            // Flexible(
+                            //   child: Text(
+                            //     l10n.profileWalletCardTitle,
+                            //     style: theme.textTheme.titleMedium?.copyWith(
+                            //       fontWeight: FontWeight.w800,
+                            //       color: theme.colorScheme.onPrimaryContainer,
+                            //       letterSpacing: 0.2,
+                            //     ),
+                            //     overflow: TextOverflow.ellipsis,
+                            //   ),
+                            // ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            fmt.format(balance),
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              height: 1.0,
+                              color: theme.colorScheme.onPrimaryContainer,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.creditsUnit,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onPrimaryContainer
+                                  .withValues(alpha: 0.7),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  // Bottom row — context on the left, CTA on the right.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Icon(
+                              isLow
+                                  ? Icons.warning_amber_rounded
+                                  : hasTopUp
+                                  ? Icons.calendar_today_outlined
+                                  : Icons.bolt_outlined,
+                              size: 16,
+                              color: isLow
+                                  ? Colors.orange.shade800
+                                  : theme.colorScheme.onPrimaryContainer
+                                        .withValues(alpha: 0.7),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                isLow
+                                    ? l10n.profileWalletLowBalance
+                                    : hasTopUp
+                                    ? l10n.profileWalletLastTopUp(
+                                        fmt.format(lastTopUp.amount),
+                                        DateFormat.MMMd().format(
+                                          lastTopUp.createdAt,
+                                        ),
+                                      )
+                                    : l10n.profileWalletTagline,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onPrimaryContainer
+                                      .withValues(alpha: 0.85),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      InkWell(
+                        onTap: () => context.push('/wallet/buy'),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            l10n.creditsBuyCredits,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sentinel used to mean "no transaction found yet" without nullable juggling
+/// inside `maybeWhen`. Detected via `id.isEmpty`.
+final _emptyTx = CreditTransactionModel(
+  id: '',
+  type: CreditTransactionType.adjustment,
+  amount: 0,
+  balanceAfter: 0,
+  description: '',
+  createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+);
+
+// ---------------------------------------------------------------------------
 // Selling / Buying tabs (always visible)
 // ---------------------------------------------------------------------------
 
@@ -267,7 +514,8 @@ class _SellingBuyingTabs extends ConsumerStatefulWidget {
   ConsumerState<_SellingBuyingTabs> createState() => _SellingBuyingTabsState();
 }
 
-class _SellingBuyingTabsState extends ConsumerState<_SellingBuyingTabs> with SingleTickerProviderStateMixin {
+class _SellingBuyingTabsState extends ConsumerState<_SellingBuyingTabs>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
   @override
@@ -318,13 +566,29 @@ class _SellingTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     if (userId == null) {
-      return _GuestSectionPrompt(icon: Icons.storefront_outlined, iconColor: Colors.deepPurple, title: l10n.profileMyListings, subtitle: l10n.profileGuestSellingPrompt);
+      return _GuestSectionPrompt(
+        icon: Icons.storefront_outlined,
+        iconColor: Colors.deepPurple,
+        title: l10n.profileMyListings,
+        subtitle: l10n.profileGuestSellingPrompt,
+      );
     }
     final async = ref.watch(devicesBySellerProvider(userId!));
-    final count = async.maybeWhen(data: (devices) => devices.length, orElse: () => 0);
+    final count = async.maybeWhen(
+      data: (devices) => devices.length,
+      orElse: () => 0,
+    );
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      children: [_SectionRow(icon: Icons.storefront_outlined, iconColor: Colors.deepPurple, title: l10n.profileMyListings, subtitle: l10n.profileListingsCount(count), onTap: () => context.push('/my-devices'))],
+      children: [
+        _SectionRow(
+          icon: Icons.storefront_outlined,
+          iconColor: Colors.deepPurple,
+          title: l10n.profileMyListings,
+          subtitle: l10n.profileListingsCount(count),
+          onTap: () => context.push('/my-devices'),
+        ),
+      ],
     );
   }
 }
@@ -338,18 +602,36 @@ class _BuyingTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     if (!isSignedIn) {
-      return _GuestSectionPrompt(icon: Icons.favorite_outline, iconColor: Colors.pink, title: l10n.profileMyLikes, subtitle: l10n.profileGuestBuyingPrompt);
+      return _GuestSectionPrompt(
+        icon: Icons.favorite_outline,
+        iconColor: Colors.pink,
+        title: l10n.profileMyLikes,
+        subtitle: l10n.profileGuestBuyingPrompt,
+      );
     }
     final saved = ref.watch(savedDevicesProvider);
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      children: [_SectionRow(icon: Icons.favorite_outline, iconColor: Colors.pink, title: l10n.profileMyLikes, subtitle: l10n.profileLikesCount(saved.length), onTap: () => context.go('/saved'))],
+      children: [
+        _SectionRow(
+          icon: Icons.favorite_outline,
+          iconColor: Colors.pink,
+          title: l10n.profileMyLikes,
+          subtitle: l10n.profileLikesCount(saved.length),
+          onTap: () => context.go('/saved'),
+        ),
+      ],
     );
   }
 }
 
 class _GuestSectionPrompt extends StatelessWidget {
-  const _GuestSectionPrompt({required this.icon, required this.iconColor, required this.title, required this.subtitle});
+  const _GuestSectionPrompt({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+  });
 
   final IconData icon;
   final Color iconColor;
@@ -368,7 +650,10 @@ class _GuestSectionPrompt extends StatelessWidget {
           Container(
             height: 40,
             width: 40,
-            decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.12), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
             child: Icon(icon, color: iconColor, size: 20),
           ),
           const SizedBox(width: 12),
@@ -377,8 +662,18 @@ class _GuestSectionPrompt extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -394,7 +689,13 @@ class _GuestSectionPrompt extends StatelessWidget {
 }
 
 class _SectionRow extends StatelessWidget {
-  const _SectionRow({required this.icon, required this.iconColor, required this.title, required this.subtitle, required this.onTap});
+  const _SectionRow({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
 
   final IconData icon;
   final Color iconColor;
@@ -410,11 +711,24 @@ class _SectionRow extends StatelessWidget {
       leading: Container(
         height: 40,
         width: 40,
-        decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.12), shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: iconColor.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
         child: Icon(icon, color: iconColor, size: 20),
       ),
-      title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-      subtitle: Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      title: Text(
+        title,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
       trailing: const Icon(Icons.chevron_right, size: 20),
     );
   }
@@ -425,7 +739,11 @@ class _SectionRow extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _SettingsSection extends ConsumerWidget {
-  const _SettingsSection({required this.isSignedIn, required this.loggingOut, required this.onLogout});
+  const _SettingsSection({
+    required this.isSignedIn,
+    required this.loggingOut,
+    required this.onLogout,
+  });
 
   final bool isSignedIn;
   final bool loggingOut;
@@ -466,11 +784,17 @@ class _SettingsSection extends ConsumerWidget {
         ),
         const Divider(height: 1, indent: 72),
         const _AppVersionTile(),
-        if (isSignedIn) ...[const SizedBox(height: 16), _LogoutTile(label: l10n.profileLogout, loading: loggingOut, onTap: onLogout)],
+        if (isSignedIn) ...[
+          const SizedBox(height: 16),
+          _LogoutTile(
+            label: l10n.profileLogout,
+            loading: loggingOut,
+            onTap: onLogout,
+          ),
+        ],
       ],
     );
   }
-
 }
 
 class _SettingsHeader extends StatelessWidget {
@@ -485,14 +809,25 @@ class _SettingsHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Text(label, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        child: Text(
+          label,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
     );
   }
 }
 
 class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({required this.icon, required this.iconColor, required this.title, this.trailing, this.onTap});
+  const _SettingsTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.trailing,
+    this.onTap,
+  });
 
   final IconData icon;
   final Color iconColor;
@@ -508,10 +843,18 @@ class _SettingsTile extends StatelessWidget {
       leading: Container(
         height: 40,
         width: 40,
-        decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.12), shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: iconColor.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
         child: Icon(icon, color: iconColor, size: 20),
       ),
-      title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+      title: Text(
+        title,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       trailing: trailing ?? const Icon(Icons.chevron_right, size: 20),
     );
   }
@@ -563,14 +906,26 @@ class _LanguageTile extends ConsumerWidget {
       icon: Icons.translate,
       iconColor: Colors.teal,
       title: l10n.changeLanguage,
-      trailing: Text(_label(l10n, locale), style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline)),
+      trailing: Text(
+        _label(l10n, locale),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.outline,
+        ),
+      ),
       onTap: () => _showSheet(context, ref, locale),
     );
   }
 
-  String _label(AppLocalizations l10n, Locale? locale) => locale?.languageCode == 'en' ? l10n.languageEnglish : l10n.languageMyanmar;
+  String _label(AppLocalizations l10n, Locale? locale) =>
+      locale?.languageCode == 'en'
+      ? l10n.languageEnglish
+      : l10n.languageMyanmar;
 
-  Future<void> _showSheet(BuildContext context, WidgetRef ref, Locale? current) {
+  Future<void> _showSheet(
+    BuildContext context,
+    WidgetRef ref,
+    Locale? current,
+  ) {
     final l10n = AppLocalizations.of(context);
     return showModalBottomSheet<void>(
       context: context,
@@ -580,7 +935,14 @@ class _LanguageTile extends ConsumerWidget {
           children: [
             for (final option in supportedAppLocales)
               ListTile(
-                leading: Icon(current?.languageCode == option.languageCode ? Icons.radio_button_checked : Icons.radio_button_off, color: current?.languageCode == option.languageCode ? Theme.of(ctx).colorScheme.primary : Theme.of(ctx).colorScheme.outline),
+                leading: Icon(
+                  current?.languageCode == option.languageCode
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  color: current?.languageCode == option.languageCode
+                      ? Theme.of(ctx).colorScheme.primary
+                      : Theme.of(ctx).colorScheme.outline,
+                ),
                 title: Text(_label(l10n, option)),
                 onTap: () {
                   ref.read(localeProvider.notifier).setLocale(option);
@@ -606,7 +968,12 @@ class _ThemeTile extends ConsumerWidget {
       icon: Icons.brightness_6_outlined,
       iconColor: Colors.amber,
       title: l10n.profileTheme,
-      trailing: Text(_label(l10n, mode), style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline)),
+      trailing: Text(
+        _label(l10n, mode),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.outline,
+        ),
+      ),
       onTap: () => _showSheet(context, ref, mode),
     );
   }
@@ -617,7 +984,11 @@ class _ThemeTile extends ConsumerWidget {
     ThemeMode.dark => l10n.profileThemeDark,
   };
 
-  Future<void> _showSheet(BuildContext context, WidgetRef ref, ThemeMode current) {
+  Future<void> _showSheet(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeMode current,
+  ) {
     final l10n = AppLocalizations.of(context);
     return showModalBottomSheet<void>(
       context: context,
@@ -627,7 +998,14 @@ class _ThemeTile extends ConsumerWidget {
           children: [
             for (final option in ThemeMode.values)
               ListTile(
-                leading: Icon(current == option ? Icons.radio_button_checked : Icons.radio_button_off, color: current == option ? Theme.of(ctx).colorScheme.primary : Theme.of(ctx).colorScheme.outline),
+                leading: Icon(
+                  current == option
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  color: current == option
+                      ? Theme.of(ctx).colorScheme.primary
+                      : Theme.of(ctx).colorScheme.outline,
+                ),
                 title: Text(_label(l10n, option)),
                 onTap: () {
                   ref.read(themeModeProvider.notifier).setMode(option);
@@ -650,16 +1028,38 @@ class _ChatSoundsTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final enabled = ref.watch(chatSoundsEnabledProvider);
     return ListTile(
-      onTap: () => ref.read(chatSoundsEnabledProvider.notifier).setEnabled(!enabled),
+      onTap: () =>
+          ref.read(chatSoundsEnabledProvider.notifier).setEnabled(!enabled),
       leading: Container(
         height: 40,
         width: 40,
-        decoration: BoxDecoration(color: Colors.purple.withValues(alpha: 0.12), shape: BoxShape.circle),
-        child: const Icon(Icons.volume_up_outlined, color: Colors.purple, size: 20),
+        decoration: BoxDecoration(
+          color: Colors.purple.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.volume_up_outlined,
+          color: Colors.purple,
+          size: 20,
+        ),
       ),
-      title: Text(l10n.settingsChatSounds, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-      subtitle: Text(l10n.settingsChatSoundsSubtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
-      trailing: Switch.adaptive(value: enabled, onChanged: (value) => ref.read(chatSoundsEnabledProvider.notifier).setEnabled(value)),
+      title: Text(
+        l10n.settingsChatSounds,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: Text(
+        l10n.settingsChatSoundsSubtitle,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.outline,
+        ),
+      ),
+      trailing: Switch.adaptive(
+        value: enabled,
+        onChanged: (value) =>
+            ref.read(chatSoundsEnabledProvider.notifier).setEnabled(value),
+      ),
     );
   }
 }
@@ -694,13 +1094,22 @@ class _AppVersionTileState extends State<_AppVersionTile> {
       icon: Icons.info_outline,
       iconColor: Colors.blueGrey,
       title: l10n.profileAppVersion,
-      trailing: Text(_version ?? '—', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline)),
+      trailing: Text(
+        _version ?? '—',
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.outline,
+        ),
+      ),
     );
   }
 }
 
 class _LogoutTile extends StatelessWidget {
-  const _LogoutTile({required this.label, required this.loading, required this.onTap});
+  const _LogoutTile({
+    required this.label,
+    required this.loading,
+    required this.onTap,
+  });
 
   final String label;
   final bool loading;
@@ -714,14 +1123,24 @@ class _LogoutTile extends StatelessWidget {
       leading: Container(
         height: 40,
         width: 40,
-        decoration: BoxDecoration(color: theme.colorScheme.error.withValues(alpha: 0.12), shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.error.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
         child: Icon(Icons.logout, color: theme.colorScheme.error, size: 20),
       ),
       title: loading
-          ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const SizedBox(
+              height: 18,
+              width: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
           : Text(
               label,
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.error),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.error,
+              ),
             ),
     );
   }
@@ -752,9 +1171,15 @@ class _RatingsPreview extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.ratingsTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                l10n.ratingsTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 12),
-              for (final rating in ratings.take(3)) _MiniRatingTile(rating: rating),
+              for (final rating in ratings.take(3))
+                _MiniRatingTile(rating: rating),
             ],
           ),
         );
@@ -790,12 +1215,22 @@ class _MiniRatingTile extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(name, style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        name,
+                        style: theme.textTheme.titleSmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     RatingStars(score: rating.score.toDouble(), size: 12),
                   ],
                 ),
-                if (rating.comment != null && rating.comment!.isNotEmpty) Text(rating.comment!, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
+                if (rating.comment != null && rating.comment!.isNotEmpty)
+                  Text(
+                    rating.comment!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
               ],
             ),
           ),
@@ -818,13 +1253,18 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final initial = (name == null || name!.trim().isEmpty) ? '?' : name!.trim()[0].toUpperCase();
+    final initial = (name == null || name!.trim().isEmpty)
+        ? '?'
+        : name!.trim()[0].toUpperCase();
     if (url == null || url!.isEmpty) {
       return CircleAvatar(
         backgroundColor: theme.colorScheme.secondaryContainer,
         child: Text(
           initial,
-          style: TextStyle(color: theme.colorScheme.onSecondaryContainer, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: theme.colorScheme.onSecondaryContainer,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       );
     }

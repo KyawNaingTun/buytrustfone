@@ -2455,6 +2455,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{balance} credits'**
   String profileWalletBalance(String balance);
+
+  /// No description provided for @profileWalletCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trustfone Credits'**
+  String get profileWalletCardTitle;
+
+  /// No description provided for @profileWalletTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend on Safe Trading & featured listings.'**
+  String get profileWalletTagline;
+
+  /// No description provided for @profileWalletLowBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Low balance — top up to keep using features.'**
+  String get profileWalletLowBalance;
+
+  /// No description provided for @profileWalletLastTopUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Last top-up: +{amount} on {date}'**
+  String profileWalletLastTopUp(String amount, String date);
 }
 
 class _AppLocalizationsDelegate

@@ -22,5 +22,6 @@ export const Tables = {
   creditPackages: 'credit_packages',
   creditWallets: 'credit_wallets',
   creditTransactions: 'credit_transactions',
+  creditSpendRates: 'credit_spend_rates',
   topupRequests: 'topup_requests',
 } as const

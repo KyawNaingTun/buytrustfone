@@ -9,8 +9,9 @@ import {
 import { logger } from '../../shared/utils/logger'
 import { notificationsService } from '../notifications/notifications.service'
 import { creditsService } from '../credits/credits.service'
+import { ratesService } from '../credits/rates.service'
 import {
-  CreditCosts,
+  CreditRateKey,
   CreditReferenceType,
 } from '../credits/credits.constants'
 import { SafeTradingStatus, type SafeTradingStatusValue } from './safe-trading.schema'
@@ -23,9 +24,11 @@ export class SafeTradingService {
   }) {
     const supabase = createSupabaseAdminClient()
 
-    if (!(await creditsService.hasEnough(params.buyerId, CreditCosts.safeTradingBuyer))) {
+    const buyerFee = await ratesService.get(CreditRateKey.safeTradingBuyer)
+
+    if (!(await creditsService.hasEnough(params.buyerId, buyerFee))) {
       throw new AppError(
-        `Safe Trading requires ${CreditCosts.safeTradingBuyer} credits. Top up to continue.`,
+        `Safe Trading requires ${buyerFee} credits. Top up to continue.`,
         402,
         'INSUFFICIENT_CREDITS',
       )
@@ -46,7 +49,7 @@ export class SafeTradingService {
 
     await creditsService.spend({
       userId: params.buyerId,
-      amount: CreditCosts.safeTradingBuyer,
+      amount: buyerFee,
       description: 'Safe Trading request fee',
       referenceId: data.id,
       referenceType: CreditReferenceType.safeTrading,
@@ -127,9 +130,10 @@ export class SafeTradingService {
 
     if (request.buyer_id) {
       try {
+        const buyerFee = await ratesService.get(CreditRateKey.safeTradingBuyer)
         await creditsService.refund({
           userId: request.buyer_id,
-          amount: CreditCosts.safeTradingBuyer,
+          amount: buyerFee,
           description: 'Refund — Safe Trading request rejected',
           referenceId: requestId,
         })
@@ -179,14 +183,11 @@ export class SafeTradingService {
     }
 
     if (request.seller_id) {
-      if (
-        !(await creditsService.hasEnough(
-          request.seller_id,
-          CreditCosts.safeTradingSeller,
-        ))
-      ) {
+      const sellerFee = await ratesService.get(CreditRateKey.safeTradingSeller)
+
+      if (!(await creditsService.hasEnough(request.seller_id, sellerFee))) {
         throw new AppError(
-          `Seller has insufficient credits to complete Safe Trading. Needs ${CreditCosts.safeTradingSeller}.`,
+          `Seller has insufficient credits to complete Safe Trading. Needs ${sellerFee}.`,
           402,
           'INSUFFICIENT_CREDITS',
         )
@@ -194,7 +195,7 @@ export class SafeTradingService {
 
       await creditsService.spend({
         userId: request.seller_id,
-        amount: CreditCosts.safeTradingSeller,
+        amount: sellerFee,
         description: 'Safe Trading completion fee',
         referenceId: requestId,
         referenceType: CreditReferenceType.safeTrading,

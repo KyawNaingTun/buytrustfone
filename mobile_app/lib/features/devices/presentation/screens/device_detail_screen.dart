@@ -98,11 +98,11 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
       _snack(AppLocalizations.of(context).deviceOwnListing);
       return;
     }
-    final verified = await ensurePhoneVerified(
-      context,
-      reason: AppLocalizations.of(context).phoneVerifyReasonContact,
-    );
-    if (!verified || !mounted) return;
+    // final verified = await ensurePhoneVerified(
+    //   context,
+    //   reason: AppLocalizations.of(context).phoneVerifyReasonContact,
+    // );
+    // if (!verified || !mounted) return;
     setState(() => _contactingSeller = true);
     try {
       final conversationId = await _findOrCreateConversation(

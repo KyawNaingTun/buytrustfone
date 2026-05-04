@@ -1315,4 +1315,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String profileWalletBalance(String balance) {
     return '$balance credits';
   }
+
+  @override
+  String get profileWalletCardTitle => 'Trustfone Credits';
+
+  @override
+  String get profileWalletTagline =>
+      'Spend on Safe Trading & featured listings.';
+
+  @override
+  String get profileWalletLowBalance =>
+      'Low balance — top up to keep using features.';
+
+  @override
+  String profileWalletLastTopUp(String amount, String date) {
+    return 'Last top-up: +$amount on $date';
+  }
 }

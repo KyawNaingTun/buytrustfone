@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express'
 import { creditsService } from './credits.service'
 import { topupService } from './topup.service'
+import { ratesService } from './rates.service'
 import {
   UnauthorizedError,
   ValidationError,
@@ -98,5 +99,20 @@ export class CreditsController {
     const { note } = req.body as RejectTopupInput
     const data = await topupService.rejectRequest(requestId, adminId, note)
     res.json({ data })
+  }
+
+  /** GET /api/credits/rates — public list of current spend rates */
+  rates = async (_req: Request, res: Response) => {
+    const data = await ratesService.listAll()
+    res.json({ data })
+  }
+
+  /**
+   * POST /api/credits/rates/invalidate-cache — admin trigger so a rate edit
+   * propagates immediately rather than after the cache TTL.
+   */
+  invalidateRatesCache = async (_req: Request, res: Response) => {
+    ratesService.invalidate()
+    res.json({ data: { ok: true } })
   }
 }

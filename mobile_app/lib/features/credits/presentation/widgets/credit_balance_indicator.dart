@@ -26,7 +26,11 @@ class CreditBalanceIndicator extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.toll_outlined, size: 16),
+            Icon(
+              Icons.toll_outlined,
+              size: 16,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(width: 4),
             wallet.when(
               data: (w) => Text(

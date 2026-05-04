@@ -16,5 +16,6 @@ export const Routes = {
   newsNotifications: '/news-notifications',
   credits: '/credits',
   creditPackages: '/credits/packages',
+  creditRates: '/credits/rates',
   settings: '/settings',
 } as const

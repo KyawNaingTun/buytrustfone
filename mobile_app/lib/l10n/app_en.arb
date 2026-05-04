@@ -536,5 +536,15 @@
   "profileWalletBalance": "{balance} credits",
   "@profileWalletBalance": {
     "placeholders": { "balance": { "type": "String" } }
+  },
+  "profileWalletCardTitle": "Trustfone Credits",
+  "profileWalletTagline": "Spend on Safe Trading & featured listings.",
+  "profileWalletLowBalance": "Low balance — top up to keep using features.",
+  "profileWalletLastTopUp": "Last top-up: +{amount} on {date}",
+  "@profileWalletLastTopUp": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "date":   { "type": "String" }
+    }
   }
 }
