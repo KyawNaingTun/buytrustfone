@@ -886,6 +886,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchFilters => 'Filters';
 
   @override
+  String get searchFilterPrice => 'Price';
+
+  @override
   String get searchFilterMinPrice => 'Min price';
 
   @override

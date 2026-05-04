@@ -8,7 +8,8 @@ import '../../../../shared/widgets/device_card.dart';
 import '../../../devices/domain/models/device_model.dart';
 import '../../domain/models/device_filter_model.dart';
 import '../../domain/providers/search_provider.dart';
-import '../widgets/filter_panel.dart';
+import '../widgets/search_filter_chips.dart';
+import '../widgets/sort_sheet.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key, this.initialBrandId});
@@ -66,8 +67,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _runSearch() async {
+    final query = _queryController.text.trim();
     setState(() {
-      _filter = DeviceFilterModel(query: _queryController.text.trim().isEmpty ? null : _queryController.text.trim(), brandId: _filter.brandId, categoryId: _filter.categoryId, conditionId: _filter.conditionId, status: _filter.status, minPrice: _filter.minPrice, maxPrice: _filter.maxPrice, ram: _filter.ram, storage: _filter.storage, processor: _filter.processor, sortBy: _filter.sortBy, page: 1, limit: _filter.limit);
+      _filter = _filter.copyWith(query: query.isEmpty ? null : query, page: 1);
       _results.clear();
       _hasMore = true;
       _error = null;
@@ -98,19 +100,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Future<void> _openFilters() async {
-    final updated = await showFilterPanel(context, _filter);
-    if (updated == null) return;
-    setState(() {
-      _filter = updated;
-    });
+  Future<void> _onFilterChanged(DeviceFilterModel updated) async {
+    setState(() => _filter = updated);
+    await _runSearch();
+  }
+
+  Future<void> _openSort() async {
+    final picked = await showSortSheet(context, _filter.sortBy);
+    if (picked == null || picked == _filter.sortBy) return;
+    setState(() => _filter = _filter.copyWith(sortBy: picked));
     await _runSearch();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final filterCount = _filter.activeFilterCount;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -120,60 +124,45 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: TextField(
-                      controller: _queryController,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: (_) => _runSearch(),
-                      decoration: InputDecoration(
-                        hintText: l10n.searchHint,
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: _queryController.text.isEmpty
-                            ? null
-                            : IconButton(
-                                icon: const Icon(Icons.close),
-                                tooltip: l10n.searchClear,
-                                onPressed: _clearQuery,
-                              ),
-                        isDense: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    child: SizedBox(
+                      height: 42,
+                      child: TextField(
+                        controller: _queryController,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _runSearch(),
+                        decoration: InputDecoration(
+                          hintText: l10n.searchHint,
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _queryController.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  icon: const Icon(Icons.close),
+                                  tooltip: l10n.searchClear,
+                                  onPressed: _clearQuery,
+                                ),
+                          isDense: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide.none,
+                          ),
+                          filled: true,
+                          fillColor: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      IconButton.filledTonal(icon: const Icon(Icons.tune), tooltip: l10n.searchFilters, onPressed: _openFilters),
-                      if (filterCount > 0)
-                        Positioned(
-                          right: -2,
-                          top: -2,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle),
-                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                            child: Text(
-                              '$filterCount',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 10, fontWeight: FontWeight.bold),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                    ],
+                  IconButton.filledTonal(
+                    icon: const Icon(Icons.sort),
+                    tooltip: l10n.searchSortLabel,
+                    onPressed: _openSort,
                   ),
                 ],
               ),
             ),
-            if (filterCount > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(l10n.searchActiveFilters(filterCount), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.outline)),
-                ),
-              ),
+            SearchFilterChips(filter: _filter, onChanged: _onFilterChanged),
             const SizedBox(height: 4),
             Expanded(child: _buildResults(l10n)),
           ],
@@ -190,7 +179,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_results.isEmpty && _error != null) {
-      return _CenterInfo(icon: Icons.error_outline, message: _error.toString(), actionLabel: l10n.retry, onAction: _runSearch);
+      return _CenterInfo(
+        icon: Icons.error_outline,
+        message: _error.toString(),
+        actionLabel: l10n.retry,
+        onAction: _runSearch,
+      );
     }
     if (_results.isEmpty) {
       return _CenterInfo(icon: Icons.inbox_outlined, message: l10n.searchEmpty);
@@ -207,7 +201,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             childCount: _results.length,
             itemBuilder: (context, index) {
               final device = _results[index];
-              return DeviceCard(device: device, onTap: () => context.push('/devices/${device.id}'));
+              return DeviceCard(
+                device: device,
+                onTap: () => context.push('/devices/${device.id}'),
+              );
             },
           ),
         ),
@@ -224,7 +221,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 class _CenterInfo extends StatelessWidget {
-  const _CenterInfo({required this.icon, required this.message, this.actionLabel, this.onAction});
+  const _CenterInfo({
+    required this.icon,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final IconData icon;
   final String message;
@@ -242,7 +244,10 @@ class _CenterInfo extends StatelessWidget {
             Icon(icon, size: 48),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
-            if (actionLabel != null && onAction != null) ...[const SizedBox(height: 16), FilledButton(onPressed: onAction, child: Text(actionLabel!))],
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 16),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+            ],
           ],
         ),
       ),

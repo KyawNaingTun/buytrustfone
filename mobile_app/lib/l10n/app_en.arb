@@ -318,6 +318,7 @@
   "searchTitle": "Search",
   "searchHint": "Search phones, tablets…",
   "searchFilters": "Filters",
+  "searchFilterPrice": "Price",
   "searchFilterMinPrice": "Min price",
   "searchFilterMaxPrice": "Max price",
   "searchFilterPriceInvalid": "Min price cannot exceed max price.",

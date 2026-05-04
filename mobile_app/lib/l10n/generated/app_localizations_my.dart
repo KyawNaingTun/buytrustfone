@@ -886,6 +886,9 @@ class AppLocalizationsMy extends AppLocalizations {
   String get searchFilters => 'စစ်ထုတ်ချက်များ';
 
   @override
+  String get searchFilterPrice => 'ဈေးနှုန်း';
+
+  @override
   String get searchFilterMinPrice => 'အနည်းဆုံး ဈေးနှုန်း';
 
   @override

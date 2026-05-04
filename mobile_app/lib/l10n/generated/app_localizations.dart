@@ -1712,6 +1712,12 @@ abstract class AppLocalizations {
   /// **'Filters'**
   String get searchFilters;
 
+  /// No description provided for @searchFilterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get searchFilterPrice;
+
   /// No description provided for @searchFilterMinPrice.
   ///
   /// In en, this message translates to:

@@ -318,6 +318,7 @@
   "searchTitle": "ရှာဖွေရန်",
   "searchHint": "ဖုန်း၊ တက်ဘလက် ရှာရန်…",
   "searchFilters": "စစ်ထုတ်ချက်များ",
+  "searchFilterPrice": "ဈေးနှုန်း",
   "searchFilterMinPrice": "အနည်းဆုံး ဈေးနှုန်း",
   "searchFilterMaxPrice": "အများဆုံး ဈေးနှုန်း",
   "searchFilterPriceInvalid": "အနည်းဆုံး ဈေးသည် အများဆုံး ဈေးထက် မကျော်ရပါ။",

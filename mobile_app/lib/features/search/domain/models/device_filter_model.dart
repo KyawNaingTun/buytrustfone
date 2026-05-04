@@ -42,23 +42,40 @@ class DeviceFilterModel {
   final int page;
   final int limit;
 
-  DeviceFilterModel copyWith({int? page, SortBy? sortBy}) {
+  DeviceFilterModel copyWith({
+    int? page,
+    SortBy? sortBy,
+    Object? query = _sentinel,
+    Object? brandId = _sentinel,
+    Object? categoryId = _sentinel,
+    Object? conditionId = _sentinel,
+    Object? minPrice = _sentinel,
+    Object? maxPrice = _sentinel,
+    Object? ram = _sentinel,
+    Object? storage = _sentinel,
+    Object? processor = _sentinel,
+  }) {
     return DeviceFilterModel(
-      query: query,
-      brandId: brandId,
-      categoryId: categoryId,
-      conditionId: conditionId,
+      query: query == _sentinel ? this.query : query as String?,
+      brandId: brandId == _sentinel ? this.brandId : brandId as String?,
+      categoryId:
+          categoryId == _sentinel ? this.categoryId : categoryId as String?,
+      conditionId:
+          conditionId == _sentinel ? this.conditionId : conditionId as String?,
       status: status,
-      minPrice: minPrice,
-      maxPrice: maxPrice,
-      ram: ram,
-      storage: storage,
-      processor: processor,
+      minPrice: minPrice == _sentinel ? this.minPrice : minPrice as double?,
+      maxPrice: maxPrice == _sentinel ? this.maxPrice : maxPrice as double?,
+      ram: ram == _sentinel ? this.ram : ram as String?,
+      storage: storage == _sentinel ? this.storage : storage as String?,
+      processor:
+          processor == _sentinel ? this.processor : processor as String?,
       sortBy: sortBy ?? this.sortBy,
       page: page ?? this.page,
       limit: limit,
     );
   }
+
+  static const _sentinel = Object();
 
   /// Maps to the keys expected by `GET /api/search/devices`.
   /// See DEVICE_SEARCH_FTS.md.
