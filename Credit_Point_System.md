@@ -176,18 +176,18 @@ create policy "Public read active packages"
   using (is_active = true);
 create policy "Admin manage packages"
   on public.credit_packages for all
-  using (auth.jwt() ->> 'role' = 'admin');
+  using (((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text) = 'admin'::text);
 
 -- Admin access to wallets and transactions
 create policy "Admin read all wallets"
   on public.credit_wallets for select
-  using (auth.jwt() ->> 'role' = 'admin');
+  using (((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text) = 'admin'::text);
 create policy "Admin read all transactions"
   on public.credit_transactions for select
-  using (auth.jwt() ->> 'role' = 'admin');
+  using (((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text) = 'admin'::text);
 create policy "Admin manage topup requests"
   on public.topup_requests for all
-  using (auth.jwt() ->> 'role' = 'admin');
+  using (((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text) = 'admin'::text);
 ```
 
 ---
@@ -612,7 +612,7 @@ await creditsService.spend({
 
 ---
 
-## Flutter — Credit Wallet
+## mobile_app — Credit Wallet
 
 ### Model
 
@@ -783,7 +783,7 @@ Consumer(
 
 ---
 
-## Admin Dashboard — Top-up Management
+## admin_app — Top-up Management
 
 ```typescript
 // app/(dashboard)/credits/page.tsx

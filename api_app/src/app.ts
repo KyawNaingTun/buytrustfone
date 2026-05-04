@@ -14,6 +14,7 @@ import { paymentsRouter } from './features/payments/payments.router'
 import { authRouter } from './features/auth/auth.router'
 import { authHooksRouter } from './features/auth-hooks/auth-hooks.router'
 import { newsNotificationsRouter } from './features/news-notifications/news-notifications.router'
+import { creditsRouter } from './features/credits/credits.router'
 
 export function createApp() {
   const app = express()
@@ -48,6 +49,7 @@ export function createApp() {
   app.use('/api/sync', syncRouter)
   app.use('/api/payments', paymentsRouter)
   app.use('/api/news-notifications', newsNotificationsRouter)
+  app.use('/api/credits', creditsRouter)
 
   app.use(errorMiddleware)
 

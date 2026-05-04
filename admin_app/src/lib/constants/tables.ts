@@ -19,4 +19,8 @@ export const Tables = {
   conversationParticipants: 'conversation_participants',
   notifications: 'notifications',
   newsNotifications: 'news_notifications',
+  creditPackages: 'credit_packages',
+  creditWallets: 'credit_wallets',
+  creditTransactions: 'credit_transactions',
+  topupRequests: 'topup_requests',
 } as const

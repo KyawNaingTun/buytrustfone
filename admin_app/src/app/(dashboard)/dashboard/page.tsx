@@ -1,5 +1,5 @@
-import { subDays } from 'date-fns'
-import { Clock, ShieldCheck, Smartphone, UserPlus } from 'lucide-react'
+import { startOfMonth, subDays } from 'date-fns'
+import { Clock, Coins, ShieldCheck, Smartphone, UserPlus } from 'lucide-react'
 import {
   Card,
   CardContent,
@@ -38,6 +38,7 @@ const ACTIVE_SAFE_TRADING_STATUSES = [
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient()
   const sevenDaysAgo = subDays(new Date(), 7).toISOString()
+  const monthStart = startOfMonth(new Date()).toISOString()
 
   const [
     pendingRes,
@@ -46,6 +47,8 @@ export default async function DashboardPage() {
     rejectedRes,
     newUsersRes,
     activeSafeTradingRes,
+    pendingTopupsRes,
+    monthlyTopupsRes,
   ] = await Promise.all([
     supabase
       .from(Tables.devices)
@@ -71,6 +74,16 @@ export default async function DashboardPage() {
       .from(Tables.safeTradingRequests)
       .select('*', { count: 'exact', head: true })
       .in('status', ACTIVE_SAFE_TRADING_STATUSES),
+    supabase
+      .from(Tables.topupRequests)
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'pending'),
+    supabase
+      .from(Tables.topupRequests)
+      .select('credits, amount_mmk')
+      .eq('status', 'approved')
+      .gte('approved_at', monthStart)
+      .returns<{ credits: number; amount_mmk: number }[]>(),
   ])
 
   const counts: Record<DeviceStatusDatum['status'], number> = {
@@ -84,6 +97,12 @@ export default async function DashboardPage() {
     counts.pending + counts.active + counts.sold + counts.rejected
   const newUsers = newUsersRes.count ?? 0
   const activeSafeTrading = activeSafeTradingRes.count ?? 0
+  const pendingTopups = pendingTopupsRes.count ?? 0
+  const monthlyApproved = monthlyTopupsRes.data ?? []
+  const monthlyRevenue = monthlyApproved.reduce(
+    (s, r) => s + r.amount_mmk,
+    0,
+  )
 
   const chartData: DeviceStatusDatum[] = DEVICE_STATUSES.map((status) => ({
     status,
@@ -127,6 +146,28 @@ export default async function DashboardPage() {
         />
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <MetricCard
+          title="Pending top-ups"
+          value={pendingTopups}
+          description="Awaiting admin approval"
+          icon={<Coins className="size-4" />}
+        />
+        <MetricCard
+          title="Top-up revenue (MTD)"
+          value={monthlyRevenue}
+          description="Approved this month, in MMK"
+          icon={<Coins className="size-4" />}
+          valueFormatter={(v) => `${v.toLocaleString()} MMK`}
+        />
+        <MetricCard
+          title="Credits sold (MTD)"
+          value={monthlyApproved.reduce((s, r) => s + r.credits, 0)}
+          description="Approved top-ups this month"
+          icon={<Coins className="size-4" />}
+        />
+      </div>
+
       <Card>
         <CardHeader>
           <CardTitle>Devices by status</CardTitle>
@@ -147,11 +188,13 @@ function MetricCard({
   value,
   description,
   icon,
+  valueFormatter,
 }: {
   title: string
   value: number
   description: string
   icon: React.ReactNode
+  valueFormatter?: (v: number) => string
 }) {
   return (
     <Card>
@@ -162,7 +205,9 @@ function MetricCard({
         <span className="text-muted-foreground">{icon}</span>
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-semibold">{value.toLocaleString()}</div>
+        <div className="text-3xl font-semibold">
+          {valueFormatter ? valueFormatter(value) : value.toLocaleString()}
+        </div>
         <p className="text-xs text-muted-foreground">{description}</p>
       </CardContent>
     </Card>

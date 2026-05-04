@@ -19,6 +19,10 @@ class SupabaseTables {
   static const collections = 'collections';
   static const collectionTranslations = 'collection_translations';
   static const collectionDevices = 'collection_devices';
+  static const creditPackages = 'credit_packages';
+  static const creditWallets = 'credit_wallets';
+  static const creditTransactions = 'credit_transactions';
+  static const topupRequests = 'topup_requests';
 }
 
 class SupabaseBuckets {

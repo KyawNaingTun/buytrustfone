@@ -113,6 +113,26 @@ class NotificationTemplates {
       body: (p) =>
           'How was your experience with ${p['user_name'] ?? 'the other party'}?',
     ),
+    'credits.topup_requested': NotificationTemplate(
+      title: (_) => 'New Top-up Request',
+      body: (p) =>
+          'New top-up: ${p['credits'] ?? ''} credits (${p['package'] ?? ''}).',
+    ),
+    'credits.topup_approved': NotificationTemplate(
+      title: (_) => 'Credits Added',
+      body: (p) =>
+          '${p['amount'] ?? ''} credits have been added to your wallet.',
+    ),
+    'credits.topup_rejected': NotificationTemplate(
+      title: (_) => 'Top-up Request Declined',
+      body: (p) =>
+          'Your top-up was declined. Reason: ${p['reason'] ?? ''}',
+    ),
+    'credits.low_balance': NotificationTemplate(
+      title: (_) => 'Low Credit Balance',
+      body: (p) =>
+          'You have ${p['balance'] ?? '0'} credits remaining. Top up to continue.',
+    ),
   };
 
   static final Map<String, NotificationTemplate> _my = {
@@ -209,6 +229,26 @@ class NotificationTemplates {
       title: (_) => 'ကုန်သွယ်မှုကို အဆင့်သတ်မှတ်ပေးပါ',
       body: (p) =>
           '${p['user_name'] ?? ''} နှင့် အတွေ့အကြုံ ဘယ်လိုရှိသလဲ?',
+    ),
+    'credits.topup_requested': NotificationTemplate(
+      title: (_) => 'ငွေဖြည့်တောင်းဆိုမှု အသစ်',
+      body: (p) =>
+          'ငွေဖြည့်အသစ်: ${p['credits'] ?? ''} ကရက်ဒစ် (${p['package'] ?? ''})။',
+    ),
+    'credits.topup_approved': NotificationTemplate(
+      title: (_) => 'ကရက်ဒစ် ထည့်ပြီး',
+      body: (p) =>
+          '${p['amount'] ?? ''} ကရက်ဒစ် သင်၏ ပိုက်ဆံအိတ်သို့ ထည့်ပြီးဖြစ်သည်။',
+    ),
+    'credits.topup_rejected': NotificationTemplate(
+      title: (_) => 'ငွေဖြည့်မှု ငြင်းဆိုပြီး',
+      body: (p) =>
+          'သင်၏ ငွေဖြည့်မှုကို ငြင်းဆိုသည်။ အကြောင်း: ${p['reason'] ?? ''}',
+    ),
+    'credits.low_balance': NotificationTemplate(
+      title: (_) => 'ကရက်ဒစ် နည်းနေသည်',
+      body: (p) =>
+          'ကရက်ဒစ် ${p['balance'] ?? '0'} ကျန်သည်။ ဆက်လက်အသုံးပြုရန် ငွေဖြည့်ပါ။',
     ),
   };
 }

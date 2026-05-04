@@ -15,6 +15,9 @@ import 'features/chat/domain/providers/chat_sound_provider.dart';
 import 'features/chat/presentation/screens/chat_screen.dart';
 import 'features/chat/presentation/screens/conversations_list_screen.dart';
 import 'features/compare/presentation/screens/compare_screen.dart';
+import 'features/credits/presentation/screens/buy_credits_screen.dart';
+import 'features/credits/presentation/screens/topup_request_screen.dart';
+import 'features/credits/presentation/screens/wallet_screen.dart';
 import 'features/devices/presentation/screens/collection_detail_screen.dart';
 import 'features/devices/presentation/screens/create_device_screen.dart';
 import 'features/devices/presentation/screens/device_detail_screen.dart';
@@ -132,6 +135,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/ai-agent', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const _Placeholder('AI Agent')),
       GoRoute(path: '/notifications', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const NotificationsScreen()),
+      GoRoute(path: '/wallet', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const WalletScreen()),
+      GoRoute(path: '/wallet/buy', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const BuyCreditsScreen()),
+      GoRoute(
+        path: '/wallet/buy/:packageId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            TopupRequestScreen(packageId: state.pathParameters['packageId']!),
+      ),
       GoRoute(path: '/compare', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const CompareScreen()),
       GoRoute(path: '/search', redirect: (context, state) => '/browse'),
     ],

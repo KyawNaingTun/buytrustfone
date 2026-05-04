@@ -228,6 +228,7 @@ export type Database = {
           image_url: string | null
           slug: string
           sort: number | null
+          style: string
         }
         Insert: {
           created_at?: string | null
@@ -235,6 +236,7 @@ export type Database = {
           image_url?: string | null
           slug: string
           sort?: number | null
+          style?: string
         }
         Update: {
           created_at?: string | null
@@ -242,6 +244,7 @@ export type Database = {
           image_url?: string | null
           slug?: string
           sort?: number | null
+          style?: string
         }
         Relationships: []
       }
@@ -399,6 +402,115 @@ export type Database = {
           },
         ]
       }
+      credit_packages: {
+        Row: {
+          bonus: number
+          created_at: string | null
+          credits: number
+          id: string
+          is_active: boolean | null
+          name: string
+          name_my: string
+          price_mmk: number
+          sort_order: number | null
+        }
+        Insert: {
+          bonus?: number
+          created_at?: string | null
+          credits: number
+          id?: string
+          is_active?: boolean | null
+          name: string
+          name_my: string
+          price_mmk: number
+          sort_order?: number | null
+        }
+        Update: {
+          bonus?: number
+          created_at?: string | null
+          credits?: number
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          name_my?: string
+          price_mmk?: number
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      credit_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string | null
+          description: string
+          id: string
+          reference_id: string | null
+          reference_type: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string | null
+          description: string
+          id?: string
+          reference_id?: string | null
+          reference_type?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string | null
+          description?: string
+          id?: string
+          reference_id?: string | null
+          reference_type?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_wallets: {
+        Row: {
+          balance: number
+          id: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          id?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          id?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       device_images: {
         Row: {
           device_id: string | null
@@ -439,6 +551,7 @@ export type Database = {
           condition_id: string | null
           created_at: string | null
           description: string | null
+          expired_at: string | null
           features: string[] | null
           has_certificate: boolean | null
           id: string
@@ -446,6 +559,7 @@ export type Database = {
           price: number
           search_vector: unknown
           seller_id: string | null
+          sold_at: string | null
           specifications: Json | null
           status: string | null
           store_warranty_months: number | null
@@ -461,6 +575,7 @@ export type Database = {
           condition_id?: string | null
           created_at?: string | null
           description?: string | null
+          expired_at?: string | null
           features?: string[] | null
           has_certificate?: boolean | null
           id?: string
@@ -468,6 +583,7 @@ export type Database = {
           price: number
           search_vector?: unknown
           seller_id?: string | null
+          sold_at?: string | null
           specifications?: Json | null
           status?: string | null
           store_warranty_months?: number | null
@@ -483,6 +599,7 @@ export type Database = {
           condition_id?: string | null
           created_at?: string | null
           description?: string | null
+          expired_at?: string | null
           features?: string[] | null
           has_certificate?: boolean | null
           id?: string
@@ -490,6 +607,7 @@ export type Database = {
           price?: number
           search_vector?: unknown
           seller_id?: string | null
+          sold_at?: string | null
           specifications?: Json | null
           status?: string | null
           store_warranty_months?: number | null
@@ -603,7 +721,7 @@ export type Database = {
           action_type: string
           action_url: string | null
           body: string
-          created_at: string
+          created_at: string | null
           created_by: string | null
           id: string
           sent_at: string | null
@@ -615,7 +733,7 @@ export type Database = {
           action_type?: string
           action_url?: string | null
           body: string
-          created_at?: string
+          created_at?: string | null
           created_by?: string | null
           id?: string
           sent_at?: string | null
@@ -627,7 +745,7 @@ export type Database = {
           action_type?: string
           action_url?: string | null
           body?: string
-          created_at?: string
+          created_at?: string | null
           created_by?: string | null
           id?: string
           sent_at?: string | null
@@ -647,27 +765,27 @@ export type Database = {
       }
       notifications: {
         Row: {
-          created_at: string
+          created_at: string | null
           id: string
-          is_read: boolean
+          is_read: boolean | null
           key: string | null
           params: Json
           type: string
           user_id: string
         }
         Insert: {
-          created_at?: string
+          created_at?: string | null
           id?: string
-          is_read?: boolean
+          is_read?: boolean | null
           key?: string | null
           params?: Json
           type?: string
           user_id: string
         }
         Update: {
-          created_at?: string
+          created_at?: string | null
           id?: string
-          is_read?: boolean
+          is_read?: boolean | null
           key?: string | null
           params?: Json
           type?: string
@@ -803,6 +921,112 @@ export type Database = {
           },
         ]
       }
+      saved_devices: {
+        Row: {
+          created_at: string
+          device_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_devices_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_devices_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      topup_requests: {
+        Row: {
+          amount_mmk: number
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string | null
+          credits: number
+          id: string
+          note: string | null
+          package_id: string | null
+          payment_method: string
+          payment_ref: string | null
+          rejected_at: string | null
+          screenshot_url: string | null
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_mmk: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string | null
+          credits: number
+          id?: string
+          note?: string | null
+          package_id?: string | null
+          payment_method: string
+          payment_ref?: string | null
+          rejected_at?: string | null
+          screenshot_url?: string | null
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_mmk?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string | null
+          credits?: number
+          id?: string
+          note?: string | null
+          package_id?: string | null
+          payment_method?: string
+          payment_ref?: string | null
+          rejected_at?: string | null
+          screenshot_url?: string | null
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "topup_requests_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "topup_requests_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "credit_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "topup_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           avatar_url: string | null
@@ -811,10 +1035,12 @@ export type Database = {
           created_at: string | null
           fcm_token: string | null
           id: string
+          is_verified: boolean
           name: string | null
           phone: string | null
           state: string | null
           updated_at: string | null
+          verified_at: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -823,10 +1049,12 @@ export type Database = {
           created_at?: string | null
           fcm_token?: string | null
           id: string
+          is_verified?: boolean
           name?: string | null
           phone?: string | null
           state?: string | null
           updated_at?: string | null
+          verified_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -835,10 +1063,12 @@ export type Database = {
           created_at?: string | null
           fcm_token?: string | null
           id?: string
+          is_verified?: boolean
           name?: string | null
           phone?: string | null
           state?: string | null
           updated_at?: string | null
+          verified_at?: string | null
         }
         Relationships: []
       }
@@ -847,6 +1077,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_credits: {
+        Args: {
+          p_amount: number
+          p_description: string
+          p_reference_id?: string
+          p_type?: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       get_brands: {
         Args: { lang?: string }
         Returns: {
@@ -888,10 +1128,6 @@ export type Database = {
           slug: string
           sort: number
         }[]
-      }
-      get_unread_notification_count: {
-        Args: { p_user_id: string }
-        Returns: number
       }
       get_user_conversations: {
         Args: { p_user_id: string }
@@ -941,7 +1177,10 @@ export type Database = {
           price: number
           primary_image_url: string
           rank: number
+          seller_avatar_url: string
           seller_id: string
+          seller_is_verified: boolean
+          seller_name: string
           specifications: Json
           status: string
           store_warranty_months: number
@@ -949,6 +1188,16 @@ export type Database = {
           total_count: number
           warranty: string
         }[]
+      }
+      spend_credits: {
+        Args: {
+          p_amount: number
+          p_description: string
+          p_reference_id?: string
+          p_reference_type?: string
+          p_user_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

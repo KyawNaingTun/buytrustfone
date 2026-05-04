@@ -13,6 +13,7 @@ import {
   Megaphone,
   ShieldCheck,
   Star,
+  Coins,
   Settings,
   type LucideIcon,
 } from 'lucide-react'
@@ -40,6 +41,7 @@ const mainNav: NavItem[] = [
   { label: 'Devices', href: Routes.devices, icon: Smartphone },
   { label: 'Users', href: Routes.users, icon: Users },
   { label: 'Safe Trading', href: Routes.safeTrading, icon: ShieldCheck },
+  { label: 'Credits', href: Routes.credits, icon: Coins },
   { label: 'Ratings', href: Routes.ratings, icon: Star },
   { label: 'News', href: Routes.newsNotifications, icon: Megaphone },
 ]

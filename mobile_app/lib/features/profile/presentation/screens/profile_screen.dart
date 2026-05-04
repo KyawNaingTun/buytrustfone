@@ -12,6 +12,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../../chat/domain/providers/chat_sound_provider.dart';
+import '../../../credits/domain/providers/credits_provider.dart';
 import '../../../devices/domain/providers/device_provider.dart';
 import '../../../onboarding/domain/welcome_seen_provider.dart';
 import '../../../ratings/domain/models/rating_model.dart';
@@ -436,7 +437,17 @@ class _SettingsSection extends ConsumerWidget {
     return Column(
       children: [
         _SettingsHeader(label: l10n.profileSectionPreferences),
-        if (isSignedIn) ...[_SettingsTile(icon: Icons.edit_outlined, iconColor: Colors.blue, title: l10n.profileEditProfile, onTap: () => context.push('/profile/edit')), const Divider(height: 1, indent: 72)],
+        if (isSignedIn) ...[
+          _SettingsTile(
+            icon: Icons.edit_outlined,
+            iconColor: Colors.blue,
+            title: l10n.profileEditProfile,
+            onTap: () => context.push('/profile/edit'),
+          ),
+          const Divider(height: 1, indent: 72),
+          const _WalletTile(),
+          const Divider(height: 1, indent: 72),
+        ],
         const _LanguageTile(),
         const Divider(height: 1, indent: 72),
         const _ThemeTile(),
@@ -502,6 +513,39 @@ class _SettingsTile extends StatelessWidget {
       ),
       title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
       trailing: trailing ?? const Icon(Icons.chevron_right, size: 20),
+    );
+  }
+}
+
+class _WalletTile extends ConsumerWidget {
+  const _WalletTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final wallet = ref.watch(creditWalletProvider);
+    final balance = wallet.maybeWhen(
+      data: (w) => w.balance.toString(),
+      orElse: () => '—',
+    );
+    return _SettingsTile(
+      icon: Icons.toll_outlined,
+      iconColor: Colors.amber,
+      title: 'My Wallet',
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$balance credits',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.outline,
+            ),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.chevron_right, size: 20),
+        ],
+      ),
+      onTap: () => context.push('/wallet'),
     );
   }
 }

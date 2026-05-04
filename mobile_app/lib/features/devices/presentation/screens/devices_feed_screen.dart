@@ -16,6 +16,7 @@ import '../../../../shared/widgets/web_view_sheet.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../auth/presentation/widgets/auth_prompt_sheet.dart';
 import '../../../auth/presentation/widgets/phone_verify_sheet.dart';
+import '../../../credits/presentation/widgets/credit_balance_indicator.dart';
 import '../../../notifications/domain/providers/notifications_provider.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
@@ -127,6 +128,7 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
       appBar: AppBar(
         title: Text("Trustfone"),
         actions: [
+          if (user != null) const CreditBalanceIndicator(),
           if (user != null) const _NotificationsBellAction(),
           IconButton(
             icon: const Icon(Icons.storefront_outlined),

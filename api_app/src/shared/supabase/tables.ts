@@ -16,4 +16,8 @@ export const Tables = {
   safeTradingRequests: 'safe_trading_requests',
   notifications: 'notifications',
   newsNotifications: 'news_notifications',
+  creditPackages: 'credit_packages',
+  creditWallets: 'credit_wallets',
+  creditTransactions: 'credit_transactions',
+  topupRequests: 'topup_requests',
 } as const
