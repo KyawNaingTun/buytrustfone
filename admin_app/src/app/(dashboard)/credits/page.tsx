@@ -80,9 +80,14 @@ export default async function CreditsPage() {
             Money.
           </p>
         </div>
-        <Button asChild variant="outline">
-          <Link href={Routes.creditPackages}>Manage packages</Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild variant="outline">
+            <Link href={Routes.creditRates}>Spend rates</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={Routes.creditPackages}>Manage packages</Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

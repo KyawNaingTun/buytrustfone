@@ -40,13 +40,32 @@ export const PaymentMethod = {
 
 export type PaymentMethodValue = (typeof PaymentMethod)[keyof typeof PaymentMethod]
 
-export const CreditCosts = {
-  safeTradingBuyer: 50,
-  safeTradingSeller: 100,
-  featuredListing: 80,
-  listingRenewal: 30,
-  verifiedSellerBadge: 200,
-  urgentBadge: 40,
+/**
+ * Per-feature spend rate keys. The amount for each key is stored in the
+ * `credit_spend_rates` table and edited by admins; the API reads them
+ * through {@link RatesService}. Defaults below are the fallback amounts
+ * used if the row is missing — also used to seed the table on first run.
+ */
+export const CreditRateKey = {
+  safeTradingBuyer: 'safe_trading_buyer',
+  safeTradingSeller: 'safe_trading_seller',
+  featuredListing: 'featured_listing',
+  listingRenewal: 'listing_renewal',
+  verifiedSellerBadge: 'verified_seller_badge',
+  urgentBadge: 'urgent_badge',
 } as const
+
+export type CreditRateKeyValue =
+  (typeof CreditRateKey)[keyof typeof CreditRateKey]
+
+/** Fallback used when the DB row is missing or unreachable. */
+export const DEFAULT_CREDIT_RATES: Record<CreditRateKeyValue, number> = {
+  safe_trading_buyer: 50,
+  safe_trading_seller: 100,
+  featured_listing: 80,
+  listing_renewal: 30,
+  verified_seller_badge: 200,
+  urgent_badge: 40,
+}
 
 export const LOW_BALANCE_THRESHOLD = 50

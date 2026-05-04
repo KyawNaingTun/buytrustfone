@@ -111,11 +111,11 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
       reason: l10n.authPromptToSell,
     );
     if (!signedIn || !mounted) return;
-    final verified = await ensurePhoneVerified(
-      context,
-      reason: l10n.phoneVerifyReasonSell,
-    );
-    if (!verified || !mounted) return;
+    // final verified = await ensurePhoneVerified(
+    //   context,
+    //   reason: l10n.phoneVerifyReasonSell,
+    // );
+    // if (!verified || !mounted) return;
     context.push('/devices/create');
   }
 
@@ -135,7 +135,6 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
             tooltip: l10n.feedMyListingsTooltip,
             onPressed: _openMyListings,
           ),
-          const LanguageSwitcher(),
         ],
       ),
       body: _buildBody(l10n),
@@ -313,11 +312,7 @@ class _SafeTradingBanner extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: [
                 theme.colorScheme.primary,
-                Color.lerp(
-                      theme.colorScheme.primary,
-                      Colors.black,
-                      0.25,
-                    ) ??
+                Color.lerp(theme.colorScheme.primary, Colors.black, 0.25) ??
                     theme.colorScheme.primary,
               ],
             ),

@@ -1231,7 +1231,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get creditsTopupNotSignedIn => 'ငွေဖြည့်တောင်းဆိုရန် အကောင့်ဝင်ပါ။';
 
   @override
-  String get creditsTopupShowQr => 'QR ကုဒ် ပြရန်';
+  String get creditsTopupShowQr => 'QR ကုဒ် ကြည့်မည်';
 
   @override
   String creditsTopupQrDialogTitle(String method) {
@@ -1317,5 +1317,21 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String profileWalletBalance(String balance) {
     return '$balance ကရက်ဒစ်';
+  }
+
+  @override
+  String get profileWalletCardTitle => 'Trustfone ကရက်ဒစ်';
+
+  @override
+  String get profileWalletTagline =>
+      'Safe Trading နှင့် ထူးခြားသော listing များတွင် သုံးပါ။';
+
+  @override
+  String get profileWalletLowBalance =>
+      'ကရက်ဒစ် နည်းနေပြီ — ဆက်လက်အသုံးပြုရန် ငွေဖြည့်ပါ။';
+
+  @override
+  String profileWalletLastTopUp(String amount, String date) {
+    return 'နောက်ဆုံးငွေဖြည့်: $date တွင် +$amount';
   }
 }

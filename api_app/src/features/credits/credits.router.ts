@@ -12,6 +12,17 @@ export const creditsRouter = Router()
 // Public — list of active packages (anonymous browsing allowed)
 creditsRouter.get('/packages', asyncHandler(controller.packages))
 
+// Public — current spend rates (so mobile UI can display "Costs N credits")
+creditsRouter.get('/rates', asyncHandler(controller.rates))
+
+// Admin — drop the rates cache so an edit takes effect immediately
+creditsRouter.post(
+  '/rates/invalidate-cache',
+  asyncHandler(authMiddleware),
+  adminMiddleware,
+  asyncHandler(controller.invalidateRatesCache),
+)
+
 // Authenticated — wallet + transactions
 creditsRouter.get(
   '/wallet',

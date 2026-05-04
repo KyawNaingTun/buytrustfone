@@ -490,7 +490,7 @@
   "creditsTopupScreenshotPickGallery": "Gallery မှ ရွေးမည်",
   "creditsTopupScreenshotPickCamera": "ဓာတ်ပုံရိုက်မည်",
   "creditsTopupNotSignedIn": "ငွေဖြည့်တောင်းဆိုရန် အကောင့်ဝင်ပါ။",
-  "creditsTopupShowQr": "QR ကုဒ် ပြရန်",
+  "creditsTopupShowQr": "QR ကုဒ် ကြည့်မည်",
   "creditsTopupQrDialogTitle": "{method} QR",
   "@creditsTopupQrDialogTitle": {
     "placeholders": { "method": { "type": "String" } }
@@ -536,5 +536,15 @@
   "profileWalletBalance": "{balance} ကရက်ဒစ်",
   "@profileWalletBalance": {
     "placeholders": { "balance": { "type": "String" } }
+  },
+  "profileWalletCardTitle": "Trustfone ကရက်ဒစ်",
+  "profileWalletTagline": "Safe Trading နှင့် ထူးခြားသော listing များတွင် သုံးပါ။",
+  "profileWalletLowBalance": "ကရက်ဒစ် နည်းနေပြီ — ဆက်လက်အသုံးပြုရန် ငွေဖြည့်ပါ။",
+  "profileWalletLastTopUp": "နောက်ဆုံးငွေဖြည့်: {date} တွင် +{amount}",
+  "@profileWalletLastTopUp": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "date":   { "type": "String" }
+    }
   }
 }

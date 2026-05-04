@@ -438,6 +438,41 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_spend_rates: {
+        Row: {
+          amount: number
+          description: string | null
+          key: string
+          label: string
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          amount: number
+          description?: string | null
+          key: string
+          label: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          description?: string | null
+          key?: string
+          label?: string
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_spend_rates_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credit_transactions: {
         Row: {
           amount: number

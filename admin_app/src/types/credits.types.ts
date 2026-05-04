@@ -72,3 +72,12 @@ export interface CreditPackage {
   sort_order: number | null
   created_at: string | null
 }
+
+export interface CreditSpendRate {
+  key: string
+  amount: number
+  label: string
+  description: string | null
+  updated_at: string | null
+  updated_by: string | null
+}
