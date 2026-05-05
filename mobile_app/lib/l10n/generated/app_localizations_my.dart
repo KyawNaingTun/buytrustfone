@@ -1284,7 +1284,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get creditsTopupSubmittedBody =>
-      'သင်၏ တောင်းဆိုမှုကို စစ်ဆေးနေပါသည်။ ပုံမှန်အားဖြင့် မိနစ် ၃၀ အတွင်း အတည်ပြုပေးပါမည်။';
+      'သင်၏ တောင်းဆိုမှုကို စစ်ဆေးနေပါသည်။ ပုံမှန်အားဖြင့် ၁၀ မိနစ် အတွင်း အတည်ပြုပေးပါသည်။';
 
   @override
   String get creditsTopupOk => 'ဟုတ်ကဲ့';

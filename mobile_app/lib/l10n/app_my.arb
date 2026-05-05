@@ -521,7 +521,7 @@
     "placeholders": { "method": { "type": "String" } }
   },
   "creditsTopupSubmittedTitle": "ငွေဖြည့်တောင်းဆိုမှု တင်ပြပြီး",
-  "creditsTopupSubmittedBody": "သင်၏ တောင်းဆိုမှုကို စစ်ဆေးနေပါသည်။ ပုံမှန်အားဖြင့် မိနစ် ၃၀ အတွင်း အတည်ပြုပေးပါမည်။",
+  "creditsTopupSubmittedBody": "သင်၏ တောင်းဆိုမှုကို စစ်ဆေးနေပါသည်။ ပုံမှန်အားဖြင့် ၁၀ မိနစ် အတွင်း အတည်ပြုပေးပါသည်။",
   "creditsTopupOk": "ဟုတ်ကဲ့",
 
   "creditsPaymentMethodKbzpay": "KBZPay",
