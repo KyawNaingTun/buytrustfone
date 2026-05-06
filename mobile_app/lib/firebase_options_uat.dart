@@ -8,13 +8,13 @@ import 'package:flutter/foundation.dart'
 ///
 /// Example:
 /// ```dart
-/// import 'firebase_options.dart';
+/// import 'firebase_options_uat.dart';
 /// // ...
 /// await Firebase.initializeApp(
-///   options: DefaultFirebaseOptions.currentPlatform,
+///   options: UatFirebaseOptions.currentPlatform,
 /// );
 /// ```
-class DefaultFirebaseOptions {
+class UatFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;
@@ -26,50 +26,51 @@ class DefaultFirebaseOptions {
         return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
+          'UatFirebaseOptions have not been configured for macos - '
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
         throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
+          'UatFirebaseOptions have not been configured for windows - '
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.linux:
         throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
+          'UatFirebaseOptions have not been configured for linux - '
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       default:
         throw UnsupportedError(
-          'DefaultFirebaseOptions are not supported for this platform.',
+          'UatFirebaseOptions are not supported for this platform.',
         );
     }
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDsrSXJ5zGFs-EFE57r8uGuisitrkiFT8o',
-    appId: '1:315854824192:web:6d42cbffd123799baa09e5',
-    messagingSenderId: '315854824192',
-    projectId: 'mobile-marketplace-c1a8f',
-    authDomain: 'mobile-marketplace-c1a8f.firebaseapp.com',
-    storageBucket: 'mobile-marketplace-c1a8f.firebasestorage.app',
-    measurementId: 'G-TSVCX5QBCL',
+    apiKey: 'AIzaSyC9ugvxj1n_NAP1CWzSHq0QpbDZb-i5Vs4',
+    appId: '1:547044795666:web:b42c2227b6326f8460ffcb',
+    messagingSenderId: '547044795666',
+    projectId: 'trustfone-uat',
+    authDomain: 'trustfone-uat.firebaseapp.com',
+    storageBucket: 'trustfone-uat.firebasestorage.app',
+    measurementId: 'G-PB50JBHTLE',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyC703BbxYIisrhPuTJvPDbALpdEWSYsFB8',
-    appId: '1:315854824192:android:0686a7f7dfc23b75aa09e5',
-    messagingSenderId: '315854824192',
-    projectId: 'mobile-marketplace-c1a8f',
-    storageBucket: 'mobile-marketplace-c1a8f.firebasestorage.app',
+    apiKey: 'AIzaSyAoiStTWVovr00hoGbjZAte3SaCl4nyCSk',
+    appId: '1:547044795666:android:a2d66fb0c7ebfa2c60ffcb',
+    messagingSenderId: '547044795666',
+    projectId: 'trustfone-uat',
+    storageBucket: 'trustfone-uat.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyD4mm8gmIQaPIDMsDM7MAkYLRSx5_Fguyo',
-    appId: '1:315854824192:ios:3b7725483fc88d3faa09e5',
-    messagingSenderId: '315854824192',
-    projectId: 'mobile-marketplace-c1a8f',
-    storageBucket: 'mobile-marketplace-c1a8f.firebasestorage.app',
-    iosBundleId: 'com.trustfone.app',
+    apiKey: 'AIzaSyB6X9NUKxZWsZ4tw7hzy0UbHeRjQodotd8',
+    appId: '1:547044795666:ios:ee5518861f552aab60ffcb',
+    messagingSenderId: '547044795666',
+    projectId: 'trustfone-uat',
+    storageBucket: 'trustfone-uat.firebasestorage.app',
+    iosBundleId: 'com.trustfone.app.uat',
   );
+
 }

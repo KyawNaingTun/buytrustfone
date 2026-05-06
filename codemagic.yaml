@@ -1,4 +1,80 @@
 workflows:
-  default-workflow:
-    name: Default workflow
+  android-prod:
+    name: Android — prod
     working_directory: mobile_app
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Pub get
+        script: flutter pub get
+      - name: Build prod APK
+        script: |
+          flutter build apk --release \
+            --flavor prod \
+            -t lib/main_prod.dart \
+            --dart-define-from-file=env.prod.json
+    artifacts:
+      - build/**/outputs/**/*.apk
+
+  android-uat:
+    name: Android — uat
+    working_directory: mobile_app
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Pub get
+        script: flutter pub get
+      - name: Build uat APK
+        script: |
+          flutter build apk --release \
+            --flavor uat \
+            -t lib/main_uat.dart \
+            --dart-define-from-file=env.uat.json
+    artifacts:
+      - build/**/outputs/**/*.apk
+
+  ios-prod:
+    name: iOS — prod
+    working_directory: mobile_app
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Pub get
+        script: flutter pub get
+      - name: Pod install
+        script: cd ios && pod install
+      - name: Build prod IPA
+        script: |
+          flutter build ipa --release \
+            --flavor prod \
+            -t lib/main_prod.dart \
+            --dart-define-from-file=env.prod.json \
+            --export-options-plist=ios/ExportOptions.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+
+  ios-uat:
+    name: iOS — uat
+    working_directory: mobile_app
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Pub get
+        script: flutter pub get
+      - name: Pod install
+        script: cd ios && pod install
+      - name: Build uat IPA
+        script: |
+          flutter build ipa --release \
+            --flavor uat \
+            -t lib/main_uat.dart \
+            --dart-define-from-file=env.uat.json \
+            --export-options-plist=ios/ExportOptions.plist
+    artifacts:
+      - build/ios/ipa/*.ipa

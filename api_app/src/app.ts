@@ -1,7 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
-import { env } from './config/env'
+import { createCorsOptions } from './shared/cors/cors-config'
 import { errorMiddleware } from './middleware/error.middleware'
 import { langMiddleware } from './middleware/lang.middleware'
 import { rateLimitMiddleware } from './middleware/rate-limit.middleware'
@@ -20,12 +20,7 @@ export function createApp() {
   const app = express()
 
   app.use(helmet())
-  app.use(
-    cors({
-      origin: env.ALLOWED_ORIGINS.split(','),
-      credentials: true,
-    }),
-  )
+  app.use(cors(createCorsOptions()))
 
   // Stripe webhooks and Standard Webhooks (Supabase auth hooks) need the raw
   // body for signature verification — register before express.json().

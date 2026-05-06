@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Trustfone</string>
+	<string>$(APP_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -70,7 +70,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLSchemes</key>
-			<array><string>trustfone</string></array>
+			<array><string>$(AUTH_URL_SCHEME)</string></array>
 		</dict>
 	</array>
 </dict>

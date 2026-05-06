@@ -1,0 +1,7 @@
+// Per-flavor variables for the uat build configuration. See Prod.xcconfig
+// and FLAVORS.md for the Xcode wiring.
+
+FLAVOR_NAME = uat
+APP_DISPLAY_NAME = Trustfone UAT
+PRODUCT_BUNDLE_IDENTIFIER = com.trustfone.app.uat
+AUTH_URL_SCHEME = trustfone-uat

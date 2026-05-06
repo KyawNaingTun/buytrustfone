@@ -43,6 +43,27 @@ android {
         versionName = flutter.versionName
     }
 
+    // Build flavors: prod ships to stores, uat installs side-by-side with a
+    // distinct applicationId so testers can keep both apps on one device.
+    // Pick at build time with `flutter build apk --flavor prod` /
+    // `--flavor uat` (and the matching `-t lib/main_<flavor>.dart`).
+    flavorDimensions += "env"
+    productFlavors {
+        create("prod") {
+            dimension = "env"
+            // Inherits applicationId / app_name from defaults below.
+            resValue("string", "app_name", "Trustfone")
+            manifestPlaceholders["authScheme"] = "trustfone"
+        }
+        create("uat") {
+            dimension = "env"
+            applicationIdSuffix = ".uat"
+            versionNameSuffix = "-uat"
+            resValue("string", "app_name", "Trustfone UAT")
+            manifestPlaceholders["authScheme"] = "trustfone-uat"
+        }
+    }
+
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String

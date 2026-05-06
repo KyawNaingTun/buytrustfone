@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "547044795666",
+    "project_id": "trustfone-uat",
+    "storage_bucket": "trustfone-uat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:547044795666:android:a2d66fb0c7ebfa2c60ffcb",
+        "android_client_info": {
+          "package_name": "com.trustfone.app.uat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoiStTWVovr00hoGbjZAte3SaCl4nyCSk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

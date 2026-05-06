@@ -35,8 +35,8 @@ class WelcomeScreen extends ConsumerWidget {
               Column(
                 children: [
                   SizedBox(
-                    width: 240,
-                    height: 40,
+                    width: double.infinity,
+                    height: 48,
                     child: OutlinedButton(
                       onPressed: () => dismissTo('/auth/login'),
                       style: OutlinedButton.styleFrom(
@@ -52,8 +52,8 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
-                    width: 240,
-                    height: 40,
+                    width: double.infinity,
+                    height: 48,
                     child: FilledButton(
                       onPressed: () => dismissTo('/auth/register'),
                       style: FilledButton.styleFrom(

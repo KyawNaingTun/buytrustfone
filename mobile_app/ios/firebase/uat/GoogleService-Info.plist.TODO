@@ -1,0 +1,8 @@
+PLACEHOLDER — replace with real GoogleService-Info.plist from your UAT Firebase project.
+
+How to generate:
+  1. Firebase Console → open the UAT Firebase project
+  2. Add iOS app with bundle id: com.trustfone.app.uat
+  3. Download GoogleService-Info.plist
+  4. Save it next to this file as `GoogleService-Info.plist` (drop the .TODO suffix)
+  5. `git rm ios/firebase/uat/GoogleService-Info.plist.TODO`

@@ -10,7 +10,7 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
     _load();
-    return ThemeMode.system;
+    return ThemeMode.light;
   }
 
   Future<void> _load() async {
@@ -33,9 +33,9 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
       };
 
   ThemeMode _decode(String raw) => switch (raw) {
-        'light' => ThemeMode.light,
+        'system' => ThemeMode.system,
         'dark' => ThemeMode.dark,
-        _ => ThemeMode.system,
+        _ => ThemeMode.light,
       };
 }
 
