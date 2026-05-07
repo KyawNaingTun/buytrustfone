@@ -12,8 +12,7 @@ workflows:
         script: |
           flutter build apk --release \
             --flavor prod \
-            -t lib/main_prod.dart \
-            --dart-define-from-file=env.prod.json
+            -t lib/main_prod.dart
     artifacts:
       - build/**/outputs/**/*.apk
 
@@ -30,8 +29,7 @@ workflows:
         script: |
           flutter build apk --release \
             --flavor uat \
-            -t lib/main_uat.dart \
-            --dart-define-from-file=env.uat.json
+            -t lib/main_uat.dart
     artifacts:
       - build/**/outputs/**/*.apk
 
@@ -52,7 +50,6 @@ workflows:
           flutter build ipa --release \
             --flavor prod \
             -t lib/main_prod.dart \
-            --dart-define-from-file=env.prod.json \
             --export-options-plist=ios/ExportOptions.plist
     artifacts:
       - build/ios/ipa/*.ipa
@@ -74,7 +71,6 @@ workflows:
           flutter build ipa --release \
             --flavor uat \
             -t lib/main_uat.dart \
-            --dart-define-from-file=env.uat.json \
             --export-options-plist=ios/ExportOptions.plist
     artifacts:
       - build/ios/ipa/*.ipa
