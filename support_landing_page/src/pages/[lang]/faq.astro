@@ -1,0 +1,124 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCollection, render } from "astro:content";
+import { CATEGORY_IDS } from "../../lib/categories";
+import {
+  LOCALES,
+  categoryLabels,
+  isLocale,
+  useTranslations,
+} from "../../lib/i18n";
+import { BRAND } from "../../consts";
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+if (!isLocale(lang)) throw new Error(`Unknown locale ${lang}`);
+const t = useTranslations(lang);
+const labels = categoryLabels(lang);
+
+const all = (await getCollection("faqs"))
+  .filter((e) => e.id.startsWith(`${lang}/`))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const categories = CATEGORY_IDS.map((id) => ({
+  id,
+  label: labels[id],
+  entries: all.filter((e) => e.data.category === id),
+}));
+
+const grandTotal = all.length;
+---
+
+<Layout
+  lang={lang}
+  title={t("faq.title")}
+  description={t("home.cards.faq.desc")}
+>
+  <section class="border-b border-slate-200 bg-gradient-to-b from-brand-50/70 to-white">
+    <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+      <p class="text-sm font-medium uppercase tracking-widest text-brand-600">
+        {t("faq.eyebrow")}
+      </p>
+      <h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+        {t("faq.title")}
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg text-slate-600">
+        {grandTotal} {t("faq.lead")} {categories.length} {t("faq.leadCategories")}
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    {/* Category jump-bar */}
+    <nav
+      class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+      aria-label="FAQ categories"
+    >
+      {categories.map((c) => (
+        <a
+          href={`#${c.id}`}
+          class="whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-brand-300 hover:text-brand-700"
+        >
+          {c.label} <span class="text-slate-400">· {c.entries.length}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="mt-10 space-y-12">
+      {categories.map((c) => (
+        <section id={c.id} class="scroll-mt-24">
+          <h2 class="text-2xl font-semibold tracking-tight text-slate-900">
+            {c.label}
+          </h2>
+          {c.entries.length === 0 ? (
+            <p class="mt-3 text-sm italic text-slate-500">{t("faq.empty")}</p>
+          ) : (
+            <ul class="mt-4 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              {c.entries.map(async (entry) => {
+                const { Content } = await render(entry);
+                return (
+                  <li>
+                    <details class="group">
+                      <summary
+                        class="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-slate-50"
+                      >
+                        <h3 class="text-base font-medium text-slate-900">
+                          {entry.data.question}
+                        </h3>
+                        <span
+                          class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-transform group-open:rotate-180"
+                          aria-hidden="true"
+                        >
+                          <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </span>
+                      </summary>
+                      <div class="prose prose-slate max-w-none border-t border-slate-100 px-5 py-4 text-sm">
+                        <Content />
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+
+    <div class="mt-16 rounded-2xl border border-brand-200 bg-brand-50 p-6 text-center">
+      <h2 class="text-lg font-semibold text-brand-900">{t("faq.stillStuck")}</h2>
+      <p class="mt-1 text-sm text-brand-800">{t("faq.replyTime")}</p>
+      <a
+        href={`mailto:${BRAND.supportEmail}`}
+        class="mt-4 inline-block rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+      >
+        {t("faq.contactSupport")}
+      </a>
+    </div>
+  </section>
+</Layout>

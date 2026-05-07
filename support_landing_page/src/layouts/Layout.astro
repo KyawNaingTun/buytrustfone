@@ -1,0 +1,39 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { DEFAULT_LOCALE, HTML_LANG, type Locale } from "../lib/i18n";
+
+interface Props {
+  lang?: Locale;
+  title?: string;
+  description?: string;
+  /** When true, the title is appended with " · Trustfone Support". */
+  appendBrand?: boolean;
+}
+
+const {
+  lang = DEFAULT_LOCALE,
+  title = SITE_TITLE,
+  description = SITE_DESCRIPTION,
+  appendBrand = true,
+} = Astro.props;
+
+const fullTitle =
+  appendBrand && title !== SITE_TITLE ? `${title} · ${SITE_TITLE}` : title;
+---
+
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+  <head>
+    <BaseHead title={fullTitle} description={description} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-white">
+    <Header lang={lang} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

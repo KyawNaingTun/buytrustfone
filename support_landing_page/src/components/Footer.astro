@@ -1,0 +1,96 @@
+---
+import { BRAND, FOOTER_NAV } from "../consts";
+import {
+  DEFAULT_LOCALE,
+  localePath,
+  useTranslations,
+  type Locale,
+} from "../lib/i18n";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<footer class="border-t border-slate-200 bg-slate-50">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="grid gap-10 md:grid-cols-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span
+            class="flex size-8 items-center justify-center rounded-lg bg-brand-600 text-white"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 3l8 4v5c0 4-3.5 7.5-8 9-4.5-1.5-8-5-8-9V7l8-4z" stroke-linejoin="round" />
+              <path d="M9 12l2.2 2.2L15 10" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="text-sm font-semibold text-slate-900">
+            {BRAND.name} {t("nav.support")}
+          </span>
+        </div>
+        <p class="mt-3 max-w-sm text-sm text-slate-600">{BRAND.tagline}</p>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          {t("footer.help")}
+        </h3>
+        <ul class="mt-4 space-y-2 text-sm">
+          {FOOTER_NAV.map((item) => (
+            <li>
+              <a
+                href={localePath(lang, item.href)}
+                class="text-slate-600 hover:text-slate-900"
+              >
+                {t(item.labelKey)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          {t("footer.contact")}
+        </h3>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li>
+            <a
+              class="text-slate-600 hover:text-slate-900"
+              href={`mailto:${BRAND.supportEmail}`}
+            >
+              {BRAND.supportEmail}
+            </a>
+            <p class="text-xs text-slate-500">{t("footer.contactGeneral")}</p>
+          </li>
+          <li>
+            <a
+              class="text-slate-600 hover:text-slate-900"
+              href={`mailto:${BRAND.privacyEmail}`}
+            >
+              {BRAND.privacyEmail}
+            </a>
+            <p class="text-xs text-slate-500">{t("footer.contactPrivacy")}</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
+      <span>© {BRAND.year} {t("footer.legal")}</span>
+      <div class="flex gap-4">
+        <a href={localePath(lang, "/terms")} class="hover:text-slate-700">
+          {t("nav.terms")}
+        </a>
+        <a href={localePath(lang, "/privacy")} class="hover:text-slate-700">
+          {t("nav.privacy")}
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

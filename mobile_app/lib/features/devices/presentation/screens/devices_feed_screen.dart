@@ -189,6 +189,7 @@ class _DevicesFeedScreenState extends ConsumerState<DevicesFeedScreen> {
               onTapDevice: (device) => context.push('/devices/${device.id}'),
             ),
           ),
+          const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
           if (_devices.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,

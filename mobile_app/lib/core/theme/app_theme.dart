@@ -125,6 +125,9 @@ class AppTheme {
     ),
     scaffoldBackgroundColor: colorScheme.surface,
     canvasColor: colorScheme.surface,
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      backgroundColor: colorScheme.onPrimary,
+    ),
   );
 
   List<ExtendedColor> get extendedColors => [];

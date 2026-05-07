@@ -1,0 +1,102 @@
+---
+import HeaderLink from "./HeaderLink.astro";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import { BRAND, PRIMARY_NAV } from "../consts";
+import {
+  DEFAULT_LOCALE,
+  localePath,
+  useTranslations,
+  type Locale,
+} from "../lib/i18n";
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur"
+>
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a href={localePath(lang, "/")} class="flex items-center gap-2 group">
+      <span
+        class="flex size-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm transition-transform group-hover:scale-105"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 3l8 4v5c0 4-3.5 7.5-8 9-4.5-1.5-8-5-8-9V7l8-4z" stroke-linejoin="round" />
+          <path d="M9 12l2.2 2.2L15 10" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <span class="flex flex-col leading-tight">
+        <span class="text-sm font-semibold text-slate-900">{BRAND.name}</span>
+        <span class="text-[11px] font-medium text-slate-500">{t("nav.support")}</span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Primary">
+      {PRIMARY_NAV.map((item) => (
+        <HeaderLink href={localePath(lang, item.href)}>
+          {t(item.labelKey)}
+        </HeaderLink>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <LanguageSwitcher lang={lang} />
+      <a
+        href={BRAND.appUrl}
+        class="hidden rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800 sm:inline-block"
+      >
+        {t("nav.openApp")}
+      </a>
+      <button
+        type="button"
+        class="inline-flex size-9 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 md:hidden"
+        aria-label={t("nav.openMenu")}
+        data-mobile-menu-toggle
+      >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile drawer -->
+  <div
+    class="hidden border-t border-slate-200 bg-white md:hidden"
+    data-mobile-menu
+  >
+    <nav class="mx-auto max-w-6xl px-4 py-3 sm:px-6" aria-label="Primary mobile">
+      <div class="flex flex-col gap-1">
+        {PRIMARY_NAV.map((item) => (
+          <HeaderLink href={localePath(lang, item.href)}>
+            {t(item.labelKey)}
+          </HeaderLink>
+        ))}
+        <a
+          href={BRAND.appUrl}
+          class="mt-2 rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white"
+        >
+          {t("nav.openApp")}
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(
+    "[data-mobile-menu-toggle]",
+  );
+  const menu = document.querySelector<HTMLDivElement>("[data-mobile-menu]");
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => {
+      menu.classList.toggle("hidden");
+    });
+  }
+</script>

@@ -1,0 +1,93 @@
+---
+import {
+  LOCALES,
+  LOCALE_LABELS,
+  switchLocaleHref,
+  type Locale,
+} from "../lib/i18n";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const pathname = Astro.url.pathname;
+
+// Pre-compute the destination per locale so the dropdown doesn't have to
+// re-derive at click time.
+const links = LOCALES.map((loc) => ({
+  loc,
+  label: LOCALE_LABELS[loc],
+  href: switchLocaleHref(pathname, lang, loc),
+  current: loc === lang,
+}));
+---
+
+<div class="relative">
+  <button
+    type="button"
+    class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    data-lang-toggle
+  >
+    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </svg>
+    <span>{LOCALE_LABELS[lang]}</span>
+    <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+  <div
+    class="absolute right-0 top-full z-50 mt-1 hidden w-36 overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg"
+    role="menu"
+    data-lang-menu
+  >
+    {links.map((l) => (
+      <a
+        href={l.href}
+        role="menuitem"
+        class:list={[
+          "flex items-center justify-between px-3 py-2 text-sm",
+          l.current
+            ? "bg-brand-50 font-medium text-brand-700"
+            : "text-slate-700 hover:bg-slate-50",
+        ]}
+      >
+        <span>{l.label}</span>
+        {l.current && (
+          <svg viewBox="0 0 24 24" class="size-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        )}
+      </a>
+    ))}
+  </div>
+</div>
+
+<script>
+  // Click-outside dismiss + ARIA toggle.
+  const toggle = document.querySelector<HTMLButtonElement>("[data-lang-toggle]");
+  const menu = document.querySelector<HTMLDivElement>("[data-lang-menu]");
+  if (toggle && menu) {
+    const close = () => {
+      menu.classList.add("hidden");
+      toggle.setAttribute("aria-expanded", "false");
+    };
+    toggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = menu.classList.toggle("hidden");
+      toggle.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+    document.addEventListener("click", (e) => {
+      if (!menu.classList.contains("hidden") && !menu.contains(e.target as Node)) {
+        close();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+  }
+</script>

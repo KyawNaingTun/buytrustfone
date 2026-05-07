@@ -1,0 +1,156 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+import { CATEGORY_IDS } from "../../../lib/categories";
+import {
+  LOCALES,
+  categoryLabels,
+  isLocale,
+  localePath,
+  useTranslations,
+} from "../../../lib/i18n";
+import FormattedDate from "../../../components/FormattedDate.astro";
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+if (!isLocale(lang)) throw new Error(`Unknown locale ${lang}`);
+const t = useTranslations(lang);
+const labels = categoryLabels(lang);
+
+const all = (await getCollection("articles"))
+  .filter((e) => e.id.startsWith(`${lang}/`))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const grouped = CATEGORY_IDS.map((id) => ({
+  id,
+  label: labels[id],
+  entries: all.filter((e) => e.data.category === id),
+})).filter((g) => g.entries.length > 0);
+
+const initialQuery = (Astro.url.searchParams.get("q") ?? "").trim();
+---
+
+<Layout
+  lang={lang}
+  title={t("kb.title")}
+  description={t("kb.lead")}
+>
+  <section class="border-b border-slate-200 bg-gradient-to-b from-brand-50/70 to-white">
+    <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+      <p class="text-sm font-medium uppercase tracking-widest text-brand-600">
+        {t("kb.eyebrow")}
+      </p>
+      <h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+        {t("kb.title")}
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg text-slate-600">{t("kb.lead")}</p>
+
+      <div class="mt-8">
+        <label for="kb-search" class="sr-only">{t("kb.searchLabel")}</label>
+        <div class="flex max-w-xl items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-200">
+          <span class="pl-3 text-slate-400" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3-3" stroke-linecap="round" />
+            </svg>
+          </span>
+          <input
+            id="kb-search"
+            type="search"
+            placeholder={t("kb.searchPlaceholder")}
+            value={initialQuery}
+            class="flex-1 bg-transparent px-2 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400"
+            data-kb-search
+          />
+        </div>
+        <p class="mt-2 hidden text-sm text-slate-500" data-kb-empty>
+          {t("kb.noResults")}
+          <a href={localePath(lang, "/faq")} class="font-medium text-brand-600 hover:text-brand-700">
+            {t("kb.checkFaq")}
+          </a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    {grouped.length === 0 && (
+      <p class="text-slate-600">{t("kb.empty")}</p>
+    )}
+
+    <div class="space-y-12" data-kb-list>
+      {grouped.map((g) => (
+        <section data-kb-group>
+          <h2 class="text-2xl font-semibold tracking-tight text-slate-900">
+            {g.label}
+          </h2>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {g.entries.map((entry) => {
+              const slug = entry.id.split("/").slice(1).join("/");
+              return (
+                <a
+                  href={localePath(lang, `/knowledge/${slug}`)}
+                  class="group rounded-2xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-md"
+                  data-kb-card
+                  data-kb-title={entry.data.title.toLowerCase()}
+                  data-kb-summary={entry.data.summary.toLowerCase()}
+                >
+                  <div class="flex items-center justify-between text-xs text-slate-500">
+                    <span>
+                      <FormattedDate
+                        date={entry.data.updatedDate ?? entry.data.pubDate}
+                      />
+                    </span>
+                    {entry.data.minutesToRead && (
+                      <span>{entry.data.minutesToRead} {t("kb.minRead")}</span>
+                    )}
+                  </div>
+                  <h3 class="mt-2 text-lg font-semibold text-slate-900 group-hover:text-brand-700">
+                    {entry.data.title}
+                  </h3>
+                  <p class="mt-1 line-clamp-3 text-sm text-slate-600">
+                    {entry.data.summary}
+                  </p>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("[data-kb-search]");
+  const groups = document.querySelectorAll<HTMLElement>("[data-kb-group]");
+  const cards = document.querySelectorAll<HTMLElement>("[data-kb-card]");
+  const empty = document.querySelector<HTMLElement>("[data-kb-empty]");
+
+  function applyFilter(q: string) {
+    const needle = q.trim().toLowerCase();
+    let total = 0;
+    cards.forEach((card) => {
+      const t = card.dataset.kbTitle ?? "";
+      const s = card.dataset.kbSummary ?? "";
+      const visible = needle === "" || t.includes(needle) || s.includes(needle);
+      card.classList.toggle("hidden", !visible);
+      if (visible) total += 1;
+    });
+    groups.forEach((group) => {
+      const anyVisible = group.querySelector("[data-kb-card]:not(.hidden)");
+      group.classList.toggle("hidden", !anyVisible);
+    });
+    empty?.classList.toggle("hidden", total > 0);
+  }
+
+  if (input) {
+    input.addEventListener("input", (e) => {
+      applyFilter((e.target as HTMLInputElement).value);
+    });
+    if (input.value) applyFilter(input.value);
+  }
+</script>
