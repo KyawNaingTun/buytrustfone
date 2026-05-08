@@ -22,6 +22,9 @@ interface SearchDeviceRow {
   brand_id: string | null
   category_id: string | null
   condition_id: string | null
+  country_id: number | null
+  state_id: number | null
+  city_id: number | null
   primary_image_url: string | null
   rank: number
   total_count: number | string
@@ -62,6 +65,15 @@ export class SearchService {
       ...(params.ram ? { p_ram: params.ram } : {}),
       ...(params.storage ? { p_storage: params.storage } : {}),
       ...(params.processor ? { p_processor: params.processor } : {}),
+      ...(params.country_id !== undefined
+        ? { p_country_id: params.country_id }
+        : {}),
+      ...(params.state_id !== undefined
+        ? { p_state_id: params.state_id }
+        : {}),
+      ...(params.city_id !== undefined
+        ? { p_city_id: params.city_id }
+        : {}),
       p_sort: params.sort,
       p_page: params.page,
       p_limit: params.limit,

@@ -85,6 +85,9 @@ export default async function CreditsPage() {
             <Link href={Routes.creditRates}>Spend rates</Link>
           </Button>
           <Button asChild variant="outline">
+            <Link href={Routes.creditEarningRules}>Earning rules</Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link href={Routes.creditPackages}>Manage packages</Link>
           </Button>
         </div>

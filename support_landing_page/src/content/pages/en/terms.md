@@ -78,4 +78,4 @@ changes take effect constitutes acceptance of the updated Terms.
 
 ## 10. Contact
 
-Questions about these Terms? Email **support@trustfone.app**.
+Questions about these Terms? Email **support@buytrustfone.com**.

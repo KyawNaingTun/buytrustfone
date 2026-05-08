@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/locale/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../devices/data/location_repository.dart';
 import '../../../devices/domain/models/device_model.dart';
+import '../../../devices/domain/models/location_models.dart';
 import '../../../devices/domain/providers/device_provider.dart';
 import '../../domain/models/device_filter_model.dart';
 
@@ -113,6 +116,36 @@ class SearchFilterChips extends ConsumerWidget {
                 : () => onChanged(filter.copyWith(conditionId: null)),
           ),
           _FilterChip(
+            label: l10n.searchFilterLocation,
+            value: _locationLabel(ref, filter),
+            onTap: () async {
+              final picked = await _pickLocation(
+                context: context,
+                ref: ref,
+                current: (
+                  countryId: filter.countryId,
+                  stateId: filter.stateId,
+                  cityId: filter.cityId,
+                ),
+              );
+              if (picked == null) return;
+              onChanged(filter.copyWith(
+                countryId: picked.countryId,
+                stateId: picked.stateId,
+                cityId: picked.cityId,
+              ));
+            },
+            onClear: (filter.countryId == null &&
+                    filter.stateId == null &&
+                    filter.cityId == null)
+                ? null
+                : () => onChanged(filter.copyWith(
+                      countryId: null,
+                      stateId: null,
+                      cityId: null,
+                    )),
+          ),
+          _FilterChip(
             label: l10n.searchFilterPrice,
             value: _priceLabel(filter.minPrice, filter.maxPrice),
             onTap: () async {
@@ -209,6 +242,233 @@ class SearchFilterChips extends ConsumerWidget {
     if (min != null) return '≥ ${fmt(min)}';
     if (max != null) return '≤ ${fmt(max)}';
     return null;
+  }
+
+  /// Best-effort summary of the picked location. Falls back to just the IDs
+  /// when the lookup providers haven't loaded the matching name yet (the
+  /// label re-renders automatically once they do).
+  String? _locationLabel(WidgetRef ref, DeviceFilterModel f) {
+    if (f.cityId == null && f.stateId == null && f.countryId == null) {
+      return null;
+    }
+    final lang = ref.watch(langProvider);
+    if (f.cityId != null && f.stateId != null) {
+      final cities = ref.watch(citiesForStateProvider(f.stateId!)).asData?.value;
+      final city = cities?.where((c) => c.id == f.cityId!).cast<CityModel?>()
+          .firstWhere((c) => true, orElse: () => null);
+      if (city != null) return city.displayName(lang);
+    }
+    if (f.stateId != null && f.countryId != null) {
+      final states =
+          ref.watch(statesForCountryProvider(f.countryId!)).asData?.value;
+      final state = states?.where((s) => s.id == f.stateId!).cast<StateModel?>()
+          .firstWhere((s) => true, orElse: () => null);
+      if (state != null) return state.displayName(lang);
+    }
+    if (f.countryId != null) {
+      final countries = ref.watch(enabledCountriesProvider).asData?.value;
+      final c = countries?.where((c) => c.id == f.countryId!).cast<CountryModel?>()
+          .firstWhere((c) => true, orElse: () => null);
+      if (c != null) return c.name;
+    }
+    return null;
+  }
+}
+
+typedef _LocationTuple = ({int? countryId, int? stateId, int? cityId});
+
+/// Bottom-sheet cascading picker for the location filter. Different from the
+/// create/edit `LocationPickers` because here we don't auto-select the only
+/// enabled country (filter semantics: "no choice" must mean "any country"),
+/// and the user explicitly Apply/Clear at the end.
+Future<_LocationTuple?> _pickLocation({
+  required BuildContext context,
+  required WidgetRef ref,
+  required _LocationTuple current,
+}) {
+  return showModalBottomSheet<_LocationTuple>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) {
+      return _LocationFilterSheet(initial: current);
+    },
+  );
+}
+
+class _LocationFilterSheet extends ConsumerStatefulWidget {
+  const _LocationFilterSheet({required this.initial});
+
+  final _LocationTuple initial;
+
+  @override
+  ConsumerState<_LocationFilterSheet> createState() =>
+      _LocationFilterSheetState();
+}
+
+class _LocationFilterSheetState extends ConsumerState<_LocationFilterSheet> {
+  late int? _countryId = widget.initial.countryId;
+  late int? _stateId = widget.initial.stateId;
+  late int? _cityId = widget.initial.cityId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final lang = ref.watch(langProvider);
+    final countriesAsync = ref.watch(enabledCountriesProvider);
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 4,
+        bottom: 16 + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.searchFilterLocation,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: 16),
+          countriesAsync.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+            error: (err, _) => Text('$err'),
+            data: (countries) {
+              // Skip the country dropdown entirely when only one country is
+              // enabled — pre-select it and move straight to state.
+              if (countries.length == 1) {
+                _countryId ??= countries.first.id;
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: DropdownButtonFormField<int>(
+                  initialValue: _countryId,
+                  decoration:
+                      InputDecoration(labelText: l10n.createFieldCountry),
+                  items: countries
+                      .map(
+                        (c) => DropdownMenuItem(
+                          value: c.id,
+                          child: Text(c.emoji != null
+                              ? '${c.emoji} ${c.name}'
+                              : c.name),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setState(() {
+                    _countryId = v;
+                    _stateId = null;
+                    _cityId = null;
+                  }),
+                ),
+              );
+            },
+          ),
+          if (_countryId != null) ...[
+            Consumer(
+              builder: (context, ref, _) {
+                final statesAsync =
+                    ref.watch(statesForCountryProvider(_countryId!));
+                return statesAsync.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child:
+                        Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  ),
+                  error: (err, _) => Text('$err'),
+                  data: (states) => DropdownButtonFormField<int>(
+                    initialValue: states.any((s) => s.id == _stateId)
+                        ? _stateId
+                        : null,
+                    decoration:
+                        InputDecoration(labelText: l10n.createFieldState),
+                    items: states
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s.id,
+                            child: Text(s.displayName(lang)),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) => setState(() {
+                      _stateId = v;
+                      _cityId = null;
+                    }),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (_stateId != null)
+            Consumer(
+              builder: (context, ref, _) {
+                final citiesAsync =
+                    ref.watch(citiesForStateProvider(_stateId!));
+                return citiesAsync.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child:
+                        Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  ),
+                  error: (err, _) => Text('$err'),
+                  data: (cities) => DropdownButtonFormField<int>(
+                    initialValue: cities.any((c) => c.id == _cityId)
+                        ? _cityId
+                        : null,
+                    decoration:
+                        InputDecoration(labelText: l10n.createFieldCity),
+                    items: cities
+                        .map(
+                          (c) => DropdownMenuItem(
+                            value: c.id,
+                            child: Text(c.displayName(lang)),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) => setState(() => _cityId = v),
+                  ),
+                );
+              },
+            ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(context).pop((
+                    countryId: null,
+                    stateId: null,
+                    cityId: null,
+                  )),
+                  child: Text(l10n.searchClear),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop((
+                    countryId: _countryId,
+                    stateId: _stateId,
+                    cityId: _cityId,
+                  )),
+                  child: Text(l10n.searchApply),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 

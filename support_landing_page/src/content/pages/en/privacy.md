@@ -63,7 +63,7 @@ networks.
 - **Correction** — fix inaccurate data via the profile editor or by
   emailing us.
 - **Deletion** — delete your account in-app, or email
-  **privacy@trustfone.app**.
+  **privacy@buytrustfone.com**.
 - **Withdrawal of consent** — disable analytics or push notifications in
   your device settings at any time.
 
@@ -86,4 +86,4 @@ in-app and on this page.
 
 ## 9. Contact
 
-For privacy questions or data requests, email **privacy@trustfone.app**.
+For privacy questions or data requests, email **privacy@buytrustfone.com**.

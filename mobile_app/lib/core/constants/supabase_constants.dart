@@ -23,6 +23,9 @@ class SupabaseTables {
   static const creditWallets = 'credit_wallets';
   static const creditTransactions = 'credit_transactions';
   static const topupRequests = 'topup_requests';
+  static const countries = 'countries';
+  static const states = 'states';
+  static const cities = 'cities';
 }
 
 class SupabaseBuckets {

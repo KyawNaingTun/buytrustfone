@@ -11,6 +11,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
+import '../widgets/location_pickers.dart';
 
 class CreateDeviceScreen extends ConsumerStatefulWidget {
   const CreateDeviceScreen({super.key});
@@ -41,6 +42,9 @@ class _CreateDeviceScreenState extends ConsumerState<CreateDeviceScreen> {
   String? _brandId;
   String? _categoryId;
   String? _conditionId;
+  int? _countryId;
+  int? _stateId;
+  int? _cityId;
   String _warranty = 'none';
   bool _hasCertificate = false;
 
@@ -110,7 +114,14 @@ class _CreateDeviceScreenState extends ConsumerState<CreateDeviceScreen> {
   bool _validateCurrentStep() {
     switch (_currentStep) {
       case 0:
-        return _basicsFormKey.currentState?.validate() ?? false;
+        final basicsValid =
+            _basicsFormKey.currentState?.validate() ?? false;
+        if (!basicsValid) return false;
+        if (_countryId == null || _stateId == null || _cityId == null) {
+          _snack(AppLocalizations.of(context).createValidationLocationRequired);
+          return false;
+        }
+        return true;
       case 1:
         return true;
       case 2:
@@ -152,6 +163,9 @@ class _CreateDeviceScreenState extends ConsumerState<CreateDeviceScreen> {
         title: _titleController.text.trim(),
         price: double.parse(_priceController.text.trim()),
         lang: lang,
+        countryId: _countryId!,
+        stateId: _stateId!,
+        cityId: _cityId!,
         brandId: _brandId,
         model: _nullIfEmpty(_modelController.text),
         year: int.tryParse(_yearController.text.trim()),
@@ -362,6 +376,17 @@ class _CreateDeviceScreenState extends ConsumerState<CreateDeviceScreen> {
             itemLabel: (c) => c.name,
             itemValue: (c) => c.id,
             onChanged: (v) => setState(() => _conditionId = v),
+          ),
+          const SizedBox(height: 12),
+          LocationPickers(
+            countryId: _countryId,
+            stateId: _stateId,
+            cityId: _cityId,
+            onChanged: (country, state, city) => setState(() {
+              _countryId = country;
+              _stateId = state;
+              _cityId = city;
+            }),
           ),
           const SizedBox(height: 12),
           TextFormField(

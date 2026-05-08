@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import 'location_models.dart';
+
 part 'device_model.g.dart';
 
 Map<String, dynamic>? _pickTranslation(dynamic list, String lang) {
@@ -29,6 +31,9 @@ class DeviceModel {
     required this.hasCertificate,
     required this.createdAt,
     required this.updatedAt,
+    required this.countryId,
+    required this.stateId,
+    required this.cityId,
     this.brand,
     this.model,
     this.year,
@@ -42,6 +47,7 @@ class DeviceModel {
     this.seller,
     this.soldAt,
     this.expiredAt,
+    this.location,
   });
 
   final String id;
@@ -64,6 +70,17 @@ class DeviceModel {
   final List<DeviceImageModel> images;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Required FKs into countries/states/cities. Backed by NOT NULL columns
+  /// in the DB so these are always present on a returned device row.
+  final int countryId;
+  final int stateId;
+  final int cityId;
+
+  /// Resolved labels from the country/state/city joins. Optional only
+  /// because cached older rows may not have it; new fetches always do.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final DeviceLocation? location;
 
   /// Lightweight seller info populated from the `seller:users(...)` join.
   /// Excluded from json_serializable so the .g.dart file does not need to be
@@ -95,6 +112,9 @@ class DeviceModel {
         hasCertificate: hasCertificate,
         createdAt: createdAt,
         updatedAt: updatedAt,
+        countryId: countryId,
+        stateId: stateId,
+        cityId: cityId,
         brand: brand,
         model: model,
         year: year,
@@ -108,6 +128,7 @@ class DeviceModel {
         seller: seller ?? this.seller,
         soldAt: soldAt,
         expiredAt: expiredAt,
+        location: location,
       );
 
   factory DeviceModel.fromRow(Map<String, dynamic> row, String lang) {
@@ -117,6 +138,26 @@ class DeviceModel {
     final specs = row['specifications'];
     final images = row['images'];
     final features = row['features'];
+    final country = row['country'];
+    final state = row['state'];
+    final city = row['city'];
+    DeviceLocation? location;
+    if (country is Map && state is Map && city is Map) {
+      final countryMap = Map<String, dynamic>.from(country);
+      final stateMap = Map<String, dynamic>.from(state);
+      final cityMap = Map<String, dynamic>.from(city);
+      location = DeviceLocation(
+        countryId: (countryMap['id'] as num).toInt(),
+        stateId: (stateMap['id'] as num).toInt(),
+        cityId: (cityMap['id'] as num).toInt(),
+        countryName: countryMap['name'] as String,
+        stateName: stateMap['name'] as String,
+        cityName: cityMap['name'] as String,
+        countryEmoji: countryMap['emoji'] as String?,
+        stateNameMy: stateMap['name_my'] as String?,
+        cityNameMy: cityMap['name_my'] as String?,
+      );
+    }
     return DeviceModel(
       id: row['id'] as String,
       sellerId: row['seller_id'] as String,
@@ -128,6 +169,9 @@ class DeviceModel {
       hasCertificate: row['has_certificate'] as bool,
       createdAt: DateTime.parse(row['created_at'] as String),
       updatedAt: DateTime.parse(row['updated_at'] as String),
+      countryId: (row['country_id'] as num).toInt(),
+      stateId: (row['state_id'] as num).toInt(),
+      cityId: (row['city_id'] as num).toInt(),
       brand: brand is Map
           ? BrandModel.fromRow(Map<String, dynamic>.from(brand), lang)
           : null,
@@ -165,6 +209,7 @@ class DeviceModel {
       expiredAt: row['expired_at'] != null
           ? DateTime.parse(row['expired_at'] as String)
           : null,
+      location: location,
     );
   }
 

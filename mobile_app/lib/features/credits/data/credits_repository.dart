@@ -11,7 +11,9 @@ import '../../../core/constants/supabase_constants.dart';
 import '../../../core/errors/failure.dart';
 import '../../../shared/providers/dio_provider.dart';
 import '../../../shared/providers/supabase_provider.dart';
+import '../domain/models/credit_earning_rule_model.dart';
 import '../domain/models/credit_package_model.dart';
+import '../domain/models/credit_spend_rate_model.dart';
 import '../domain/models/credit_transaction_model.dart';
 import '../domain/models/credit_wallet_model.dart';
 import '../domain/models/topup_request_model.dart';
@@ -94,6 +96,79 @@ class CreditsRepository {
       );
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  /// Public list of admin-managed spend rates. Cached server-side for ~60s
+  /// so calling this on every screen view is cheap.
+  Future<Either<Failure, List<CreditSpendRateModel>>> fetchSpendRates() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/credits/rates',
+      );
+      final list = response.data?['data'];
+      if (list is! List) {
+        return const Right([]);
+      }
+      return Right(
+        list
+            .whereType<Map<String, dynamic>>()
+            .map(CreditSpendRateModel.fromJson)
+            .toList(),
+      );
+    } on DioException catch (e) {
+      return Left(NetworkFailure(_extractDioMessage(e)));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  /// Public list of free-credit earning rules.
+  Future<Either<Failure, List<CreditEarningRuleModel>>>
+      fetchEarningRules() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/credits/earning-rules',
+      );
+      final list = response.data?['data'];
+      if (list is! List) {
+        return const Right([]);
+      }
+      return Right(
+        list
+            .whereType<Map<String, dynamic>>()
+            .map(CreditEarningRuleModel.fromJson)
+            .toList(),
+      );
+    } on DioException catch (e) {
+      return Left(NetworkFailure(_extractDioMessage(e)));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  /// Earnings already credited to the current user. Pair with
+  /// [fetchEarningRules] to render per-rule "earned ✓" status.
+  Future<Either<Failure, List<UserCreditEarningModel>>>
+      fetchMyEarnings() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/api/credits/earnings',
+      );
+      final list = response.data?['data'];
+      if (list is! List) {
+        return const Right([]);
+      }
+      return Right(
+        list
+            .whereType<Map<String, dynamic>>()
+            .map(UserCreditEarningModel.fromJson)
+            .toList(),
+      );
+    } on DioException catch (e) {
+      return Left(NetworkFailure(_extractDioMessage(e)));
     } catch (e) {
       return Left(UnknownFailure(e.toString()));
     }
@@ -188,6 +263,43 @@ class CreditsRepository {
             .map(TopupRequestModel.fromJson)
             .toList(),
       );
+    } on DioException catch (e) {
+      return Left(NetworkFailure(_extractDioMessage(e)));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  /// Links the current user to a referrer by their share code. Server-side
+  /// the actual payout is deferred until the referee verifies their phone.
+  Future<Either<Failure, void>> attributeReferral(String referralCode) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/api/credits/referral/attribute',
+        data: {'referral_code': referralCode.trim()},
+      );
+      return const Right(null);
+    } on DioException catch (e) {
+      return Left(NetworkFailure(_extractDioMessage(e)));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  /// Claims today's daily-login bonus. Server returns `awarded: false` if
+  /// the user already claimed today.
+  Future<Either<Failure, DailyLoginClaimResult>> claimDailyLogin() async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/credits/award/daily-login',
+      );
+      final data = response.data?['data'];
+      if (data is! Map<String, dynamic>) {
+        return const Left(
+          NetworkFailure('Unexpected response from credits service.'),
+        );
+      }
+      return Right(DailyLoginClaimResult.fromJson(data));
     } on DioException catch (e) {
       return Left(NetworkFailure(_extractDioMessage(e)));
     } catch (e) {

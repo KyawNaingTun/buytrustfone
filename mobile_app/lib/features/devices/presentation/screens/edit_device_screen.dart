@@ -12,6 +12,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../domain/models/device_model.dart';
 import '../../domain/providers/device_provider.dart';
+import '../widgets/location_pickers.dart';
 
 class EditDeviceScreen extends ConsumerWidget {
   const EditDeviceScreen({super.key, required this.id});
@@ -80,6 +81,9 @@ class _EditDeviceFormState extends ConsumerState<_EditDeviceForm> {
   String? _brandId;
   String? _categoryId;
   String? _conditionId;
+  int? _countryId;
+  int? _stateId;
+  int? _cityId;
   late String _warranty;
   late bool _hasCertificate;
 
@@ -121,6 +125,9 @@ class _EditDeviceFormState extends ConsumerState<_EditDeviceForm> {
     _brandId = d.brand?.id;
     _categoryId = d.category?.id;
     _conditionId = d.condition?.id;
+    _countryId = d.countryId;
+    _stateId = d.stateId;
+    _cityId = d.cityId;
     _warranty = d.warranty;
     _hasCertificate = d.hasCertificate;
     _existingImages = [...d.images]
@@ -192,6 +199,10 @@ class _EditDeviceFormState extends ConsumerState<_EditDeviceForm> {
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_countryId == null || _stateId == null || _cityId == null) {
+      _snack(AppLocalizations.of(context).createValidationLocationRequired);
+      return;
+    }
     if (_remainingImageCount == 0) {
       _snack(AppLocalizations.of(context).createValidationImageRequired);
       return;
@@ -219,6 +230,9 @@ class _EditDeviceFormState extends ConsumerState<_EditDeviceForm> {
         title: _titleController.text.trim(),
         price: double.parse(_priceController.text.trim()),
         lang: lang,
+        countryId: _countryId!,
+        stateId: _stateId!,
+        cityId: _cityId!,
         brandId: _brandId,
         model: _nullIfEmpty(_modelController.text),
         year: int.tryParse(_yearController.text.trim()),
@@ -376,6 +390,17 @@ class _EditDeviceFormState extends ConsumerState<_EditDeviceForm> {
               itemLabel: (c) => c.name,
               itemValue: (c) => c.id,
               onChanged: (v) => setState(() => _conditionId = v),
+            ),
+            const SizedBox(height: 12),
+            LocationPickers(
+              countryId: _countryId,
+              stateId: _stateId,
+              cityId: _cityId,
+              onChanged: (country, state, city) => setState(() {
+                _countryId = country;
+                _stateId = state;
+                _cityId = city;
+              }),
             ),
             const SizedBox(height: 12),
             TextFormField(

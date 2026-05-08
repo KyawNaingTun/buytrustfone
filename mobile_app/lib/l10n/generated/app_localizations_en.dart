@@ -365,6 +365,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createFieldCondition => 'Condition';
 
   @override
+  String get createFieldCountry => 'Country *';
+
+  @override
+  String get createFieldState => 'State / Region *';
+
+  @override
+  String get createFieldCity => 'City / Township *';
+
+  @override
+  String get createValidationLocationRequired =>
+      'Please pick a country, state, and city.';
+
+  @override
   String get createFieldDescription => 'Description';
 
   @override
@@ -898,6 +911,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchFilterPriceInvalid => 'Min price cannot exceed max price.';
 
   @override
+  String get searchFilterLocation => 'Location';
+
+  @override
   String get searchSortLabel => 'Sort by';
 
   @override
@@ -1307,6 +1323,168 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get creditsPaymentMethodAgentDestination =>
       'See in-app for nearest agent address';
+
+  @override
+  String get creditsRatesSectionTitle => 'What can I spend credits on?';
+
+  @override
+  String get creditsRatesEmpty => 'Pricing isn\'t available right now.';
+
+  @override
+  String creditsRateAmount(int amount) {
+    return '$amount credits';
+  }
+
+  @override
+  String get creditsRateLabelSafeTradingBuyer => 'Safe Trading — buyer fee';
+
+  @override
+  String get creditsRateLabelSafeTradingSeller => 'Safe Trading — seller fee';
+
+  @override
+  String get creditsRateLabelFeaturedListing => 'Featured listing (7 days)';
+
+  @override
+  String get creditsRateLabelListingRenewal => 'Listing renewal (30 days)';
+
+  @override
+  String get creditsRateLabelVerifiedSellerBadge =>
+      'Verified Seller badge (monthly)';
+
+  @override
+  String get creditsRateLabelUrgentBadge => 'Urgent badge';
+
+  @override
+  String get creditsEarningSectionTitle => 'Earn free credits';
+
+  @override
+  String get creditsEarningEarnedBadge => 'Earned';
+
+  @override
+  String creditsEarningRewardAmount(int amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get creditsEarningRuleSignupBonus => 'Welcome bonus';
+
+  @override
+  String get creditsEarningRuleSignupBonusDesc =>
+      'Get free credits when you create your account.';
+
+  @override
+  String get creditsEarningRulePhoneVerified => 'Verify your phone';
+
+  @override
+  String get creditsEarningRulePhoneVerifiedDesc =>
+      'Confirm your phone number with the OTP we send you.';
+
+  @override
+  String get creditsEarningRuleProfileCompleted => 'Complete your profile';
+
+  @override
+  String get creditsEarningRuleProfileCompletedDesc =>
+      'Add your name, photo, city, and state.';
+
+  @override
+  String get creditsEarningRuleFirstListing => 'Post your first listing';
+
+  @override
+  String get creditsEarningRuleFirstListingDesc =>
+      'List your first device for sale.';
+
+  @override
+  String get creditsEarningRuleReferral => 'Refer a friend';
+
+  @override
+  String get creditsEarningRuleReferralDesc =>
+      'Earn credits when a friend you referred completes their first trade.';
+
+  @override
+  String get creditsEarningRuleDailyLogin => 'Daily login';
+
+  @override
+  String get creditsEarningRuleDailyLoginDesc =>
+      'Open the app each day to claim a small reward.';
+
+  @override
+  String get creditsDailyLoginButton => 'Claim today\'s bonus';
+
+  @override
+  String get creditsDailyLoginAlreadyClaimed =>
+      'You\'ve already claimed today\'s bonus.';
+
+  @override
+  String creditsDailyLoginAwarded(int amount) {
+    return 'Daily bonus claimed: +$amount credits.';
+  }
+
+  @override
+  String get creditsDailyLoginFailed =>
+      'Could not claim daily bonus right now.';
+
+  @override
+  String get creditsReferralSectionTitle => 'Refer friends, earn credits';
+
+  @override
+  String get creditsReferralYourCode => 'Your referral code';
+
+  @override
+  String get creditsReferralCopyCode => 'Copy code';
+
+  @override
+  String get creditsReferralShare => 'Share invite';
+
+  @override
+  String get creditsReferralCopied => 'Referral code copied.';
+
+  @override
+  String creditsReferralShareMessage(String code) {
+    return 'Join Trustfone with my referral code $code and we both earn free credits!';
+  }
+
+  @override
+  String creditsReferralReferredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends referred',
+      one: '1 friend referred',
+      zero: 'No referrals yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get creditsReferralEnterCodeTitle => 'Have a referral code?';
+
+  @override
+  String get creditsReferralEnterCodeSubtitle =>
+      'Add the code your friend gave you. They\'ll earn credits when you verify your phone.';
+
+  @override
+  String get creditsReferralCodeFieldLabel => 'Referral code';
+
+  @override
+  String get creditsReferralApply => 'Apply code';
+
+  @override
+  String get creditsReferralApplied => 'Referral code applied.';
+
+  @override
+  String get creditsReferralAlreadyApplied =>
+      'A referral has already been applied.';
+
+  @override
+  String get creditsReferralInvalidCode => 'That referral code isn\'t valid.';
+
+  @override
+  String get creditsReferralFailed => 'Could not apply referral code.';
+
+  @override
+  String chatRequestSafeTradingCostHint(int amount) {
+    return 'This will charge $amount credits from your wallet.';
+  }
 
   @override
   String get profileWallet => 'My Wallet';

@@ -26,5 +26,10 @@ export const transactionsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50).optional(),
 })
 
+export const attributeReferralSchema = z.object({
+  referral_code: z.string().trim().min(4).max(20),
+})
+
 export type CreateTopupInput = z.infer<typeof createTopupSchema>
 export type RejectTopupInput = z.infer<typeof rejectTopupSchema>
+export type AttributeReferralInput = z.infer<typeof attributeReferralSchema>

@@ -16,6 +16,7 @@ import 'features/chat/presentation/screens/chat_screen.dart';
 import 'features/chat/presentation/screens/conversations_list_screen.dart';
 import 'features/compare/presentation/screens/compare_screen.dart';
 import 'features/credits/presentation/screens/buy_credits_screen.dart';
+import 'features/credits/presentation/screens/referral_screen.dart';
 import 'features/credits/presentation/screens/topup_request_screen.dart';
 import 'features/credits/presentation/screens/wallet_screen.dart';
 import 'features/devices/presentation/screens/collection_detail_screen.dart';
@@ -97,6 +98,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/profile/edit', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const EditProfileScreen()),
+      GoRoute(path: '/profile/referrals', parentNavigatorKey: _rootNavigatorKey, builder: (context, state) => const ReferralScreen()),
       GoRoute(
         path: '/sellers/:id',
         parentNavigatorKey: _rootNavigatorKey,

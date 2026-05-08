@@ -99,7 +99,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const _GuestHeader(),
             if (isSignedIn) const _CreditBalanceCard(),
             const SizedBox(height: 8),
-            _SellingBuyingTabs(userId: user?.id),
+            _QuickLinks(userId: user?.id),
             const Divider(height: 1),
             if (isSignedIn) _RatingsPreview(userId: user.id),
             const SizedBox(height: 16),
@@ -504,186 +504,78 @@ final _emptyTx = CreditTransactionModel(
 // Selling / Buying tabs (always visible)
 // ---------------------------------------------------------------------------
 
-class _SellingBuyingTabs extends ConsumerStatefulWidget {
-  const _SellingBuyingTabs({required this.userId});
+/// Stacked list tiles for "My Listings" + "My Likes". Replaces the old
+/// tabbed UI — same destinations, fewer taps. For guest users, the tile tap
+/// opens the auth prompt sheet instead of navigating.
+class _QuickLinks extends ConsumerWidget {
+  const _QuickLinks({required this.userId});
 
-  /// Null when guest — used to render placeholder/empty content per tab.
-  final String? userId;
-
-  @override
-  ConsumerState<_SellingBuyingTabs> createState() => _SellingBuyingTabsState();
-}
-
-class _SellingBuyingTabsState extends ConsumerState<_SellingBuyingTabs>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(text: l10n.profileSelling),
-            Tab(text: l10n.profileBuying),
-          ],
-        ),
-        SizedBox(
-          height: 110,
-          child: TabBarView(
-            controller: _tabController,
-            children: [
-              _SellingTab(userId: widget.userId),
-              _BuyingTab(isSignedIn: widget.userId != null),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SellingTab extends ConsumerWidget {
-  const _SellingTab({required this.userId});
-
+  /// Null when the user is signed out. Both rows still render but their tap
+  /// handlers route through the auth prompt.
   final String? userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    if (userId == null) {
-      return _GuestSectionPrompt(
-        icon: Icons.storefront_outlined,
-        iconColor: Colors.deepPurple,
-        title: l10n.profileMyListings,
-        subtitle: l10n.profileGuestSellingPrompt,
-      );
-    }
-    final async = ref.watch(devicesBySellerProvider(userId!));
-    final count = async.maybeWhen(
-      data: (devices) => devices.length,
-      orElse: () => 0,
-    );
-    return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+    final isSignedIn = userId != null;
+
+    final listingsCount = isSignedIn
+        ? ref.watch(devicesBySellerProvider(userId!)).maybeWhen(
+            data: (devices) => devices.length,
+            orElse: () => 0,
+          )
+        : 0;
+
+    final likesCount = isSignedIn ? ref.watch(savedDevicesProvider).length : 0;
+    final referralCount = isSignedIn ? ref.watch(myReferralCountProvider) : 0;
+
+    return Column(
       children: [
         _SectionRow(
           icon: Icons.storefront_outlined,
           iconColor: Colors.deepPurple,
           title: l10n.profileMyListings,
-          subtitle: l10n.profileListingsCount(count),
-          onTap: () => context.push('/my-devices'),
+          subtitle: isSignedIn
+              ? l10n.profileListingsCount(listingsCount)
+              : l10n.profileGuestSellingPrompt,
+          onTap: () {
+            if (isSignedIn) {
+              context.push('/my-devices');
+            } else {
+              showAuthPromptSheet(
+                context,
+                reason: l10n.profileGuestSellingPrompt,
+              );
+            }
+          },
         ),
-      ],
-    );
-  }
-}
-
-class _BuyingTab extends ConsumerWidget {
-  const _BuyingTab({required this.isSignedIn});
-
-  final bool isSignedIn;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    if (!isSignedIn) {
-      return _GuestSectionPrompt(
-        icon: Icons.favorite_outline,
-        iconColor: Colors.pink,
-        title: l10n.profileMyLikes,
-        subtitle: l10n.profileGuestBuyingPrompt,
-      );
-    }
-    final saved = ref.watch(savedDevicesProvider);
-    return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      children: [
         _SectionRow(
           icon: Icons.favorite_outline,
           iconColor: Colors.pink,
           title: l10n.profileMyLikes,
-          subtitle: l10n.profileLikesCount(saved.length),
-          onTap: () => context.go('/saved'),
+          subtitle: isSignedIn
+              ? l10n.profileLikesCount(likesCount)
+              : l10n.profileGuestBuyingPrompt,
+          onTap: () {
+            if (isSignedIn) {
+              context.go('/saved');
+            } else {
+              showAuthPromptSheet(
+                context,
+                reason: l10n.profileGuestBuyingPrompt,
+              );
+            }
+          },
         ),
+        if (isSignedIn)
+          _SectionRow(
+            icon: Icons.group_add_outlined,
+            iconColor: Colors.teal,
+            title: l10n.creditsReferralSectionTitle,
+            subtitle: l10n.creditsReferralReferredCount(referralCount),
+            onTap: () => context.push('/profile/referrals'),
+          ),
       ],
-    );
-  }
-}
-
-class _GuestSectionPrompt extends StatelessWidget {
-  const _GuestSectionPrompt({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            height: 40,
-            width: 40,
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: iconColor, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          OutlinedButton(
-            onPressed: () => showAuthPromptSheet(context, reason: subtitle),
-            child: Text(l10n.authSignIn),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -762,8 +654,6 @@ class _SettingsSection extends ConsumerWidget {
             title: l10n.profileEditProfile,
             onTap: () => context.push('/profile/edit'),
           ),
-          const Divider(height: 1, indent: 72),
-          const _WalletTile(),
           const Divider(height: 1, indent: 72),
         ],
         const _LanguageTile(),
@@ -856,40 +746,6 @@ class _SettingsTile extends StatelessWidget {
         ),
       ),
       trailing: trailing ?? const Icon(Icons.chevron_right, size: 20),
-    );
-  }
-}
-
-class _WalletTile extends ConsumerWidget {
-  const _WalletTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    final wallet = ref.watch(creditWalletProvider);
-    final balance = wallet.maybeWhen(
-      data: (w) => w.balance.toString(),
-      orElse: () => '—',
-    );
-    return _SettingsTile(
-      icon: Icons.toll_outlined,
-      iconColor: Colors.amber,
-      title: l10n.profileWallet,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.profileWalletBalance(balance),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.outline,
-            ),
-          ),
-          const SizedBox(width: 4),
-          const Icon(Icons.chevron_right, size: 20),
-        ],
-      ),
-      onTap: () => context.push('/wallet'),
     );
   }
 }

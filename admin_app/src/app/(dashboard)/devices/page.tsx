@@ -17,10 +17,16 @@ const LIST_SELECT = `
   created_at,
   updated_at,
   seller_id,
+  country_id,
+  state_id,
+  city_id,
   brand:brands(id, slug, logo_url, brand_translations(lang_code, name)),
   category:categories(id, slug, category_translations(lang_code, name)),
   condition:conditions(id, slug, sort, condition_translations(lang_code, name, description)),
   seller:users!devices_seller_id_fkey(id, name, avatar_url, phone, city, country),
+  country:countries!devices_country_id_fkey(id, name, emoji),
+  state:states!devices_state_id_fkey(id, name, name_my),
+  city:cities!devices_city_id_fkey(id, name, name_my),
   device_images(url, is_primary),
   collection_devices(
     collection:collections(id, slug, collection_translations(lang_code, name))

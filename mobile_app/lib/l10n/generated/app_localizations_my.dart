@@ -368,6 +368,19 @@ class AppLocalizationsMy extends AppLocalizations {
   String get createFieldCondition => 'အခြေအနေ';
 
   @override
+  String get createFieldCountry => 'နိုင်ငံ *';
+
+  @override
+  String get createFieldState => 'ပြည်နယ် / တိုင်း *';
+
+  @override
+  String get createFieldCity => 'မြို့ / မြို့နယ် *';
+
+  @override
+  String get createValidationLocationRequired =>
+      'နိုင်ငံ၊ ပြည်နယ်နှင့် မြို့ ရွေးချယ်ပါ။';
+
+  @override
   String get createFieldDescription => 'ဖော်ပြချက်';
 
   @override
@@ -899,6 +912,9 @@ class AppLocalizationsMy extends AppLocalizations {
       'အနည်းဆုံး ဈေးသည် အများဆုံး ဈေးထက် မကျော်ရပါ။';
 
   @override
+  String get searchFilterLocation => 'တည်နေရာ';
+
+  @override
   String get searchSortLabel => 'အစဉ်လိုက်';
 
   @override
@@ -1310,6 +1326,170 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get creditsPaymentMethodAgentDestination =>
       'အနီးဆုံး agent လိပ်စာအတွက် App ထဲတွင် ကြည့်ပါ';
+
+  @override
+  String get creditsRatesSectionTitle => 'ကရက်ဒစ်ကို ဘာတွေ၌ သုံးနိုင်လဲ?';
+
+  @override
+  String get creditsRatesEmpty => 'ဈေးနှုန်းစာရင်း ယခု မရရှိပါ။';
+
+  @override
+  String creditsRateAmount(int amount) {
+    return '$amount ကရက်ဒစ်';
+  }
+
+  @override
+  String get creditsRateLabelSafeTradingBuyer =>
+      'Safe Trading — ဝယ်သူ အခကြေးငွေ';
+
+  @override
+  String get creditsRateLabelSafeTradingSeller =>
+      'Safe Trading — ရောင်းသူ အခကြေးငွေ';
+
+  @override
+  String get creditsRateLabelFeaturedListing => 'ထူးခြားစာရင်း (၇ ရက်)';
+
+  @override
+  String get creditsRateLabelListingRenewal => 'စာရင်း သက်တမ်းတိုး (၃၀ ရက်)';
+
+  @override
+  String get creditsRateLabelVerifiedSellerBadge =>
+      'Verified Seller badge (လစဉ်)';
+
+  @override
+  String get creditsRateLabelUrgentBadge => 'Urgent badge';
+
+  @override
+  String get creditsEarningSectionTitle => 'ကရက်ဒစ် အခမဲ့ ရယူရန်';
+
+  @override
+  String get creditsEarningEarnedBadge => 'ရရှိပြီး';
+
+  @override
+  String creditsEarningRewardAmount(int amount) {
+    return '+$amount';
+  }
+
+  @override
+  String get creditsEarningRuleSignupBonus => 'ကြိုဆိုသော လက်ဆောင်';
+
+  @override
+  String get creditsEarningRuleSignupBonusDesc =>
+      'အကောင့်ဖွင့်တာနှင့် အခမဲ့ ကရက်ဒစ် ရရှိမည်။';
+
+  @override
+  String get creditsEarningRulePhoneVerified => 'ဖုန်းနံပါတ် အတည်ပြုပါ';
+
+  @override
+  String get creditsEarningRulePhoneVerifiedDesc =>
+      'ပို့ပေးသော OTP ဖြင့် ဖုန်းနံပါတ်ကို အတည်ပြုပါ။';
+
+  @override
+  String get creditsEarningRuleProfileCompleted =>
+      'ပရိုဖိုင်ကို ပြည့်စုံအောင် ဖြည့်ပါ';
+
+  @override
+  String get creditsEarningRuleProfileCompletedDesc =>
+      'အမည်၊ ဓာတ်ပုံ၊ မြို့နှင့် ပြည်နယ် ထည့်ပါ။';
+
+  @override
+  String get creditsEarningRuleFirstListing => 'ပထမဆုံး စာရင်း တင်ပါ';
+
+  @override
+  String get creditsEarningRuleFirstListingDesc =>
+      'ပထမဆုံး ဖုန်းကို ရောင်းရန် တင်ပါ။';
+
+  @override
+  String get creditsEarningRuleReferral => 'မိတ်ဆွေ ဖိတ်ခေါ်ပါ';
+
+  @override
+  String get creditsEarningRuleReferralDesc =>
+      'သင်ဖိတ်ခေါ်ထားသော မိတ်ဆွေက ပထမအရောင်းအဝယ် ပြီးဆုံးပါက ရရှိမည်။';
+
+  @override
+  String get creditsEarningRuleDailyLogin => 'နေ့စဉ် ဝင်ရောက်';
+
+  @override
+  String get creditsEarningRuleDailyLoginDesc =>
+      'နေ့စဉ် အက်ပ်ဖွင့်၍ လက်ဆောင် ရယူပါ။';
+
+  @override
+  String get creditsDailyLoginButton => 'ယနေ့ ဘောနပ်စ် ရယူရန်';
+
+  @override
+  String get creditsDailyLoginAlreadyClaimed =>
+      'ယနေ့ ဘောနပ်စ်ကို ရယူပြီး ဖြစ်ပါသည်။';
+
+  @override
+  String creditsDailyLoginAwarded(int amount) {
+    return 'နေ့စဉ် ဘောနပ်စ် ရရှိပြီး — +$amount ကရက်ဒစ်။';
+  }
+
+  @override
+  String get creditsDailyLoginFailed => 'နေ့စဉ် ဘောနပ်စ် ရယူ၍ မရပါ။';
+
+  @override
+  String get creditsReferralSectionTitle => 'သူငယ်ချင်း ဖိတ်ပြီး ကရက်ဒစ် ရယူပါ';
+
+  @override
+  String get creditsReferralYourCode => 'သင်၏ ရည်ညွှန်းကုဒ်';
+
+  @override
+  String get creditsReferralCopyCode => 'ကုဒ် ကူးယူရန်';
+
+  @override
+  String get creditsReferralShare => 'ဖိတ်ကြားရန်';
+
+  @override
+  String get creditsReferralCopied => 'ရည်ညွှန်းကုဒ်ကို ကူးယူပြီး ဖြစ်သည်။';
+
+  @override
+  String creditsReferralShareMessage(String code) {
+    return 'ကျွန်ုပ်၏ ရည်ညွှန်းကုဒ် $code ဖြင့် Trustfone သို့ ဝင်ရောက်လိုက်ပါ — နှစ်ဦးစလုံး အခမဲ့ ကရက်ဒစ်များ ရရှိမည်!';
+  }
+
+  @override
+  String creditsReferralReferredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'သူငယ်ချင်း $count ယောက် ဖိတ်ပြီး',
+      one: 'သူငယ်ချင်း ၁ ယောက် ဖိတ်ပြီး',
+      zero: 'ဖိတ်ထားသူ မရှိသေးပါ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get creditsReferralEnterCodeTitle => 'ရည်ညွှန်းကုဒ် ရှိပါသလား?';
+
+  @override
+  String get creditsReferralEnterCodeSubtitle =>
+      'သူငယ်ချင်းပေးထားသော ကုဒ်ကို ထည့်ပါ။ သင် ဖုန်းစစ်ဆေးပြီးချိန်တွင် သူ ကရက်ဒစ် ရရှိပါမည်။';
+
+  @override
+  String get creditsReferralCodeFieldLabel => 'ရည်ညွှန်းကုဒ်';
+
+  @override
+  String get creditsReferralApply => 'ကုဒ် အသုံးပြုရန်';
+
+  @override
+  String get creditsReferralApplied => 'ရည်ညွှန်းကုဒ် အသုံးပြုပြီး ဖြစ်သည်။';
+
+  @override
+  String get creditsReferralAlreadyApplied =>
+      'ရည်ညွှန်းကုဒ်ကို အသုံးပြုပြီး ဖြစ်နေပါသည်။';
+
+  @override
+  String get creditsReferralInvalidCode => 'ထို ရည်ညွှန်းကုဒ်သည် မမှန်ပါ။';
+
+  @override
+  String get creditsReferralFailed => 'ရည်ညွှန်းကုဒ် အသုံးပြု၍ မရပါ။';
+
+  @override
+  String chatRequestSafeTradingCostHint(int amount) {
+    return 'ဤလုပ်ဆောင်မှုသည် သင်၏ ပိုက်ဆံအိတ်မှ $amount ကရက်ဒစ် နုတ်မည်။';
+  }
 
   @override
   String get profileWallet => 'ကျွန်ုပ်၏ ပိုက်ဆံအိတ်';

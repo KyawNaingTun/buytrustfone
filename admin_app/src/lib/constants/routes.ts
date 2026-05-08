@@ -17,5 +17,6 @@ export const Routes = {
   credits: '/credits',
   creditPackages: '/credits/packages',
   creditRates: '/credits/rates',
+  creditEarningRules: '/credits/earning-rules',
   settings: '/settings',
 } as const

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/locale/locale_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/providers/supabase_provider.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
@@ -14,6 +15,7 @@ import '../../../auth/presentation/widgets/phone_verify_sheet.dart';
 import '../../../compare/domain/providers/compare_provider.dart';
 import '../../../saved/domain/providers/saved_devices_provider.dart';
 import '../../domain/models/device_model.dart';
+import '../../domain/models/location_models.dart';
 import '../../domain/providers/device_provider.dart';
 
 class DeviceDetailScreen extends ConsumerWidget {
@@ -259,6 +261,13 @@ class _DeviceDetailBodyState extends ConsumerState<_DeviceDetailBody> {
                     ),
                     style: theme.textTheme.bodySmall,
                   ),
+                  if (device.location != null) ...[
+                    const SizedBox(height: 8),
+                    _LocationRow(
+                      location: device.location!,
+                      lang: ref.watch(langProvider),
+                    ),
+                  ],
                   if (device.seller != null) ...[
                     const SizedBox(height: 16),
                     _SellerCard(seller: device.seller!),
@@ -728,6 +737,42 @@ class _SaveButton extends ConsumerWidget {
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
+    );
+  }
+}
+
+class _LocationRow extends StatelessWidget {
+  const _LocationRow({required this.location, required this.lang});
+
+  final DeviceLocation location;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final hasEmoji =
+        location.countryEmoji != null && location.countryEmoji!.isNotEmpty;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.location_on_outlined,
+          size: 16,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            hasEmoji
+                ? '${location.countryEmoji} ${location.shortLabel(lang)}'
+                : location.shortLabel(lang),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

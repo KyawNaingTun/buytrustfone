@@ -1,0 +1,129 @@
+name: Web app → Cloudflare Pages
+
+# Trigger summary:
+#   push to main         → auto-deploys UAT
+#   pull_request to main → preview-deploys to the UAT project (URL in PR comment)
+#   workflow_dispatch    → manually deploy any flavor (use this for prod)
+#   tag v*               → auto-deploys prod
+#
+# UAT deploys are continuous; prod is gated behind a deliberate trigger so a
+# random main-branch push can't ship to production.
+
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: "Flavor to deploy"
+        type: choice
+        options: [uat, prod]
+        default: uat
+
+run-name: "Deploy Web app to ${{ inputs.flavor || 'uat' }}"
+# Each flavor has one rolling deployment. Cancel any in-flight build for the
+# same flavor when a newer commit lands.
+concurrency:
+  group: flutter-web-deploy-${{ github.ref }}-${{ github.event.inputs.flavor || 'uat' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+  # wrangler-action posts the preview URL as a PR comment; needs this scope.
+  pull-requests: write
+
+env:
+  # Match the version pinned in mobile_app/.fvmrc / .fvm/fvm_config.json.
+  FLUTTER_VERSION: "3.41.0"
+  WORKING_DIR: mobile_app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # -------------------------------------------------------------------
+      # Decide which flavor to build. Manual dispatch wins, then version
+      # tags map to prod, otherwise everything else goes to UAT.
+      # -------------------------------------------------------------------
+      - name: Resolve flavor + Pages project
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FLAVOR="${{ inputs.flavor }}"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            FLAVOR="prod"
+          else
+            FLAVOR="uat"
+          fi
+
+          # Cloudflare Pages project names — must already exist (or be
+          # auto-created on first deploy). Update these if you used
+          # different names.
+          case "$FLAVOR" in
+            prod) PROJECT="trustfone-prod" ;;
+            uat)  PROJECT="trustfone-uat"  ;;
+          esac
+
+          # Branch annotation on Cloudflare's deployment list. For PRs use
+          # the head ref so previews stay grouped per PR.
+          BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+
+          echo "flavor=$FLAVOR"     >> "$GITHUB_OUTPUT"
+          echo "project=$PROJECT"   >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH"     >> "$GITHUB_OUTPUT"
+          echo "→ flavor=$FLAVOR  project=$PROJECT  branch=$BRANCH"
+
+      # -------------------------------------------------------------------
+      # Flutter SDK (cached across runs).
+      # -------------------------------------------------------------------
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Flutter doctor (sanity check)
+        run: flutter --version
+
+      # -------------------------------------------------------------------
+      # Pub cache.
+      # -------------------------------------------------------------------
+      - name: Cache pub
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            ${{ env.WORKING_DIR }}/.dart_tool
+          key: pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles(format('{0}/pubspec.lock', env.WORKING_DIR)) }}
+          restore-keys: |
+            pub-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+
+      - name: Pub get
+        working-directory: ${{ env.WORKING_DIR }}
+        run: flutter pub get
+
+      # -------------------------------------------------------------------
+      # Build. Flutter web ignores --flavor, so we differentiate via the
+      # entry point and the per-flavor dart-define file only.
+      # -------------------------------------------------------------------
+      - name: Build web (${{ steps.cfg.outputs.flavor }})
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          flutter build web --release \
+            -t lib/main_${{ steps.cfg.outputs.flavor }}.dart \
+            --dart-define-from-file=env.${{ steps.cfg.outputs.flavor }}.json \
+            --base-href "/"
+
+      # -------------------------------------------------------------------
+      # Deploy via wrangler. Posts a comment with the preview URL on PRs.
+      # -------------------------------------------------------------------
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: ${{ env.WORKING_DIR }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy build/web --project-name=${{ steps.cfg.outputs.project }} --branch=${{ steps.cfg.outputs.branch }}

@@ -135,6 +135,10 @@
   "createFieldYear": "Year",
   "createFieldCategory": "Category",
   "createFieldCondition": "Condition",
+  "createFieldCountry": "Country *",
+  "createFieldState": "State / Region *",
+  "createFieldCity": "City / Township *",
+  "createValidationLocationRequired": "Please pick a country, state, and city.",
   "createFieldDescription": "Description",
   "createFieldPrice": "Price *",
   "createFieldWarranty": "Warranty",
@@ -322,6 +326,7 @@
   "searchFilterMinPrice": "Min price",
   "searchFilterMaxPrice": "Max price",
   "searchFilterPriceInvalid": "Min price cannot exceed max price.",
+  "searchFilterLocation": "Location",
   "searchSortLabel": "Sort by",
   "searchSortNewest": "Newest",
   "searchSortPriceAsc": "Price: low to high",
@@ -531,6 +536,73 @@
   "creditsPaymentMethodOoredoo": "Ooredoo Money",
   "creditsPaymentMethodCash": "Cash agent",
   "creditsPaymentMethodAgentDestination": "See in-app for nearest agent address",
+
+  "creditsRatesSectionTitle": "What can I spend credits on?",
+  "creditsRatesEmpty": "Pricing isn't available right now.",
+  "creditsRateAmount": "{amount} credits",
+  "@creditsRateAmount": {
+    "placeholders": { "amount": { "type": "int" } }
+  },
+  "creditsRateLabelSafeTradingBuyer": "Safe Trading — buyer fee",
+  "creditsRateLabelSafeTradingSeller": "Safe Trading — seller fee",
+  "creditsRateLabelFeaturedListing": "Featured listing (7 days)",
+  "creditsRateLabelListingRenewal": "Listing renewal (30 days)",
+  "creditsRateLabelVerifiedSellerBadge": "Verified Seller badge (monthly)",
+  "creditsRateLabelUrgentBadge": "Urgent badge",
+
+  "creditsEarningSectionTitle": "Earn free credits",
+  "creditsEarningEarnedBadge": "Earned",
+  "creditsEarningRewardAmount": "+{amount}",
+  "@creditsEarningRewardAmount": {
+    "placeholders": { "amount": { "type": "int" } }
+  },
+  "creditsEarningRuleSignupBonus": "Welcome bonus",
+  "creditsEarningRuleSignupBonusDesc": "Get free credits when you create your account.",
+  "creditsEarningRulePhoneVerified": "Verify your phone",
+  "creditsEarningRulePhoneVerifiedDesc": "Confirm your phone number with the OTP we send you.",
+  "creditsEarningRuleProfileCompleted": "Complete your profile",
+  "creditsEarningRuleProfileCompletedDesc": "Add your name, photo, city, and state.",
+  "creditsEarningRuleFirstListing": "Post your first listing",
+  "creditsEarningRuleFirstListingDesc": "List your first device for sale.",
+  "creditsEarningRuleReferral": "Refer a friend",
+  "creditsEarningRuleReferralDesc": "Earn credits when a friend you referred completes their first trade.",
+  "creditsEarningRuleDailyLogin": "Daily login",
+  "creditsEarningRuleDailyLoginDesc": "Open the app each day to claim a small reward.",
+
+  "creditsDailyLoginButton": "Claim today's bonus",
+  "creditsDailyLoginAlreadyClaimed": "You've already claimed today's bonus.",
+  "creditsDailyLoginAwarded": "Daily bonus claimed: +{amount} credits.",
+  "@creditsDailyLoginAwarded": {
+    "placeholders": { "amount": { "type": "int" } }
+  },
+  "creditsDailyLoginFailed": "Could not claim daily bonus right now.",
+
+  "creditsReferralSectionTitle": "Refer friends, earn credits",
+  "creditsReferralYourCode": "Your referral code",
+  "creditsReferralCopyCode": "Copy code",
+  "creditsReferralShare": "Share invite",
+  "creditsReferralCopied": "Referral code copied.",
+  "creditsReferralShareMessage": "Join Trustfone with my referral code {code} and we both earn free credits!",
+  "@creditsReferralShareMessage": {
+    "placeholders": { "code": { "type": "String" } }
+  },
+  "creditsReferralReferredCount": "{count, plural, =0{No referrals yet} =1{1 friend referred} other{{count} friends referred}}",
+  "@creditsReferralReferredCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "creditsReferralEnterCodeTitle": "Have a referral code?",
+  "creditsReferralEnterCodeSubtitle": "Add the code your friend gave you. They'll earn credits when you verify your phone.",
+  "creditsReferralCodeFieldLabel": "Referral code",
+  "creditsReferralApply": "Apply code",
+  "creditsReferralApplied": "Referral code applied.",
+  "creditsReferralAlreadyApplied": "A referral has already been applied.",
+  "creditsReferralInvalidCode": "That referral code isn't valid.",
+  "creditsReferralFailed": "Could not apply referral code.",
+
+  "chatRequestSafeTradingCostHint": "This will charge {amount} credits from your wallet.",
+  "@chatRequestSafeTradingCostHint": {
+    "placeholders": { "amount": { "type": "int" } }
+  },
 
   "profileWallet": "My Wallet",
   "profileWalletBalance": "{balance} credits",

@@ -782,6 +782,30 @@ abstract class AppLocalizations {
   /// **'Condition'**
   String get createFieldCondition;
 
+  /// No description provided for @createFieldCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country *'**
+  String get createFieldCountry;
+
+  /// No description provided for @createFieldState.
+  ///
+  /// In en, this message translates to:
+  /// **'State / Region *'**
+  String get createFieldState;
+
+  /// No description provided for @createFieldCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City / Township *'**
+  String get createFieldCity;
+
+  /// No description provided for @createValidationLocationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pick a country, state, and city.'**
+  String get createValidationLocationRequired;
+
   /// No description provided for @createFieldDescription.
   ///
   /// In en, this message translates to:
@@ -1736,6 +1760,12 @@ abstract class AppLocalizations {
   /// **'Min price cannot exceed max price.'**
   String get searchFilterPriceInvalid;
 
+  /// No description provided for @searchFilterLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get searchFilterLocation;
+
   /// No description provided for @searchSortLabel.
   ///
   /// In en, this message translates to:
@@ -2443,6 +2473,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See in-app for nearest agent address'**
   String get creditsPaymentMethodAgentDestination;
+
+  /// No description provided for @creditsRatesSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What can I spend credits on?'**
+  String get creditsRatesSectionTitle;
+
+  /// No description provided for @creditsRatesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing isn\'t available right now.'**
+  String get creditsRatesEmpty;
+
+  /// No description provided for @creditsRateAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} credits'**
+  String creditsRateAmount(int amount);
+
+  /// No description provided for @creditsRateLabelSafeTradingBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Trading — buyer fee'**
+  String get creditsRateLabelSafeTradingBuyer;
+
+  /// No description provided for @creditsRateLabelSafeTradingSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Trading — seller fee'**
+  String get creditsRateLabelSafeTradingSeller;
+
+  /// No description provided for @creditsRateLabelFeaturedListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured listing (7 days)'**
+  String get creditsRateLabelFeaturedListing;
+
+  /// No description provided for @creditsRateLabelListingRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing renewal (30 days)'**
+  String get creditsRateLabelListingRenewal;
+
+  /// No description provided for @creditsRateLabelVerifiedSellerBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Seller badge (monthly)'**
+  String get creditsRateLabelVerifiedSellerBadge;
+
+  /// No description provided for @creditsRateLabelUrgentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent badge'**
+  String get creditsRateLabelUrgentBadge;
+
+  /// No description provided for @creditsEarningSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn free credits'**
+  String get creditsEarningSectionTitle;
+
+  /// No description provided for @creditsEarningEarnedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get creditsEarningEarnedBadge;
+
+  /// No description provided for @creditsEarningRewardAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount}'**
+  String creditsEarningRewardAmount(int amount);
+
+  /// No description provided for @creditsEarningRuleSignupBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome bonus'**
+  String get creditsEarningRuleSignupBonus;
+
+  /// No description provided for @creditsEarningRuleSignupBonusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Get free credits when you create your account.'**
+  String get creditsEarningRuleSignupBonusDesc;
+
+  /// No description provided for @creditsEarningRulePhoneVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone'**
+  String get creditsEarningRulePhoneVerified;
+
+  /// No description provided for @creditsEarningRulePhoneVerifiedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your phone number with the OTP we send you.'**
+  String get creditsEarningRulePhoneVerifiedDesc;
+
+  /// No description provided for @creditsEarningRuleProfileCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get creditsEarningRuleProfileCompleted;
+
+  /// No description provided for @creditsEarningRuleProfileCompletedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name, photo, city, and state.'**
+  String get creditsEarningRuleProfileCompletedDesc;
+
+  /// No description provided for @creditsEarningRuleFirstListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Post your first listing'**
+  String get creditsEarningRuleFirstListing;
+
+  /// No description provided for @creditsEarningRuleFirstListingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'List your first device for sale.'**
+  String get creditsEarningRuleFirstListingDesc;
+
+  /// No description provided for @creditsEarningRuleReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'Refer a friend'**
+  String get creditsEarningRuleReferral;
+
+  /// No description provided for @creditsEarningRuleReferralDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn credits when a friend you referred completes their first trade.'**
+  String get creditsEarningRuleReferralDesc;
+
+  /// No description provided for @creditsEarningRuleDailyLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily login'**
+  String get creditsEarningRuleDailyLogin;
+
+  /// No description provided for @creditsEarningRuleDailyLoginDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app each day to claim a small reward.'**
+  String get creditsEarningRuleDailyLoginDesc;
+
+  /// No description provided for @creditsDailyLoginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim today\'s bonus'**
+  String get creditsDailyLoginButton;
+
+  /// No description provided for @creditsDailyLoginAlreadyClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already claimed today\'s bonus.'**
+  String get creditsDailyLoginAlreadyClaimed;
+
+  /// No description provided for @creditsDailyLoginAwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily bonus claimed: +{amount} credits.'**
+  String creditsDailyLoginAwarded(int amount);
+
+  /// No description provided for @creditsDailyLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not claim daily bonus right now.'**
+  String get creditsDailyLoginFailed;
+
+  /// No description provided for @creditsReferralSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refer friends, earn credits'**
+  String get creditsReferralSectionTitle;
+
+  /// No description provided for @creditsReferralYourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your referral code'**
+  String get creditsReferralYourCode;
+
+  /// No description provided for @creditsReferralCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get creditsReferralCopyCode;
+
+  /// No description provided for @creditsReferralShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share invite'**
+  String get creditsReferralShare;
+
+  /// No description provided for @creditsReferralCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code copied.'**
+  String get creditsReferralCopied;
+
+  /// No description provided for @creditsReferralShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Trustfone with my referral code {code} and we both earn free credits!'**
+  String creditsReferralShareMessage(String code);
+
+  /// No description provided for @creditsReferralReferredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No referrals yet} =1{1 friend referred} other{{count} friends referred}}'**
+  String creditsReferralReferredCount(int count);
+
+  /// No description provided for @creditsReferralEnterCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a referral code?'**
+  String get creditsReferralEnterCodeTitle;
+
+  /// No description provided for @creditsReferralEnterCodeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the code your friend gave you. They\'ll earn credits when you verify your phone.'**
+  String get creditsReferralEnterCodeSubtitle;
+
+  /// No description provided for @creditsReferralCodeFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code'**
+  String get creditsReferralCodeFieldLabel;
+
+  /// No description provided for @creditsReferralApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply code'**
+  String get creditsReferralApply;
+
+  /// No description provided for @creditsReferralApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code applied.'**
+  String get creditsReferralApplied;
+
+  /// No description provided for @creditsReferralAlreadyApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'A referral has already been applied.'**
+  String get creditsReferralAlreadyApplied;
+
+  /// No description provided for @creditsReferralInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That referral code isn\'t valid.'**
+  String get creditsReferralInvalidCode;
+
+  /// No description provided for @creditsReferralFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply referral code.'**
+  String get creditsReferralFailed;
+
+  /// No description provided for @chatRequestSafeTradingCostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This will charge {amount} credits from your wallet.'**
+  String chatRequestSafeTradingCostHint(int amount);
 
   /// No description provided for @profileWallet.
   ///

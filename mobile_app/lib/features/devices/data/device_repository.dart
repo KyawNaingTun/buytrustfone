@@ -20,7 +20,10 @@ class DeviceRepository {
       'condition:conditions(*, '
       'condition_translations(name, description, lang_code)), '
       'images:device_images(*), '
-      'seller:users!devices_seller_id_fkey(id, name, avatar_url, is_verified)';
+      'seller:users!devices_seller_id_fkey(id, name, avatar_url, is_verified), '
+      'country:countries!devices_country_id_fkey(id, name, emoji), '
+      'state:states!devices_state_id_fkey(id, name, name_my), '
+      'city:cities!devices_city_id_fkey(id, name, name_my)';
 
   Future<Either<Failure, List<DeviceModel>>> getActiveDevices({required String lang, int page = 0, int pageSize = 20}) async {
     try {
@@ -57,9 +60,52 @@ class DeviceRepository {
     }
   }
 
-  Future<Either<Failure, DeviceModel>> createDevice({required String sellerId, required String title, required double price, required String lang, String? brandId, String? model, int? year, String? description, String? categoryId, String? conditionId, DeviceSpecsModel? specifications, List<String> features = const [], String warranty = 'none', int storeWarrantyMonths = 0, bool hasCertificate = false, String? certificateUrl}) async {
+  Future<Either<Failure, DeviceModel>> createDevice({
+    required String sellerId,
+    required String title,
+    required double price,
+    required String lang,
+    required int countryId,
+    required int stateId,
+    required int cityId,
+    String? brandId,
+    String? model,
+    int? year,
+    String? description,
+    String? categoryId,
+    String? conditionId,
+    DeviceSpecsModel? specifications,
+    List<String> features = const [],
+    String warranty = 'none',
+    int storeWarrantyMonths = 0,
+    bool hasCertificate = false,
+    String? certificateUrl,
+  }) async {
     try {
-      final inserted = await _client.from(SupabaseTables.devices).insert({'seller_id': sellerId, 'title': title, 'price': price, 'brand_id': ?brandId, 'model': ?model, 'year': ?year, 'description': ?description, 'category_id': ?categoryId, 'condition_id': ?conditionId, 'specifications': ?specifications?.toJson(), 'features': features, 'warranty': warranty, 'store_warranty_months': storeWarrantyMonths, 'has_certificate': hasCertificate, 'certificate_url': ?certificateUrl}).select(_deviceSelect).single();
+      final inserted = await _client
+          .from(SupabaseTables.devices)
+          .insert({
+            'seller_id': sellerId,
+            'title': title,
+            'price': price,
+            'country_id': countryId,
+            'state_id': stateId,
+            'city_id': cityId,
+            'brand_id': ?brandId,
+            'model': ?model,
+            'year': ?year,
+            'description': ?description,
+            'category_id': ?categoryId,
+            'condition_id': ?conditionId,
+            'specifications': ?specifications?.toJson(),
+            'features': features,
+            'warranty': warranty,
+            'store_warranty_months': storeWarrantyMonths,
+            'has_certificate': hasCertificate,
+            'certificate_url': ?certificateUrl,
+          })
+          .select(_deviceSelect)
+          .single();
       return Right(DeviceModel.fromRow(inserted, lang));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));
@@ -68,9 +114,49 @@ class DeviceRepository {
     }
   }
 
-  Future<Either<Failure, DeviceModel>> updateDevice({required String id, required String title, required double price, required String lang, String? brandId, String? model, int? year, String? description, String? categoryId, String? conditionId, DeviceSpecsModel? specifications, String warranty = 'none', int storeWarrantyMonths = 0, bool hasCertificate = false}) async {
+  Future<Either<Failure, DeviceModel>> updateDevice({
+    required String id,
+    required String title,
+    required double price,
+    required String lang,
+    required int countryId,
+    required int stateId,
+    required int cityId,
+    String? brandId,
+    String? model,
+    int? year,
+    String? description,
+    String? categoryId,
+    String? conditionId,
+    DeviceSpecsModel? specifications,
+    String warranty = 'none',
+    int storeWarrantyMonths = 0,
+    bool hasCertificate = false,
+  }) async {
     try {
-      final updated = await _client.from(SupabaseTables.devices).update({'title': title, 'price': price, 'brand_id': brandId, 'model': model, 'year': year, 'description': description, 'category_id': categoryId, 'condition_id': conditionId, 'specifications': specifications?.toJson(), 'warranty': warranty, 'store_warranty_months': storeWarrantyMonths, 'has_certificate': hasCertificate, 'updated_at': DateTime.now().toIso8601String()}).eq('id', id).select(_deviceSelect).single();
+      final updated = await _client
+          .from(SupabaseTables.devices)
+          .update({
+            'title': title,
+            'price': price,
+            'country_id': countryId,
+            'state_id': stateId,
+            'city_id': cityId,
+            'brand_id': brandId,
+            'model': model,
+            'year': year,
+            'description': description,
+            'category_id': categoryId,
+            'condition_id': conditionId,
+            'specifications': specifications?.toJson(),
+            'warranty': warranty,
+            'store_warranty_months': storeWarrantyMonths,
+            'has_certificate': hasCertificate,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', id)
+          .select(_deviceSelect)
+          .single();
       return Right(DeviceModel.fromRow(updated, lang));
     } on PostgrestException catch (e) {
       return Left(DatabaseFailure(e.message));

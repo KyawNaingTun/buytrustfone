@@ -62,6 +62,24 @@ export type CollectionMembership = {
   } | null
 }
 
+export type CountryRef = {
+  id: number
+  name: string
+  emoji: string | null
+}
+
+export type StateRef = {
+  id: number
+  name: string
+  name_my: string | null
+}
+
+export type CityRef = {
+  id: number
+  name: string
+  name_my: string | null
+}
+
 export type DeviceListItem = {
   id: string
   title: string
@@ -72,10 +90,16 @@ export type DeviceListItem = {
   created_at: string
   updated_at: string | null
   seller_id: string | null
+  country_id: number
+  state_id: number
+  city_id: number
   brand: BrandRef | null
   category: CategoryRef | null
   condition: ConditionRef | null
   seller: SellerRef | null
+  country: CountryRef | null
+  state: StateRef | null
+  city: CityRef | null
   device_images: Pick<DeviceImage, 'url' | 'is_primary'>[] | null
   collection_devices: CollectionMembership[] | null
 }

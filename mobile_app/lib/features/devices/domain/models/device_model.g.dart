@@ -17,6 +17,9 @@ DeviceModel _$DeviceModelFromJson(Map<String, dynamic> json) => DeviceModel(
   hasCertificate: json['has_certificate'] as bool,
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
+  countryId: (json['country_id'] as num).toInt(),
+  stateId: (json['state_id'] as num).toInt(),
+  cityId: (json['city_id'] as num).toInt(),
   brand: json['brand'] == null
       ? null
       : BrandModel.fromJson(json['brand'] as Map<String, dynamic>),
@@ -67,6 +70,9 @@ Map<String, dynamic> _$DeviceModelToJson(DeviceModel instance) =>
       'images': instance.images,
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
+      'country_id': instance.countryId,
+      'state_id': instance.stateId,
+      'city_id': instance.cityId,
     };
 
 DeviceSpecsModel _$DeviceSpecsModelFromJson(Map<String, dynamic> json) =>

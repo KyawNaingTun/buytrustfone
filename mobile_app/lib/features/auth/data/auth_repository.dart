@@ -214,7 +214,7 @@ class AuthRepository {
           .eq('id', userId)
           .maybeSingle();
       if (data == null) return null;
-      return UserModel.fromJson(data);
+      return UserModel.fromRow(data);
     } on PostgrestException catch (e) {
       throw AppException(e.message);
     }

@@ -23,6 +23,9 @@ class DeviceFilterModel {
     this.ram,
     this.storage,
     this.processor,
+    this.countryId,
+    this.stateId,
+    this.cityId,
     this.sortBy = SortBy.relevance,
     this.page = 1,
     this.limit = 20,
@@ -38,6 +41,9 @@ class DeviceFilterModel {
   final String? ram;
   final String? storage;
   final String? processor;
+  final int? countryId;
+  final int? stateId;
+  final int? cityId;
   final SortBy sortBy;
   final int page;
   final int limit;
@@ -54,6 +60,9 @@ class DeviceFilterModel {
     Object? ram = _sentinel,
     Object? storage = _sentinel,
     Object? processor = _sentinel,
+    Object? countryId = _sentinel,
+    Object? stateId = _sentinel,
+    Object? cityId = _sentinel,
   }) {
     return DeviceFilterModel(
       query: query == _sentinel ? this.query : query as String?,
@@ -69,6 +78,10 @@ class DeviceFilterModel {
       storage: storage == _sentinel ? this.storage : storage as String?,
       processor:
           processor == _sentinel ? this.processor : processor as String?,
+      countryId:
+          countryId == _sentinel ? this.countryId : countryId as int?,
+      stateId: stateId == _sentinel ? this.stateId : stateId as int?,
+      cityId: cityId == _sentinel ? this.cityId : cityId as int?,
       sortBy: sortBy ?? this.sortBy,
       page: page ?? this.page,
       limit: limit,
@@ -95,6 +108,9 @@ class DeviceFilterModel {
       if (ramV != null && ramV.isNotEmpty) 'ram': ramV,
       if (storageV != null && storageV.isNotEmpty) 'storage': storageV,
       if (processorV != null && processorV.isNotEmpty) 'processor': processorV,
+      if (countryId != null) 'country_id': countryId,
+      if (stateId != null) 'state_id': stateId,
+      if (cityId != null) 'city_id': cityId,
       'sort': sortBy.apiValue,
       'page': page,
       'limit': limit,
@@ -111,6 +127,9 @@ class DeviceFilterModel {
     if (ram != null && ram!.trim().isNotEmpty) count++;
     if (storage != null && storage!.trim().isNotEmpty) count++;
     if (processor != null && processor!.trim().isNotEmpty) count++;
+    if (countryId != null) count++;
+    if (stateId != null) count++;
+    if (cityId != null) count++;
     return count;
   }
 }
@@ -179,6 +198,9 @@ DeviceModel _deviceFromSearchHit(Map<String, dynamic> hit) {
     hasCertificate: (hit['has_certificate'] as bool?) ?? false,
     createdAt: DateTime.parse(hit['created_at'] as String),
     updatedAt: DateTime.parse(hit['created_at'] as String),
+    countryId: (hit['country_id'] as num).toInt(),
+    stateId: (hit['state_id'] as num).toInt(),
+    cityId: (hit['city_id'] as num).toInt(),
     model: hit['model'] as String?,
     specifications: specs is Map
         ? DeviceSpecsModel.fromJson(Map<String, dynamic>.from(specs))

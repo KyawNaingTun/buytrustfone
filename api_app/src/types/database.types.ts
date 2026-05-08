@@ -140,6 +140,41 @@ export type Database = {
           },
         ]
       }
+      cities: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          name_my: string | null
+          state_id: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          name: string
+          name_my?: string | null
+          state_id: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          name?: string
+          name_my?: string | null
+          state_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cities_state_id_fkey"
+            columns: ["state_id"]
+            isOneToOne: false
+            referencedRelation: "states"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       collection_devices: {
         Row: {
           collection_id: string
@@ -402,6 +437,110 @@ export type Database = {
           },
         ]
       }
+      countries: {
+        Row: {
+          capital: string | null
+          created_at: string
+          currency: string | null
+          currency_symbol: string | null
+          emoji: string | null
+          id: number
+          is_enabled: boolean
+          iso2: string | null
+          iso3: string | null
+          latitude: number | null
+          longitude: number | null
+          name: string
+          native_name: string | null
+          phonecode: string | null
+          region: string | null
+          subregion: string | null
+          translations: Json | null
+          updated_at: string
+        }
+        Insert: {
+          capital?: string | null
+          created_at?: string
+          currency?: string | null
+          currency_symbol?: string | null
+          emoji?: string | null
+          id?: number
+          is_enabled?: boolean
+          iso2?: string | null
+          iso3?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          name: string
+          native_name?: string | null
+          phonecode?: string | null
+          region?: string | null
+          subregion?: string | null
+          translations?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          capital?: string | null
+          created_at?: string
+          currency?: string | null
+          currency_symbol?: string | null
+          emoji?: string | null
+          id?: number
+          is_enabled?: boolean
+          iso2?: string | null
+          iso3?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          name?: string
+          native_name?: string | null
+          phonecode?: string | null
+          region?: string | null
+          subregion?: string | null
+          translations?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      credit_earning_rules: {
+        Row: {
+          amount: number
+          description: string | null
+          is_active: boolean
+          key: string
+          label: string
+          sort_order: number
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          amount: number
+          description?: string | null
+          is_active?: boolean
+          key: string
+          label: string
+          sort_order?: number
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          description?: string | null
+          is_active?: boolean
+          key?: string
+          label?: string
+          sort_order?: number
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_earning_rules_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credit_packages: {
         Row: {
           bonus: number
@@ -583,7 +722,9 @@ export type Database = {
           brand_id: string | null
           category_id: string | null
           certificate_url: string | null
+          city_id: number
           condition_id: string | null
+          country_id: number
           created_at: string | null
           description: string | null
           expired_at: string | null
@@ -596,6 +737,7 @@ export type Database = {
           seller_id: string | null
           sold_at: string | null
           specifications: Json | null
+          state_id: number
           status: string | null
           store_warranty_months: number | null
           title: string
@@ -607,7 +749,9 @@ export type Database = {
           brand_id?: string | null
           category_id?: string | null
           certificate_url?: string | null
+          city_id: number
           condition_id?: string | null
+          country_id: number
           created_at?: string | null
           description?: string | null
           expired_at?: string | null
@@ -620,6 +764,7 @@ export type Database = {
           seller_id?: string | null
           sold_at?: string | null
           specifications?: Json | null
+          state_id: number
           status?: string | null
           store_warranty_months?: number | null
           title: string
@@ -631,7 +776,9 @@ export type Database = {
           brand_id?: string | null
           category_id?: string | null
           certificate_url?: string | null
+          city_id?: number
           condition_id?: string | null
+          country_id?: number
           created_at?: string | null
           description?: string | null
           expired_at?: string | null
@@ -644,6 +791,7 @@ export type Database = {
           seller_id?: string | null
           sold_at?: string | null
           specifications?: Json | null
+          state_id?: number
           status?: string | null
           store_warranty_months?: number | null
           title?: string
@@ -667,6 +815,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "devices_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "devices_condition_id_fkey"
             columns: ["condition_id"]
             isOneToOne: false
@@ -674,10 +829,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "devices_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "devices_seller_id_fkey"
             columns: ["seller_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devices_state_id_fkey"
+            columns: ["state_id"]
+            isOneToOne: false
+            referencedRelation: "states"
             referencedColumns: ["id"]
           },
         ]
@@ -989,6 +1158,41 @@ export type Database = {
           },
         ]
       }
+      states: {
+        Row: {
+          country_id: number
+          created_at: string
+          id: number
+          name: string
+          name_my: string | null
+          updated_at: string
+        }
+        Insert: {
+          country_id: number
+          created_at?: string
+          id?: number
+          name: string
+          name_my?: string | null
+          updated_at?: string
+        }
+        Update: {
+          country_id?: number
+          created_at?: string
+          id?: number
+          name?: string
+          name_my?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "states_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       topup_requests: {
         Row: {
           amount_mmk: number
@@ -1062,6 +1266,45 @@ export type Database = {
           },
         ]
       }
+      user_credit_earnings: {
+        Row: {
+          amount: number
+          awarded_at: string | null
+          reference_id: string
+          rule_key: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          awarded_at?: string | null
+          reference_id?: string
+          rule_key: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          awarded_at?: string | null
+          reference_id?: string
+          rule_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_credit_earnings_rule_key_fkey"
+            columns: ["rule_key"]
+            isOneToOne: false
+            referencedRelation: "credit_earning_rules"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "user_credit_earnings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           avatar_url: string | null
@@ -1073,6 +1316,8 @@ export type Database = {
           is_verified: boolean
           name: string | null
           phone: string | null
+          referral_code: string
+          referred_by: string | null
           state: string | null
           updated_at: string | null
           verified_at: string | null
@@ -1087,6 +1332,8 @@ export type Database = {
           is_verified?: boolean
           name?: string | null
           phone?: string | null
+          referral_code: string
+          referred_by?: string | null
           state?: string | null
           updated_at?: string | null
           verified_at?: string | null
@@ -1101,11 +1348,21 @@ export type Database = {
           is_verified?: boolean
           name?: string | null
           phone?: string | null
+          referral_code?: string
+          referred_by?: string | null
           state?: string | null
           updated_at?: string | null
           verified_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "users_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -1122,6 +1379,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      award_earning: {
+        Args: { p_reference_id?: string; p_rule_key: string; p_user_id: string }
+        Returns: undefined
+      }
+      generate_referral_code: { Args: never; Returns: string }
       get_brands: {
         Args: { lang?: string }
         Returns: {
@@ -1188,7 +1450,9 @@ export type Database = {
         Args: {
           p_brand_id?: string
           p_category_id?: string
+          p_city_id?: number
           p_condition_id?: string
+          p_country_id?: number
           p_limit?: number
           p_max_price?: number
           p_min_price?: number
@@ -1196,6 +1460,7 @@ export type Database = {
           p_processor?: string
           p_ram?: string
           p_sort?: string
+          p_state_id?: number
           p_status?: string
           p_storage?: string
           search_query?: string
@@ -1203,7 +1468,9 @@ export type Database = {
         Returns: {
           brand_id: string
           category_id: string
+          city_id: number
           condition_id: string
+          country_id: number
           created_at: string
           features: string[]
           has_certificate: boolean
@@ -1217,6 +1484,7 @@ export type Database = {
           seller_is_verified: boolean
           seller_name: string
           specifications: Json
+          state_id: number
           status: string
           store_warranty_months: number
           title: string
@@ -1363,6 +1631,7 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
+    Reasons: {},
     Enums: {},
   },
 } as const

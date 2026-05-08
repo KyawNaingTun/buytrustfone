@@ -11,6 +11,9 @@ export const searchDevicesQuerySchema = z.object({
   ram: z.string().optional(),
   storage: z.string().optional(),
   processor: z.string().optional(),
+  country_id: z.coerce.number().int().positive().optional(),
+  state_id: z.coerce.number().int().positive().optional(),
+  city_id: z.coerce.number().int().positive().optional(),
   sort: z
     .enum(['relevance', 'price_asc', 'price_desc', 'newest'])
     .default('relevance'),

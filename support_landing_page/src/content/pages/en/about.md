@@ -28,4 +28,4 @@ and tablets in Myanmar. We're built around three ideas:
 ## Want to learn more?
 
 Browse the **Knowledge base** for in-depth guides, or skim the **FAQ** for
-quick answers. For anything else, email **support@trustfone.app**.
+quick answers. For anything else, email **support@buytrustfone.com**.

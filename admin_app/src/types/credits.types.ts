@@ -81,3 +81,14 @@ export interface CreditSpendRate {
   updated_at: string | null
   updated_by: string | null
 }
+
+export interface CreditEarningRule {
+  key: string
+  amount: number
+  label: string
+  description: string | null
+  is_active: boolean
+  sort_order: number
+  updated_at: string | null
+  updated_by: string | null
+}

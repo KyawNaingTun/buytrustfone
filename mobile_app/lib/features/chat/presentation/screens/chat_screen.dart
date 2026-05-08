@@ -8,6 +8,8 @@ import '../../../../shared/widgets/web_view_sheet.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../credits/domain/models/credit_spend_rate_model.dart';
+import '../../../credits/domain/providers/credits_provider.dart';
 import '../../../devices/domain/providers/device_provider.dart';
 import '../../../safe_trading/data/safe_trading_repository.dart';
 import '../../../safe_trading/domain/models/safe_trading_model.dart';
@@ -38,14 +40,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _markRead();
-      ref.read(currentlyViewingConversationProvider.notifier).set(widget.conversationId);
+      ref
+          .read(currentlyViewingConversationProvider.notifier)
+          .set(widget.conversationId);
     });
   }
 
   @override
   void dispose() {
     final notifier = ref.read(currentlyViewingConversationProvider.notifier);
-    if (ref.read(currentlyViewingConversationProvider) == widget.conversationId) {
+    if (ref.read(currentlyViewingConversationProvider) ==
+        widget.conversationId) {
       notifier.set(null);
     }
     _composerController.dispose();
@@ -55,7 +60,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _markRead() {
     if (!mounted) return;
-    ref.read(chatRepositoryProvider).markConversationRead(widget.conversationId);
+    ref
+        .read(chatRepositoryProvider)
+        .markConversationRead(widget.conversationId);
   }
 
   Future<void> _send() async {
@@ -66,14 +73,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final text = raw.trim();
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
-    final result = await ref.read(chatRepositoryProvider).sendMessage(conversationId: widget.conversationId, content: text);
+    final result = await ref
+        .read(chatRepositoryProvider)
+        .sendMessage(conversationId: widget.conversationId, content: text);
     if (!mounted) return;
-    result.fold((failure) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failure.message))), (_) {
-      _composerController.clear();
-      if (ref.read(chatSoundsEnabledProvider)) {
-        ref.read(chatSoundServiceProvider).playSent();
-      }
-    });
+    result.fold(
+      (failure) => ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(failure.message))),
+      (_) {
+        _composerController.clear();
+        if (ref.read(chatSoundsEnabledProvider)) {
+          ref.read(chatSoundServiceProvider).playSent();
+        }
+      },
+    );
     setState(() => _sending = false);
   }
 
@@ -83,19 +97,76 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     // Re-check just before opening the dialog: the stream may have emitted an
     // existing request between the first build and this tap.
-    if (ref.read(safeTradingRequestForConversationProvider(conversation.id)).value != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.chatRequestSafeTradingAlreadyRequested)));
+    if (ref
+            .read(safeTradingRequestForConversationProvider(conversation.id))
+            .value !=
+        null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.chatRequestSafeTradingAlreadyRequested)),
+      );
       return;
     }
+
+    // Pull the buyer fee from the public spend-rates list — null while
+    // loading or if the API is unreachable, in which case we simply hide
+    // the cost line rather than block the dialog.
+    final buyerFee = ref
+        .read(creditSpendRateProvider(CreditRateKey.safeTradingBuyer))
+        ?.amount;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.chatRequestSafeTradingConfirmTitle),
-        content: Text(l10n.chatRequestSafeTradingConfirmBody),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.chatRequestSafeTradingConfirmBody),
+            if (buyerFee != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(ctx).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.toll_outlined,
+                      size: 18,
+                      color: Theme.of(ctx).colorScheme.onPrimaryContainer,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.chatRequestSafeTradingCostHint(buyerFee),
+                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                              color:
+                                  Theme.of(ctx).colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w500,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.chatRequestSafeTradingConfirmAction)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.chatRequestSafeTradingConfirmAction),
+          ),
         ],
       ),
     );
@@ -103,29 +174,51 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     // Re-check again after the dialog — the stream could have emitted while
     // the dialog was open (e.g. another participant on a second device).
-    if (ref.read(safeTradingRequestForConversationProvider(conversation.id)).value != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.chatRequestSafeTradingAlreadyRequested)));
+    if (ref
+            .read(safeTradingRequestForConversationProvider(conversation.id))
+            .value !=
+        null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.chatRequestSafeTradingAlreadyRequested)),
+      );
       return;
     }
 
     setState(() => _requestingSafeTrading = true);
-    final result = await ref.read(safeTradingRepositoryProvider).createRequest(conversationId: conversation.id, sellerId: conversation.sellerId);
+    final result = await ref
+        .read(safeTradingRepositoryProvider)
+        .createRequest(
+          conversationId: conversation.id,
+          sellerId: conversation.sellerId,
+        );
     if (!mounted) return;
     setState(() => _requestingSafeTrading = false);
 
     final messenger = ScaffoldMessenger.of(context);
-    result.fold((failure) => messenger.showSnackBar(SnackBar(content: Text(failure.message))), (_) {
-      // Force the watcher to re-resolve immediately so the banner hides
-      // without having to wait for the realtime INSERT event to arrive
-      // (and as a safety net if the table isn't in the realtime publication).
-      ref.invalidate(safeTradingRequestForConversationProvider(conversation.id));
-      messenger.showSnackBar(SnackBar(content: Text(l10n.chatRequestSafeTradingSuccess)));
-    });
+    result.fold(
+      (failure) =>
+          messenger.showSnackBar(SnackBar(content: Text(failure.message))),
+      (_) {
+        // Force the watcher to re-resolve immediately so the banner hides
+        // without having to wait for the realtime INSERT event to arrive
+        // (and as a safety net if the table isn't in the realtime publication).
+        ref.invalidate(
+          safeTradingRequestForConversationProvider(conversation.id),
+        );
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.chatRequestSafeTradingSuccess)),
+        );
+      },
+    );
   }
 
   void _scrollToBottom() {
     if (!_scrollController.hasClients) return;
-    _scrollController.animateTo(_scrollController.position.maxScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+    _scrollController.animateTo(
+      _scrollController.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
   }
 
   void _jumpToBottom() {
@@ -135,9 +228,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final conversationAsync = ref.watch(conversationProvider(widget.conversationId));
-    final participantsAsync = ref.watch(conversationParticipantsProvider(widget.conversationId));
-    final messagesAsync = ref.watch(messagesStreamProvider(widget.conversationId));
+    final conversationAsync = ref.watch(
+      conversationProvider(widget.conversationId),
+    );
+    final participantsAsync = ref.watch(
+      conversationParticipantsProvider(widget.conversationId),
+    );
+    final messagesAsync = ref.watch(
+      messagesStreamProvider(widget.conversationId),
+    );
     final l10n = AppLocalizations.of(context);
     final currentUserId = ref.watch(currentUserProvider)?.id;
 
@@ -148,38 +247,81 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
 
     final ConversationModel? conversation = conversationAsync.value;
-    final List<ConversationParticipantModel> participants = participantsAsync.value ?? const [];
+    final List<ConversationParticipantModel> participants =
+        participantsAsync.value ?? const [];
     final isGroup = conversation?.isGroupChat ?? false;
 
-    final isShowQuickReplies = messagesAsync.maybeWhen(data: (messages) => messages.length < 2, orElse: () => false);
+    final isShowQuickReplies = messagesAsync.maybeWhen(
+      data: (messages) => messages.length < 2,
+      orElse: () => false,
+    );
 
-    final existingSafeTradingRequestAsync = ref.watch(safeTradingRequestForConversationProvider(widget.conversationId));
+    final existingSafeTradingRequestAsync = ref.watch(
+      safeTradingRequestForConversationProvider(widget.conversationId),
+    );
     final existingRequest = existingSafeTradingRequestAsync.value;
-    final isBuyer = conversation != null && currentUserId != null && currentUserId == conversation.buyerId;
-    final isSeller = conversation != null && currentUserId != null && currentUserId == conversation.sellerId;
+    final isBuyer =
+        conversation != null &&
+        currentUserId != null &&
+        currentUserId == conversation.buyerId;
+    final isSeller =
+        conversation != null &&
+        currentUserId != null &&
+        currentUserId == conversation.sellerId;
     // Only the buyer can initiate, and only once the stream has resolved with
     // no existing request — loading/error states keep the CTA disabled to
     // prevent duplicates against an already-pending one.
-    final canCreateRequest = isBuyer && existingSafeTradingRequestAsync.maybeWhen(data: (request) => request == null, orElse: () => false);
+    final canCreateRequest =
+        isBuyer &&
+        existingSafeTradingRequestAsync.maybeWhen(
+          data: (request) => request == null,
+          orElse: () => false,
+        );
     // Show the banner whenever there is a tradeable relationship: either a
     // request already exists (then we render its current status), or the
     // current user is the buyer who hasn't requested yet (then we render the
     // CTA).
-    final showSafeTradingBanner = (existingRequest != null && (isBuyer || isSeller)) || canCreateRequest;
+    final showSafeTradingBanner =
+        (existingRequest != null && (isBuyer || isSeller)) || canCreateRequest;
 
     return Scaffold(
       appBar: AppBar(
-        title: _ChatAppBarTitle(conversation: conversation, participants: participants, currentUserId: currentUserId, l10n: l10n),
-        actions: [if (conversation?.deviceId != null) IconButton(icon: const Icon(Icons.smartphone_outlined), tooltip: l10n.chatViewDevice, onPressed: () => context.push('/devices/${conversation!.deviceId}'))],
+        title: _ChatAppBarTitle(
+          conversation: conversation,
+          participants: participants,
+          currentUserId: currentUserId,
+          l10n: l10n,
+        ),
+        actions: [
+          if (conversation?.deviceId != null)
+            IconButton(
+              icon: const Icon(Icons.smartphone_outlined),
+              tooltip: l10n.chatViewDevice,
+              onPressed: () =>
+                  context.push('/devices/${conversation!.deviceId}'),
+            ),
+        ],
       ),
       body: Column(
         children: [
           if (isGroup) _GroupHeader(participants: participants, l10n: l10n),
-          if (showSafeTradingBanner) _SafeTradingBanner(request: existingRequest, canCreate: canCreateRequest, loading: _requestingSafeTrading, onCreate: () => _requestSafeTrading(conversation), l10n: l10n),
+          if (showSafeTradingBanner)
+            _SafeTradingBanner(
+              request: existingRequest,
+              canCreate: canCreateRequest,
+              loading: _requestingSafeTrading,
+              onCreate: () => _requestSafeTrading(conversation),
+              l10n: l10n,
+            ),
           Expanded(
             child: messagesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => _ErrorView(message: err is AppException ? err.message : err.toString(), onRetry: () => ref.invalidate(messagesStreamProvider(widget.conversationId))),
+              error: (err, _) => _ErrorView(
+                message: err is AppException ? err.message : err.toString(),
+                onRetry: () => ref.invalidate(
+                  messagesStreamProvider(widget.conversationId),
+                ),
+              ),
               data: (messages) {
                 if (messages.isEmpty) {
                   return Center(child: Text(l10n.chatEmpty));
@@ -189,30 +331,60 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 // updates animate via the `ref.listen` above.
                 if (!_didInitialScroll) {
                   _didInitialScroll = true;
-                  WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToBottom());
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _jumpToBottom(),
+                  );
                 }
                 return ListView.builder(
                   controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final message = messages[index];
                     final isOwn = message.senderId == currentUserId;
-                    final participant = _findParticipant(participants, message.senderId);
-                    return _MessageBubble(message: message, participant: participant, isOwn: isOwn, showRoleBadge: isGroup, l10n: l10n);
+                    final participant = _findParticipant(
+                      participants,
+                      message.senderId,
+                    );
+                    return _MessageBubble(
+                      message: message,
+                      participant: participant,
+                      isOwn: isOwn,
+                      showRoleBadge: isGroup,
+                      l10n: l10n,
+                    );
                   },
                 );
               },
             ),
           ),
-          if (isShowQuickReplies) _QuickReplies(replies: [l10n.chatQuickReplyGreeting, l10n.chatQuickReplyStillAvailable], enabled: !_sending, onTap: _sendText),
-          _Composer(controller: _composerController, enabled: !_sending, onSend: _send, l10n: l10n),
+          if (isShowQuickReplies)
+            _QuickReplies(
+              replies: [
+                l10n.chatQuickReplyGreeting,
+                l10n.chatQuickReplyStillAvailable,
+              ],
+              enabled: !_sending,
+              onTap: _sendText,
+            ),
+          _Composer(
+            controller: _composerController,
+            enabled: !_sending,
+            onSend: _send,
+            l10n: l10n,
+          ),
         ],
       ),
     );
   }
 
-  ConversationParticipantModel? _findParticipant(List<ConversationParticipantModel> participants, String userId) {
+  ConversationParticipantModel? _findParticipant(
+    List<ConversationParticipantModel> participants,
+    String userId,
+  ) {
     for (final p in participants) {
       if (p.userId == userId) return p;
     }
@@ -221,7 +393,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _ChatAppBarTitle extends ConsumerWidget {
-  const _ChatAppBarTitle({required this.conversation, required this.participants, required this.currentUserId, required this.l10n});
+  const _ChatAppBarTitle({
+    required this.conversation,
+    required this.participants,
+    required this.currentUserId,
+    required this.l10n,
+  });
 
   final ConversationModel? conversation;
   final List<ConversationParticipantModel> participants;
@@ -234,7 +411,11 @@ class _ChatAppBarTitle extends ConsumerWidget {
 
     final otherName = _otherParticipantName();
     final deviceId = conversation?.deviceId;
-    final deviceTitle = deviceId == null ? null : ref.watch(deviceDetailProvider(deviceId)).maybeWhen(data: (device) => device.title, orElse: () => null);
+    final deviceTitle = deviceId == null
+        ? null
+        : ref
+              .watch(deviceDetailProvider(deviceId))
+              .maybeWhen(data: (device) => device.title, orElse: () => null);
 
     final primary = otherName ?? l10n.chatTitle;
     final subtitle = deviceTitle;
@@ -252,7 +433,9 @@ class _ChatAppBarTitle extends ConsumerWidget {
           subtitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
         ),
       ],
     );
@@ -260,7 +443,9 @@ class _ChatAppBarTitle extends ConsumerWidget {
 
   String? _otherParticipantName() {
     if (participants.isEmpty || currentUserId == null) return null;
-    final others = participants.where((p) => p.userId != currentUserId).toList();
+    final others = participants
+        .where((p) => p.userId != currentUserId)
+        .toList();
     if (others.isEmpty) return null;
     if (others.length == 1) return others.first.user?.name;
     return others.map((p) => p.user?.name).whereType<String>().join(', ');
@@ -268,7 +453,13 @@ class _ChatAppBarTitle extends ConsumerWidget {
 }
 
 class _SafeTradingBanner extends StatefulWidget {
-  const _SafeTradingBanner({required this.request, required this.canCreate, required this.loading, required this.onCreate, required this.l10n});
+  const _SafeTradingBanner({
+    required this.request,
+    required this.canCreate,
+    required this.loading,
+    required this.onCreate,
+    required this.l10n,
+  });
 
   final SafeTradingRequestModel? request;
   final bool canCreate;
@@ -296,15 +487,23 @@ class _SafeTradingBannerState extends State<_SafeTradingBanner> {
     final theme = Theme.of(context);
     final l10n = widget.l10n;
     final status = widget.request?.status;
-    final color = status == null ? theme.colorScheme.primary : _statusColor(theme, status);
+    final color = status == null
+        ? theme.colorScheme.primary
+        : _statusColor(theme, status);
     final icon = status == null ? Icons.shield_outlined : _statusIcon(status);
-    final title = status == null ? l10n.chatRequestSafeTrading : _statusLabel(status, l10n);
-    final subtitle = status == null ? l10n.chatRequestSafeTradingSubtitle : _statusDescription(status, l10n);
+    final title = status == null
+        ? l10n.chatRequestSafeTrading
+        : _statusLabel(status, l10n);
+    final subtitle = status == null
+        ? l10n.chatRequestSafeTradingSubtitle
+        : _statusDescription(status, l10n);
 
     return Material(
       color: color.withValues(alpha: 0.14),
       child: InkWell(
-        onTap: widget.canCreate ? null : () => setState(() => _expanded = !_expanded),
+        onTap: widget.canCreate
+            ? null
+            : () => setState(() => _expanded = !_expanded),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 8, 6),
           child: Column(
@@ -320,11 +519,18 @@ class _SafeTradingBannerState extends State<_SafeTradingBanner> {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.onSurface,
+                      ),
                     ),
                   ),
 
-                  Icon(_expanded ? Icons.expand_less : Icons.expand_more, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ],
               ),
               AnimatedSize(
@@ -337,17 +543,37 @@ class _SafeTradingBannerState extends State<_SafeTradingBanner> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                            Text(
+                              subtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
                             if (widget.canCreate) ...[
                               const SizedBox(height: 8),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  TextButton(onPressed: () => _showLearnMore(context), child: Text(l10n.chatLearnMore)),
+                                  TextButton(
+                                    onPressed: () => _showLearnMore(context),
+                                    child: Text(l10n.chatLearnMore),
+                                  ),
                                   const SizedBox(width: 8),
                                   FilledButton(
-                                    onPressed: widget.loading ? null : widget.onCreate,
-                                    child: widget.loading ? const SizedBox(height: 14, width: 14, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.chatRequestSafeTradingConfirmAction),
+                                    onPressed: widget.loading
+                                        ? null
+                                        : widget.onCreate,
+                                    child: widget.loading
+                                        ? const SizedBox(
+                                            height: 14,
+                                            width: 14,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : Text(
+                                            l10n.chatRequestSafeTradingConfirmAction,
+                                          ),
                                   ),
                                 ],
                               ),
@@ -453,14 +679,21 @@ class _GroupHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
         child: Row(
           children: [
-            Icon(Icons.shield_outlined, size: 16, color: theme.colorScheme.primary),
+            Icon(
+              Icons.shield_outlined,
+              size: 16,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 l10n.chatSafeTradingActive,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -501,9 +734,20 @@ class _StackedParticipantAvatars extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: ringBg, width: 2),
-                    boxShadow: [BoxShadow(color: _roleRingColor(participants[i].role).withValues(alpha: 0.6), spreadRadius: 1)],
+                    boxShadow: [
+                      BoxShadow(
+                        color: _roleRingColor(
+                          participants[i].role,
+                        ).withValues(alpha: 0.6),
+                        spreadRadius: 1,
+                      ),
+                    ],
                   ),
-                  child: _Avatar(url: participants[i].user?.avatarUrl, name: participants[i].user?.name ?? '—', size: avatarSize - 4),
+                  child: _Avatar(
+                    url: participants[i].user?.avatarUrl,
+                    name: participants[i].user?.name ?? '—',
+                    size: avatarSize - 4,
+                  ),
                 ),
               ),
             ),
@@ -538,7 +782,11 @@ class _Avatar extends StatelessWidget {
         backgroundColor: theme.colorScheme.secondaryContainer,
         child: Text(
           initial,
-          style: TextStyle(color: theme.colorScheme.onSecondaryContainer, fontWeight: FontWeight.bold, fontSize: size * 0.42),
+          style: TextStyle(
+            color: theme.colorScheme.onSecondaryContainer,
+            fontWeight: FontWeight.bold,
+            fontSize: size * 0.42,
+          ),
         ),
       );
     }
@@ -548,8 +796,12 @@ class _Avatar extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        placeholder: (_, _) => Container(width: size, height: size, color: Colors.black12),
-        errorWidget: (_, _, _) => CircleAvatar(radius: size / 2, child: Text(name.isEmpty ? '?' : name[0].toUpperCase())),
+        placeholder: (_, _) =>
+            Container(width: size, height: size, color: Colors.black12),
+        errorWidget: (_, _, _) => CircleAvatar(
+          radius: size / 2,
+          child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
+        ),
       ),
     );
   }
@@ -577,14 +829,25 @@ class _RoleBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5),
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5,
+        ),
       ),
     );
   }
 }
 
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message, required this.participant, required this.isOwn, required this.showRoleBadge, required this.l10n});
+  const _MessageBubble({
+    required this.message,
+    required this.participant,
+    required this.isOwn,
+    required this.showRoleBadge,
+    required this.l10n,
+  });
 
   final MessageModel message;
   final ConversationParticipantModel? participant;
@@ -608,47 +871,96 @@ class _MessageBubble extends StatelessWidget {
         : theme.colorScheme.onSurface;
 
     final displayName = isOwn ? l10n.chatYou : (participant?.user?.name ?? '—');
-    final timestamp = DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(message.createdAt.toLocal());
+    final timestamp = DateFormat.jm(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(message.createdAt.toLocal());
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: isOwn ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isOwn
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         children: [
-          if (!isOwn) ...[_Avatar(url: participant?.user?.avatarUrl, name: participant?.user?.name ?? '—'), const SizedBox(width: 8)],
+          if (!isOwn) ...[
+            _Avatar(
+              url: participant?.user?.avatarUrl,
+              name: participant?.user?.name ?? '—',
+            ),
+            const SizedBox(width: 8),
+          ],
           Flexible(
             child: Column(
-              crossAxisAlignment: isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              crossAxisAlignment: isOwn
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
               children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(displayName, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
-                    if (showRoleBadge && participant != null) ...[const SizedBox(width: 6), _RoleBadge(role: participant!.role, l10n: l10n)],
+                    Text(
+                      displayName,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (showRoleBadge && participant != null) ...[
+                      const SizedBox(width: 6),
+                      _RoleBadge(role: participant!.role, l10n: l10n),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 2),
                 Column(
-                  crossAxisAlignment: isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  crossAxisAlignment: isOwn
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.start,
                   children: [
-                    if (message.hasImage) _MessageImage(url: message.imageUrl!, maxWidth: MediaQuery.of(context).size.width * 0.72),
-                    if (message.hasImage && message.hasText) const SizedBox(height: 4),
+                    if (message.hasImage)
+                      _MessageImage(
+                        url: message.imageUrl!,
+                        maxWidth: MediaQuery.of(context).size.width * 0.72,
+                      ),
+                    if (message.hasImage && message.hasText)
+                      const SizedBox(height: 4),
                     if (message.hasText)
                       Container(
-                        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width * 0.72,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: bubbleColor,
                           borderRadius: BorderRadius.circular(14),
-                          border: isAdmin ? Border.all(color: Colors.deepPurple.withValues(alpha: 0.4), width: 1) : null,
+                          border: isAdmin
+                              ? Border.all(
+                                  color: Colors.deepPurple.withValues(
+                                    alpha: 0.4,
+                                  ),
+                                  width: 1,
+                                )
+                              : null,
                         ),
-                        child: Text(message.content!, style: theme.textTheme.bodyMedium?.copyWith(color: textColor)),
+                        child: Text(
+                          message.content!,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: textColor,
+                          ),
+                        ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(timestamp, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
+                Text(
+                  timestamp,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.outline,
+                  ),
+                ),
               ],
             ),
           ),
@@ -680,9 +992,19 @@ class _MessageImage extends StatelessWidget {
               height: 180,
               color: Colors.black12,
               alignment: Alignment.center,
-              child: const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+              child: const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
             ),
-            errorWidget: (_, _, _) => Container(width: maxWidth, height: 180, color: Colors.black12, alignment: Alignment.center, child: const Icon(Icons.broken_image_outlined)),
+            errorWidget: (_, _, _) => Container(
+              width: maxWidth,
+              height: 180,
+              color: Colors.black12,
+              alignment: Alignment.center,
+              child: const Icon(Icons.broken_image_outlined),
+            ),
           ),
         ),
       ),
@@ -690,7 +1012,12 @@ class _MessageImage extends StatelessWidget {
   }
 
   void _openFullScreen(BuildContext context) {
-    Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => _ImageViewerScreen(url: url)));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => _ImageViewerScreen(url: url),
+      ),
+    );
   }
 }
 
@@ -703,14 +1030,18 @@ class _ImageViewerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+      ),
       body: Center(
         child: InteractiveViewer(
           child: CachedNetworkImage(
             imageUrl: url,
             fit: BoxFit.contain,
             placeholder: (_, _) => const CircularProgressIndicator(),
-            errorWidget: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white),
+            errorWidget: (_, _, _) =>
+                const Icon(Icons.broken_image_outlined, color: Colors.white),
           ),
         ),
       ),
@@ -719,7 +1050,11 @@ class _ImageViewerScreen extends StatelessWidget {
 }
 
 class _QuickReplies extends StatelessWidget {
-  const _QuickReplies({required this.replies, required this.enabled, required this.onTap});
+  const _QuickReplies({
+    required this.replies,
+    required this.enabled,
+    required this.onTap,
+  });
 
   final List<String> replies;
   final bool enabled;
@@ -744,7 +1079,10 @@ class _QuickReplies extends StatelessWidget {
                   side: BorderSide(color: theme.colorScheme.outlineVariant),
                 ),
                 backgroundColor: theme.colorScheme.primary,
-                labelStyle: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.surface, fontWeight: FontWeight.w500),
+                labelStyle: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.surface,
+                  fontWeight: FontWeight.w500,
+                ),
                 visualDensity: VisualDensity.compact,
               ),
               const SizedBox(width: 8),
@@ -757,7 +1095,12 @@ class _QuickReplies extends StatelessWidget {
 }
 
 class _Composer extends StatelessWidget {
-  const _Composer({required this.controller, required this.enabled, required this.onSend, required this.l10n});
+  const _Composer({
+    required this.controller,
+    required this.enabled,
+    required this.onSend,
+    required this.l10n,
+  });
 
   final TextEditingController controller;
   final bool enabled;
@@ -772,7 +1115,9 @@ class _Composer extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
-          border: Border(top: BorderSide(color: theme.dividerColor, width: 0.5)),
+          border: Border(
+            top: BorderSide(color: theme.dividerColor, width: 0.5),
+          ),
         ),
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         child: Row(
@@ -788,17 +1133,29 @@ class _Composer extends StatelessWidget {
                 textInputAction: TextInputAction.newline,
                 decoration: InputDecoration(
                   hintText: l10n.chatMessageHint,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
                   filled: true,
                   fillColor: theme.colorScheme.surfaceContainerHighest,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             IconButton.filled(
               onPressed: enabled ? onSend : null,
-              icon: enabled ? const Icon(Icons.send) : const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+              icon: enabled
+                  ? const Icon(Icons.send)
+                  : const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
               tooltip: l10n.chatSend,
             ),
           ],

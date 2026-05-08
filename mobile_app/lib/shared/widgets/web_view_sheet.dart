@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show Factory;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -90,7 +92,19 @@ class _WebViewSheetState extends State<_WebViewSheet> {
           Expanded(
             child: Stack(
               children: [
-                WebViewWidget(controller: _controller),
+                // Eagerly claim gestures so the WebView's own scroll wins
+                // over the enclosing DraggableScrollableSheet. Without this
+                // the sheet's vertical-drag recognizer always wins and
+                // inner-page scrolling is dead. The sheet stays draggable
+                // from the drag handle + the header row above the WebView.
+                WebViewWidget(
+                  controller: _controller,
+                  gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+                    Factory<EagerGestureRecognizer>(
+                      () => EagerGestureRecognizer(),
+                    ),
+                  },
+                ),
                 if (_loading) const LinearProgressIndicator(minHeight: 2),
               ],
             ),

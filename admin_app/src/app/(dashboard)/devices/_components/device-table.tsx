@@ -222,6 +222,24 @@ export function DeviceTable({
         accessorFn: (row) => row.seller?.name ?? '—',
       },
       {
+        id: 'location',
+        header: 'Location',
+        accessorFn: (row) =>
+          row.city && row.state
+            ? `${row.city.name}, ${row.state.name}`
+            : '—',
+        cell: ({ row }) => {
+          const { country, state, city } = row.original
+          if (!city || !state) return <span className="text-muted-foreground">—</span>
+          return (
+            <span className="text-sm">
+              {country?.emoji ? `${country.emoji} ` : ''}
+              {city.name}, {state.name}
+            </span>
+          )
+        },
+      },
+      {
         id: 'collections',
         header: 'Collections',
         cell: ({ row }) => <CollectionsCell device={row.original} />,
